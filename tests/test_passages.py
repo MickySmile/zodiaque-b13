@@ -236,6 +236,7 @@ class LinearChain:
             "time_data_end_utc": None,
             "time_data_last_leap_second_tai_minus_utc": None,
             "time_scale_policy": "synthetic",
+            "earth_orientation": "synthetic",
         }
 
 

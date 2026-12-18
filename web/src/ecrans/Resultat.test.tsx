@@ -101,6 +101,41 @@ describe('écran du résultat', () => {
     expect(screen.getByText(/Maisons : absentes/)).toBeInTheDocument()
   })
 
+  it('FR-08 : heure connue — Ascendant, Milieu du Ciel, maison du Soleil et 12 maisons', () => {
+    monter(
+      signeSolaire([
+        {
+          signe: 'Leo',
+          ascendant: { signe: 'Vir', fraction: 0.4 },
+          milieuDuCiel: { signe: 'Gem', fraction: 0.6 },
+        },
+      ]),
+    )
+    const carte = screen.getByRole('region', { name: 'Signe solaire' })
+    expect(within(carte).getByText('Ascendant B')).toBeInTheDocument()
+    expect(within(carte).getByText('Milieu du Ciel B')).toBeInTheDocument()
+    expect(within(carte).getByText('Maison du Soleil')).toBeInTheDocument()
+    const tableau = within(carte).getByRole('table', { name: /maisons égales/i })
+    expect(within(tableau).getAllByRole('row')).toHaveLength(13)
+    expect(screen.queryByText(/Ascendant : absent/)).toBeNull()
+    expect(screen.getByRole('img', { name: /^Ascendant B, longitude/ })).toBeInTheDocument()
+    const niveaux = screen.getAllByRole('listitem').map((niveau) => niveau.textContent)
+    expect(niveaux.some((niveau) => /maisons égales/.test(niveau ?? ''))).toBe(true)
+  })
+
+  it('FR-08 : lieu où l’Ascendant est indéfini — absent avec son statut, sans maisons', () => {
+    monter(signeSolaire([{ signe: 'Leo', statutAngles: 'undefined_at_geographic_pole' }]))
+    expect(screen.getByText(/Ascendant : absent/)).toHaveTextContent('pôle géographique')
+    expect(screen.getByText(/Maisons : absentes/)).toHaveTextContent('pôle géographique')
+    expect(screen.queryByRole('table', { name: /maisons égales/i })).toBeNull()
+    expect(screen.queryByRole('img', { name: /^Ascendant B, longitude/ })).toBeNull()
+  })
+
+  it('FR-08 : heure incertaine — angles et maisons non calculés, avec la raison', () => {
+    monter(signeSolaire([{ signe: 'Leo', possibles: ['Leo', 'Vir'] }], { time_status: 'uncertain' }))
+    expect(screen.getByText(/Ascendant : non calculé/)).toHaveTextContent('heure incertaine')
+  })
+
   it('FR-10 : la roue montre le Soleil à sa longitude, avec un équivalent textuel', () => {
     monter()
     expect(screen.getByRole('img', { name: /^Soleil, longitude/ })).toBeInTheDocument()

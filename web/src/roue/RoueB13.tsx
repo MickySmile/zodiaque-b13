@@ -2,7 +2,18 @@ import { useId } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { WheelData, WheelSign } from '../api/types.ts'
 import { degres, glypheTexte } from '../formats.ts'
-import { ANNEAUX, CADRE, CENTRE, R, coordonnees, placerEtiquettes, point, secteur } from './geometrie.ts'
+import {
+  ANNEAUX,
+  CADRE,
+  CADRE_ANGLES,
+  CENTRE,
+  R,
+  coordonnees,
+  placerEtiquettes,
+  point,
+  secteur,
+  wrap,
+} from './geometrie.ts'
 import type { Point } from './geometrie.ts'
 import './roue.css'
 
@@ -18,9 +29,21 @@ export interface AstreRoue {
   detail?: string
 }
 
+/** FR-08 : longitudes B des quatre angles, telles que l'API les rend. */
+export interface AnglesRoue {
+  ascendant: number
+  descendant: number
+  midheaven: number
+  imum_coeli: number
+}
+
 interface Props {
   donnees: WheelData
   astres?: AstreRoue[]
+  /** Avec les angles, la roue est orientée sur l'Ascendant ; sans eux, sur 0° (décision 0012). */
+  angles?: AnglesRoue | null
+  /** Cuspides des 12 maisons, de la maison 1 à la maison 12. */
+  maisons?: readonly number[] | null
   selection?: string | null
   /** Sans cette fonction, les secteurs sont des images nommées, pas des boutons. */
   onSelection?: (signId: string | null) => void
@@ -50,6 +73,15 @@ const GRADUATIONS = Array.from({ length: 360 }, (_, degre) => degre)
 const PAS_CHIFFRES = 45
 const CHIFFRES = GRADUATIONS.filter((degre) => degre % PAS_CHIFFRES === 0)
 
+/** Les quatre angles : ASC et DSC en traits pleins plus épais, MC et IC en tirets (annexe § H). */
+const ANGLES = [
+  { cle: 'ascendant', nom: 'Ascendant B', abrege: 'ASC', trait: 'plein' },
+  { cle: 'descendant', nom: 'Descendant B', abrege: 'DSC', trait: 'plein' },
+  { cle: 'midheaven', nom: 'Milieu du Ciel B', abrege: 'MC', trait: 'tirets' },
+  { cle: 'imum_coeli', nom: 'Fond du Ciel B', abrege: 'IC', trait: 'tirets' },
+] as const
+const MILIEU_MAISONS = (ANNEAUX.maisonsInterieur + ANNEAUX.maisonsExterieur) / 2
+
 interface PlacesDuNom {
   glyphe: Point
   code: Point | null
@@ -60,9 +92,9 @@ interface PlacesDuNom {
  * Où écrire le glyphe et le code d'un signe : autour du milieu du secteur, le glyphe du côté
  * par lequel on commence à lire (à gauche, ou au-dessus sur les flancs). Même règle pour les 13.
  */
-function placerNom(signe: WheelSign): PlacesDuNom {
+function placerNom(signe: WheelSign, origine: number): PlacesDuNom {
   const milieu = signe.start_deg + signe.width_deg / 2
-  const seul = point(milieu, MILIEU_ANNEAU)
+  const seul = point(milieu, MILIEU_ANNEAU, origine)
   const arc = (signe.width_deg * Math.PI * R * MILIEU_ANNEAU) / 180
   if (arc < ARC_MIN_GLYPHE_ET_CODE) return { glyphe: seul, code: null, seul }
   const entreCentres = LARGEUR_GLYPHE / 2 + ESPACE + LARGEUR_CODE / 2
@@ -71,8 +103,8 @@ function placerNom(signe: WheelSign): PlacesDuNom {
   // Le couple est centré sur le milieu du secteur ; ses deux centres sont de part et d'autre.
   const versGlyphe = enDegres(total / 2 - LARGEUR_GLYPHE / 2)
   const versCode = enDegres(entreCentres) - versGlyphe
-  const avant = { glyphe: point(milieu - versGlyphe, MILIEU_ANNEAU), code: point(milieu + versCode, MILIEU_ANNEAU) }
-  const apres = { glyphe: point(milieu + versGlyphe, MILIEU_ANNEAU), code: point(milieu - versCode, MILIEU_ANNEAU) }
+  const avant = { glyphe: point(milieu - versGlyphe, MILIEU_ANNEAU, origine), code: point(milieu + versCode, MILIEU_ANNEAU, origine) }
+  const apres = { glyphe: point(milieu + versGlyphe, MILIEU_ANNEAU, origine), code: point(milieu - versCode, MILIEU_ANNEAU, origine) }
   const horizontal = Math.abs(avant.glyphe.x - avant.code.x) >= Math.abs(avant.glyphe.y - avant.code.y)
   const glypheDabord = horizontal ? avant.glyphe.x < avant.code.x : avant.glyphe.y < avant.code.y
   return { ...(glypheDabord ? avant : apres), seul }
@@ -86,11 +118,16 @@ function placerNom(signe: WheelSign): PlacesDuNom {
 export function RoueB13({
   donnees,
   astres = [],
+  angles = null,
+  maisons = null,
   selection = null,
   onSelection,
   glyphesDisponibles = true,
 }: Props) {
   const titre = useId()
+  const origine = angles?.ascendant ?? 0
+  const p = (longitude: number, fraction: number) => point(longitude, fraction, origine)
+  const cadre = angles ? CADRE_ANGLES : CADRE
   const { signesInterieur, signesExterieur, graduationInterieur, repereExact } = ANNEAUX
   const places = placerEtiquettes(
     astres.map((astre) => astre.longitude_deg),
@@ -108,7 +145,7 @@ export function RoueB13({
   return (
     <figure className="roue">
       <svg
-        viewBox={`${CADRE.origine} ${CADRE.origine} ${CADRE.taille} ${CADRE.taille}`}
+        viewBox={`${cadre.origine} ${cadre.origine} ${cadre.taille} ${cadre.taille}`}
         role="group"
         aria-labelledby={titre}
       >
@@ -122,8 +159,8 @@ export function RoueB13({
           {GRADUATIONS.map((degre) => {
             const longueur = degre % 10 === 0 ? 1 : degre % 5 === 0 ? 0.6 : 0.35
             const debut = signesInterieur - longueur * (signesInterieur - graduationInterieur)
-            const a = point(degre, debut)
-            const b = point(degre, signesInterieur)
+            const a = p(degre, debut)
+            const b = p(degre, signesInterieur)
             return (
               <line
                 key={degre}
@@ -135,8 +172,9 @@ export function RoueB13({
               />
             )
           })}
-          {CHIFFRES.map((degre) => {
-            const place = point(degre, ANNEAUX.chiffres)
+          {/* Avec les maisons, leur anneau occupe la place des longitudes chiffrées. */}
+          {(maisons ? [] : CHIFFRES).map((degre) => {
+            const place = p(degre, ANNEAUX.chiffres)
             return (
               <text key={degre} className="chiffre" x={place.x.toFixed(3)} y={place.y.toFixed(3)}>
                 {degre}°
@@ -172,12 +210,12 @@ export function RoueB13({
               <title className="nom-complet">{signe.name}</title>
               <path
                 className="secteur"
-                d={secteur(signe.start_deg, signe.width_deg, signesInterieur, signesExterieur)}
+                d={secteur(signe.start_deg, signe.width_deg, signesInterieur, signesExterieur, origine)}
                 style={{ fill: `var(--secteur-${signe.sign_id.toLowerCase()})` }}
               />
               <path
                 className="focus"
-                d={secteur(signe.start_deg, signe.width_deg, signesInterieur, signesExterieur)}
+                d={secteur(signe.start_deg, signe.width_deg, signesInterieur, signesExterieur, origine)}
               />
             </g>
           )
@@ -189,7 +227,7 @@ export function RoueB13({
         */}
         <g className="noms" aria-hidden="true">
           {donnees.signs.map((signe) => {
-            const place = placerNom(signe)
+            const place = placerNom(signe, origine)
             const glyphe = glyphesDisponibles ? glypheTexte(signe.glyph) : signe.sign_id
             return (
               <g
@@ -219,8 +257,8 @@ export function RoueB13({
 
         <g className="frontieres" aria-hidden="true">
           {donnees.signs.map((signe) => {
-            const a = point(signe.start_deg, signesInterieur)
-            const b = point(signe.start_deg, signesExterieur)
+            const a = p(signe.start_deg, signesInterieur)
+            const b = p(signe.start_deg, signesExterieur)
             return (
               <line
                 key={signe.sign_id}
@@ -236,13 +274,46 @@ export function RoueB13({
         <circle className="bord" cx={CENTRE} cy={CENTRE} r={signesExterieur * R} />
         <circle className="bord" cx={CENTRE} cy={CENTRE} r={signesInterieur * R} />
 
+        {maisons && (
+          <g className="maisons">
+            {maisons.map((cuspide, rang) => {
+              const suivante = maisons[(rang + 1) % maisons.length]
+              const a = p(cuspide, ANNEAUX.maisonsInterieur)
+              const b = p(cuspide, ANNEAUX.maisonsExterieur)
+              const numero = p(cuspide + wrap(suivante - cuspide) / 2, MILIEU_MAISONS)
+              return (
+                <g
+                  key={rang}
+                  className="maison"
+                  data-maison={rang + 1}
+                  role="img"
+                  tabIndex={0}
+                  aria-label={`Maison ${rang + 1} : de ${degres(cuspide)} à ${degres(suivante)}`}
+                >
+                  <line
+                    className="limite-maison"
+                    x1={a.x.toFixed(3)}
+                    y1={a.y.toFixed(3)}
+                    x2={b.x.toFixed(3)}
+                    y2={b.y.toFixed(3)}
+                  />
+                  <circle className="halo" cx={numero.x.toFixed(3)} cy={numero.y.toFixed(3)} r={18} />
+                  <text className="numero-maison" x={numero.x.toFixed(3)} y={numero.y.toFixed(3)}>
+                    {rang + 1}
+                  </text>
+                </g>
+              )
+            })}
+          </g>
+        )}
+
         {astres.map((astre, rang) => {
-          const exact = point(astre.longitude_deg, repereExact)
-          const tige = point(astre.longitude_deg, repereExact + 0.03)
+          const exact = p(astre.longitude_deg, repereExact)
+          const tige = p(astre.longitude_deg, repereExact + 0.03)
           const deplacee = Math.abs(places[rang] - astre.longitude_deg) > 1e-9
-          const ancre = point(places[rang], ANNEAUX.etiquettesExterieur)
-          const glyphe = point(places[rang], ANNEAUX.etiquettes + 0.03)
-          const valeur = point(places[rang], ANNEAUX.etiquettes - 0.05)
+          const ancre = p(places[rang], ANNEAUX.etiquettesExterieur)
+          const glyphe = p(places[rang], ANNEAUX.etiquettes + 0.03)
+          const valeur = p(places[rang], ANNEAUX.etiquettes - 0.05)
           return (
             <g
               key={astre.id}
@@ -283,16 +354,53 @@ export function RoueB13({
             </g>
           )
         })}
+
+        {angles && (
+          <g className="angles">
+            {ANGLES.map(({ cle, nom, abrege, trait }) => {
+              const longitude = angles[cle]
+              const a = p(longitude, signesExterieur)
+              const b = p(longitude, ANNEAUX.anglesExterieur)
+              const texte = p(longitude, ANNEAUX.nomsAngles)
+              return (
+                <g
+                  key={cle}
+                  className={`angle ${trait}`}
+                  data-angle={cle}
+                  role="img"
+                  tabIndex={0}
+                  aria-label={`${nom}, longitude ${degres(longitude, 4)}`}
+                >
+                  <line x1={a.x.toFixed(3)} y1={a.y.toFixed(3)} x2={b.x.toFixed(3)} y2={b.y.toFixed(3)} />
+                  <circle className="halo" cx={texte.x.toFixed(3)} cy={texte.y.toFixed(3)} r={26} />
+                  <text className="nom-angle" x={texte.x.toFixed(3)} y={texte.y.toFixed(3)}>
+                    {abrege}
+                  </text>
+                </g>
+              )
+            })}
+          </g>
+        )}
       </svg>
       <figcaption>
         <span>Treize secteurs, chacun de la largeur calculée de son signe.</span>{' '}
-        <span>
-          Longitude 0° à gauche, longitudes croissantes dans le sens inverse des aiguilles d’une
-          montre.
-        </span>{' '}
-        <span>
-          Aucun Ascendant n’est calculé dans cette version : la roue n’est pas orientée sur lui.
-        </span>
+        {angles ? (
+          <>
+            <span>
+              Ascendant à gauche, longitudes croissantes dans le sens inverse des aiguilles d’une
+              montre.
+            </span>{' '}
+            <span>Douze maisons égales de 30° depuis l’Ascendant B, indépendantes des signes.</span>
+          </>
+        ) : (
+          <>
+            <span>
+              Longitude 0° à gauche, longitudes croissantes dans le sens inverse des aiguilles
+              d’une montre.
+            </span>{' '}
+            <span>La roue n’est pas orientée sur un Ascendant.</span>
+          </>
+        )}
       </figcaption>
     </figure>
   )

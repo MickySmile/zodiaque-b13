@@ -201,3 +201,51 @@
     stroke-width: 10;
   }
 }
+
+/* FR-08 : maisons et angles. Limites de maison en pointillé gris (annexe § H). */
+.roue .maison,
+.roue .angle {
+  outline: none;
+}
+
+.roue .limite-maison {
+  stroke: var(--texte-secondaire);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+.roue .numero-maison,
+.roue .nom-angle {
+  fill: var(--texte);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-family: var(--police-mono);
+}
+
+.roue .numero-maison {
+  font-size: 15px;
+}
+
+.roue .nom-angle {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.roue .angle line {
+  stroke: var(--texte);
+}
+
+.roue .angle.plein line {
+  stroke-width: 5;
+}
+
+.roue .angle.tirets line {
+  stroke-width: 3;
+  stroke-dasharray: 9 6;
+}
+
+.roue .maison:focus-visible .halo,
+.roue .angle:focus-visible .halo {
+  stroke: var(--texte);
+  stroke-width: 3;
+}

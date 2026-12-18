@@ -58,6 +58,20 @@ export interface Transition {
   boundary_deg: number
 }
 
+/** FR-08 : un angle classé dans le découpage B. */
+export interface AnglePoint {
+  longitude_deg: number
+  sign_id: string
+  degrees_in_sign: number
+  fraction_in_sign: number
+}
+
+export interface House {
+  house: number
+  cusp_deg: number
+  sign_id: string
+}
+
 export interface Scenario {
   fold: number
   instant_utc: string
@@ -70,6 +84,7 @@ export interface Scenario {
     target_kind: string
     longitude_deg: number
     latitude_deg: number
+    house: number | null
   }
   classification: {
     sign_id: string | null
@@ -84,6 +99,17 @@ export interface Scenario {
     input_probability_distribution: null
     transitions: Transition[]
   }
+  /** Un angle absent reste `null` ; son statut dit pourquoi. */
+  angles: {
+    ascendant: AnglePoint | null
+    descendant: AnglePoint | null
+    midheaven: AnglePoint | null
+    imum_coeli: AnglePoint | null
+    ascendant_status: string
+    midheaven_status: string
+  }
+  houses: House[] | null
+  houses_status: string
   interpretation: { ruleset_id: null; epistemic_status: 'symbolic_proposal'; text: null }
 }
 
@@ -101,10 +127,6 @@ export interface SunSignResult {
     validation_status: string
   }
   scenarios: Scenario[]
-  ascendant: null
-  ascendant_status: string
-  houses: null
-  houses_status: string
   timezone_caveat: string | null
   manifest: Manifest
 }

@@ -34,6 +34,8 @@ CALCULATION_KEYS = {
     "time_data_end_utc",
     "time_data_last_leap_second_tai_minus_utc",
     "time_scale_policy",
+    "earth_orientation",
+    "natal_model_id",
     "timezone_database_version",
     "chart_input_hash",
 }
@@ -52,6 +54,7 @@ class _Chain:
             "time_data_end_utc": None,
             "time_data_last_leap_second_tai_minus_utc": None,
             "time_scale_policy": "synthetic",
+            "earth_orientation": "synthetic",
         }
 
 
@@ -63,11 +66,11 @@ def test_manifest_of_the_boundaries_has_exactly_its_fourteen_keys() -> None:
     assert manifest["validation_status"] == "not_validated"
 
 
-def test_manifest_of_a_calculation_has_exactly_its_twenty_three_keys() -> None:
+def test_manifest_of_a_calculation_has_exactly_its_twenty_five_keys() -> None:
     zodiac = load_canonical()
     manifest = build_manifest(_Chain(), zodiac, "empreinte-d-essai")  # type: ignore[arg-type]
     assert set(manifest) == BOUNDARY_KEYS | CALCULATION_KEYS
-    assert len(manifest) == 23
+    assert len(manifest) == 25
     assert BOUNDARY_KEYS.isdisjoint(CALCULATION_KEYS)
     # La partie « découpage » est reprise telle quelle, sans valeur changée.
     assert {key: manifest[key] for key in BOUNDARY_KEYS} == boundary_manifest(zodiac)

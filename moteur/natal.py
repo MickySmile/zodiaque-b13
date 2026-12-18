@@ -10,6 +10,9 @@ versionnement).
 - Heure ambiguë : un résultat par occurrence, jusqu'au choix de la personne.
 - Heure inconnue : positions sur toute la journée locale, « carte de référence à midi », ni
   Ascendant ni maisons.
+- Heure connue (FR-08) : Ascendant B, Milieu du Ciel B et 12 maisons égales, pour chaque
+  occurrence ; un angle indéfini reste absent avec son statut. Heure incertaine : angles et
+  maisons absents tant que la décision 0014 n'est pas prise.
 
 Lecture retenue pour l'incertitude : l'intervalle est pris en temps absolu, l'instant plus ou
 moins la durée, pour chaque occurrence. L'annexe D3 attache la précision à l'heure locale ; les
@@ -29,6 +32,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from moteur.angles import Angles, chart_angles, equal_house_cusps, house_of
 from moteur.civil_time import (
     BirthInput,
     InputError,
@@ -95,6 +99,13 @@ class SunSign:
     # extrêmes ; un début supérieur à la fin signifie que l'intervalle franchit 0°.
     longitude_interval_deg: tuple[float, float] | None
     transitions: tuple[Transition, ...]
+    # FR-08 : angles et maisons à l'instant de référence ; absents avec statut si indéfinis.
+    angles: Angles
+    angle_points: dict[str, Placement | None]  # ascendant, descendant, midheaven, imum_coeli
+    house_cusps: tuple[float, ...] | None
+    cusp_signs: tuple[str, ...] | None
+    houses_status: str
+    sun_house: int | None
 
     def __repr__(self) -> str:
         return masked("SunSign")
@@ -108,10 +119,6 @@ class SunSignChart:
     local_time_kind: LocalTimeKind
     title: str | None
     scenarios: tuple[SunSign, ...]
-    ascendant: None
-    ascendant_status: str
-    houses: None
-    houses_status: str
     data_status: str
     # Réserve sur l'histoire du fuseau avant 1970 (décision 0011) ; `None` s'il n'y en a pas.
     timezone_caveat: str | None
@@ -197,6 +204,8 @@ def _sun_sign(
     zodiac: Zodiac,
     scenario: Scenario,
     interval: tuple[datetime, datetime] | None,
+    birth: BirthInput,
+    absent_angles_status: str | None,
 ) -> SunSign:
     reference = chain.instant(scenario.instant_utc)
     longitude, latitude = chain.sun_longitude_latitude(reference.tt_jd)
@@ -209,6 +218,25 @@ def _sun_sign(
         start, end = chain.instant(interval[0]), chain.instant(interval[1])
         possible, transitions, longitude_interval = _scan(chain, zodiac, start.tt_jd, end.tt_jd)
         conditional = conditional or end.conditional
+    angles = (
+        Angles.absent(absent_angles_status)
+        if absent_angles_status is not None
+        else chart_angles(
+            chain.icrs_to_itrs(reference.tt_jd), birth.latitude_deg, birth.longitude_deg
+        )
+    )
+    asc, mc = angles.ascendant_deg, angles.midheaven_deg
+    cusps = None if asc is None else equal_house_cusps(asc)
+    # DSC et IC sont les points exactement opposés à l'ASC et au MC, classés comme les autres.
+    angle_points = {
+        name: None if value is None else zodiac.classify(value if not opposed else value + 180.0)
+        for name, value, opposed in (
+            ("ascendant", asc, False),
+            ("descendant", asc, True),
+            ("midheaven", mc, False),
+            ("imum_coeli", mc, True),
+        )
+    }
     return SunSign(
         fold=scenario.fold,
         instant_utc=scenario.instant_utc,
@@ -223,6 +251,12 @@ def _sun_sign(
         interval_utc=interval,
         longitude_interval_deg=longitude_interval,
         transitions=transitions,
+        angles=angles,
+        angle_points=angle_points,
+        house_cusps=cusps,
+        cusp_signs=None if cusps is None else tuple(zodiac.classify(c).sign_id for c in cusps),
+        houses_status="computed" if cusps is not None else angles.ascendant_status,
+        sun_house=None if cusps is None else house_of(longitude, cusps),
     )
 
 
@@ -267,25 +301,29 @@ def sun_sign_chart(
                 "Cette date n'a pas existé dans ce fuseau : la journée a été sautée. "
                 "Vérifiez la date de naissance ; aucun thème n'est calculé."
             ) from error
-        results = (_sun_sign(chain, partition, noon, local_day_bounds(birth.date_local, zone)),)
+        day = local_day_bounds(birth.date_local, zone)
+        results = (_sun_sign(chain, partition, noon, day, birth, "undefined_without_birth_time"),)
         kind, title = "unknown", REFERENCE_TITLE
-        angle_status = "undefined_without_birth_time"
     else:
         resolution = resolve(birth)
         margin = timedelta(seconds=birth.time_uncertainty_seconds)
+        uncertain = birth.time_uncertainty_seconds != 0.0
         results = tuple(
             _sun_sign(
                 chain,
                 partition,
                 scenario,
-                None
-                if birth.time_uncertainty_seconds == 0.0
-                else (scenario.instant_utc - margin, scenario.instant_utc + margin),
+                (scenario.instant_utc - margin, scenario.instant_utc + margin)
+                if uncertain
+                else None,
+                birth,
+                # L'Ascendant tourne d'environ 1° en 4 minutes : son traitement sur un intervalle
+                # attend la décision 0014 ; rien n'est avancé d'ici là.
+                "not_computed_for_uncertain_time" if uncertain else None,
             )
             for scenario in resolution.scenarios
         )
         kind = resolution.kind
-        angle_status = "not_computed_in_this_version"
 
     manifest = build_manifest(chain, partition, input_hash(birth))
     return SunSignChart(
@@ -293,10 +331,6 @@ def sun_sign_chart(
         local_time_kind=kind,
         title=title,
         scenarios=results,
-        ascendant=None,
-        ascendant_status=angle_status,
-        houses=None,
-        houses_status=angle_status,
         data_status=str(manifest["data_status"]),
         timezone_caveat=zone_history_caveat(birth.date_local),
         manifest=manifest,
@@ -313,6 +347,17 @@ def as_record(chart: SunSignChart) -> dict[str, object]:
     hashes = manifest["boundary_model_id_and_hash"]
     # Empreinte de la grille des frontières (constellations.npz de Skyfield), annexe B et F.
     boundary_sha256 = hashes.get("boundary_source_sha256") if isinstance(hashes, dict) else None
+
+    def point(placement: Placement | None) -> dict[str, object] | None:
+        if placement is None:
+            return None
+        return {
+            "longitude_deg": placement.longitude_deg,
+            "sign_id": placement.sign_id,
+            "degrees_in_sign": placement.degrees_in_sign,
+            "fraction_in_sign": placement.fraction_in_sign,
+        }
+
     scenarios = []
     for result in chart.scenarios:
         single = result.status == "certain"
@@ -329,6 +374,7 @@ def as_record(chart: SunSignChart) -> dict[str, object]:
                     "target_kind": SUN_TARGET_KIND,
                     "longitude_deg": result.longitude_deg,
                     "latitude_deg": result.latitude_deg,
+                    "house": result.sun_house,
                 },
                 "classification": {
                     # Plusieurs signes possibles : aucun n'est avancé à la place des autres.
@@ -356,6 +402,21 @@ def as_record(chart: SunSignChart) -> dict[str, object]:
                         for transition in result.transitions
                     ],
                 },
+                # Le MC reste un angle à part, jamais fusionné avec la cuspide X.
+                "angles": {
+                    **{name: point(value) for name, value in result.angle_points.items()},
+                    "ascendant_status": result.angles.ascendant_status,
+                    "midheaven_status": result.angles.midheaven_status,
+                },
+                "houses": None
+                if result.house_cusps is None
+                else [
+                    {"house": index + 1, "cusp_deg": cusp, "sign_id": zodiac_sign}
+                    for index, (cusp, zodiac_sign) in enumerate(
+                        zip(result.house_cusps, result.cusp_signs or (), strict=True)
+                    )
+                ],
+                "houses_status": result.houses_status,
                 # Aucun texte interprétatif au MVP du signe : le bloc existe, vide.
                 "interpretation": {
                     "ruleset_id": None,
@@ -378,10 +439,6 @@ def as_record(chart: SunSignChart) -> dict[str, object]:
             "validation_status": manifest["validation_status"],
         },
         "scenarios": scenarios,
-        "ascendant": None,
-        "ascendant_status": chart.ascendant_status,
-        "houses": None,
-        "houses_status": chart.houses_status,
         "timezone_caveat": chart.timezone_caveat,
         "manifest": manifest,
     }

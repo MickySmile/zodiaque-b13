@@ -144,6 +144,7 @@ class PositionBlock(Response):
     target_kind: str
     longitude_deg: float
     latitude_deg: float
+    house: Annotated[int, Field(ge=1, le=12)] | None
 
 
 class ClassificationBlock(Response):
@@ -168,6 +169,30 @@ class UncertaintyBlock(Response):
     transitions: list[TransitionBlock]
 
 
+class AnglePoint(Response):
+    longitude_deg: float
+    sign_id: str
+    degrees_in_sign: float
+    fraction_in_sign: float
+
+
+class AnglesBlock(Response):
+    """FR-08 : un angle indéfini reste `null`, son statut dit pourquoi."""
+
+    ascendant: AnglePoint | None
+    descendant: AnglePoint | None
+    midheaven: AnglePoint | None
+    imum_coeli: AnglePoint | None
+    ascendant_status: str
+    midheaven_status: str
+
+
+class HouseBlock(Response):
+    house: Annotated[int, Field(ge=1, le=12)]
+    cusp_deg: float
+    sign_id: str
+
+
 class InterpretationBlock(Response):
     ruleset_id: None
     epistemic_status: Literal["symbolic_proposal"]
@@ -183,6 +208,9 @@ class ScenarioBlock(Response):
     position: PositionBlock
     classification: ClassificationBlock
     uncertainty: UncertaintyBlock
+    angles: AnglesBlock
+    houses: Annotated[list[HouseBlock], Field(min_length=12, max_length=12)] | None
+    houses_status: str
     interpretation: InterpretationBlock
 
 
@@ -193,10 +221,6 @@ class SunSignResponse(Response):
     data_status: DataStatus
     model: ModelBlock
     scenarios: list[ScenarioBlock]
-    ascendant: None
-    ascendant_status: str
-    houses: None
-    houses_status: str
     timezone_caveat: str | None
     manifest: Manifest
 

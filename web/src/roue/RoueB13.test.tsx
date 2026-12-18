@@ -325,7 +325,47 @@ describe('roue — accessibilité et sélection', () => {
     const { container } = render(<RoueB13 donnees={roue()} />)
     const legende = within(container.querySelector('figcaption')!)
     expect(legende.getByText(/longitude 0° à gauche/i)).toBeInTheDocument()
-    expect(legende.getByText(/aucun Ascendant/i)).toBeInTheDocument()
+    expect(legende.getByText(/pas orientée sur un Ascendant/i)).toBeInTheDocument()
+  })
+
+  it('FR-08 : avec un Ascendant, la roue est orientée sur lui, à gauche, et montre les 12 maisons', () => {
+    const ascendant = longitudeDans('Vir', 0.4)
+    const milieu = longitudeDans('Gem', 0.6)
+    const angles = {
+      ascendant,
+      descendant: wrap(ascendant + 180),
+      midheaven: milieu,
+      imum_coeli: wrap(milieu + 180),
+    }
+    const maisons = Array.from({ length: 12 }, (_, rang) => wrap(ascendant + 30 * rang))
+    const { container } = render(<RoueB13 donnees={roue()} angles={angles} maisons={maisons} />)
+    const svg = container.querySelector('svg')!
+    const [cx, cy] = centre(svg)
+    const trait = container.querySelector('[data-angle="ascendant"] line')!
+    const [x, y] = [Number(trait.getAttribute('x1')), Number(trait.getAttribute('y1'))]
+    expect(x).toBeLessThan(cx)
+    expect(Math.abs(y - cy)).toBeLessThan(1e-3)
+    // Les secteurs gardent leur largeur : seule l'origine de la roue a tourné.
+    const vierge = container.querySelector('[data-sign-id="Vir"] path.secteur')!.getAttribute('d')!
+    expect(vierge).toBeTruthy()
+    for (const nom of ['Ascendant B', 'Descendant B', 'Milieu du Ciel B', 'Fond du Ciel B']) {
+      expect(screen.getByRole('img', { name: new RegExp(`^${nom}, longitude`) })).toHaveAttribute(
+        'tabindex',
+        '0',
+      )
+    }
+    const cases = screen.getAllByRole('img', { name: /^Maison \d+ : de/ })
+    expect(cases).toHaveLength(12)
+    expect(cases[0]).toHaveAccessibleName(/^Maison 1 : de/)
+    const legende = within(container.querySelector('figcaption')!)
+    expect(legende.getByText(/Ascendant à gauche/)).toBeInTheDocument()
+    expect(legende.queryByText(/pas orientée sur un Ascendant/i)).toBeNull()
+  })
+
+  it('FR-08 : sans Ascendant, ni repère d’angle ni maison', () => {
+    const { container } = render(<RoueB13 donnees={roue()} />)
+    expect(container.querySelector('[data-angle]')).toBeNull()
+    expect(screen.queryAllByRole('img', { name: /^Maison/ })).toHaveLength(0)
   })
 
   it('focus et sélection ont chacun leur tracé : on ne les confond pas', () => {

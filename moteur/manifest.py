@@ -13,6 +13,7 @@ import scipy
 import skyfield
 
 import moteur
+from moteur.angles import NATAL_MODEL_ID
 from moteur.boundaries import BOUNDARY_SOURCE_EQUINOX, INTERVAL_POLICY
 from moteur.civil_time import timezone_database_version
 from moteur.classification import Zodiac
@@ -78,6 +79,8 @@ def build_manifest(
             "time_data_last_leap_second_tai_minus_utc"
         ],
         "time_scale_policy": source["time_scale_policy"],
+        "earth_orientation": source["earth_orientation"],
+        "natal_model_id": NATAL_MODEL_ID,
         "timezone_database_version": timezone_database_version(),
         "chart_input_hash": input_fingerprint,
     }

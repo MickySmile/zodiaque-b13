@@ -103,13 +103,71 @@ interface ScenarioEssai {
   fold?: number
   decalage?: number
   conditionnel?: boolean
+  /** Ascendant et MC fabriqués dans un signe : angles et maisons sont alors « calculés ». */
+  ascendant?: { signe: string; fraction: number }
+  milieuDuCiel?: { signe: string; fraction: number }
+  /** Statut des angles absents ; par défaut, celui de l'heure. */
+  statutAngles?: string
 }
 
-function scenario(essai: ScenarioEssai): Scenario {
+/** Classe une longitude dans le découpage généré, début inclus, fin exclue. */
+function classer(longitude: number) {
+  const point = wrap(longitude)
+  const signe = signesGeneres().find((s) => wrap(point - s.start_deg) < s.width_deg)!
+  const degres = wrap(point - signe.start_deg)
+  return {
+    longitude_deg: point,
+    sign_id: signe.sign_id,
+    degrees_in_sign: degres,
+    fraction_in_sign: degres / signe.width_deg,
+  }
+}
+
+function anglesEtMaisons(essai: ScenarioEssai, longitudeSoleil: number, statutParDefaut: string) {
+  if (essai.ascendant === undefined || essai.milieuDuCiel === undefined) {
+    const statut = essai.statutAngles ?? statutParDefaut
+    return {
+      angles: {
+        ascendant: null,
+        descendant: null,
+        midheaven: null,
+        imum_coeli: null,
+        ascendant_status: statut,
+        midheaven_status: statut,
+      },
+      houses: null,
+      houses_status: statut,
+      maison: null,
+    }
+  }
+  const asc = longitudeDans(essai.ascendant.signe, essai.ascendant.fraction)
+  const mc = longitudeDans(essai.milieuDuCiel.signe, essai.milieuDuCiel.fraction)
+  const cuspides = Array.from({ length: 12 }, (_, rang) => wrap(asc + 30 * rang))
+  return {
+    angles: {
+      ascendant: classer(asc),
+      descendant: classer(asc + 180),
+      midheaven: classer(mc),
+      imum_coeli: classer(mc + 180),
+      ascendant_status: 'computed',
+      midheaven_status: 'computed',
+    },
+    houses: cuspides.map((cusp_deg, rang) => ({
+      house: rang + 1,
+      cusp_deg,
+      sign_id: classer(cusp_deg).sign_id,
+    })),
+    houses_status: 'computed',
+    maison: Math.floor(wrap(longitudeSoleil - asc) / 30) + 1,
+  }
+}
+
+function scenario(essai: ScenarioEssai, statutParDefaut: string): Scenario {
   const fraction = essai.fraction ?? 0.5
   const signe = signesGeneres().find((s) => s.sign_id === essai.signe)!
   const longitude = longitudeDans(essai.signe, fraction)
   const certain = essai.possibles === undefined
+  const { angles, houses, houses_status, maison } = anglesEtMaisons(essai, longitude, statutParDefaut)
   return {
     fold: essai.fold ?? 0,
     instant_utc: '2000-01-01T11:00:00+00:00',
@@ -122,6 +180,7 @@ function scenario(essai: ScenarioEssai): Scenario {
       target_kind: 'center',
       longitude_deg: longitude,
       latitude_deg: 0,
+      house: maison,
     },
     classification: {
       sign_id: certain ? essai.signe : null,
@@ -146,6 +205,9 @@ function scenario(essai: ScenarioEssai): Scenario {
             },
           ],
     },
+    angles,
+    houses,
+    houses_status,
     interpretation: { ruleset_id: null, epistemic_status: 'symbolic_proposal', text: null },
   }
 }
@@ -171,11 +233,12 @@ export function signeSolaire(
       interval_policy: 'start_included_end_excluded',
       validation_status: 'not_validated',
     },
-    scenarios: scenarios.map(scenario),
-    ascendant: null,
-    ascendant_status: inconnue ? 'undefined_without_birth_time' : 'not_computed_in_this_version',
-    houses: null,
-    houses_status: inconnue ? 'undefined_without_birth_time' : 'not_computed_in_this_version',
+    scenarios: scenarios.map((essai) =>
+      scenario(
+        essai,
+        inconnue ? 'undefined_without_birth_time' : 'not_computed_for_uncertain_time',
+      ),
+    ),
     timezone_caveat: options.timezone_caveat ?? null,
     manifest: { ...MANIFESTE, data_status: statut },
   }

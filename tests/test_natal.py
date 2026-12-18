@@ -17,12 +17,16 @@ from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pytest
+from skyfield.api import load, wgs84
 
 from moteur import MODEL_ID, natal, passages
+from moteur.angles import equal_house_cusps, house_of
 from moteur.civil_time import BirthInput, InputError, load_zone
 from moteur.classification import load_canonical
-from moteur.positions import OutOfEphemerisRange
+from moteur.coordinates import ecliptic_direction, frame_matrix, signed_wrap
+from moteur.positions import OutOfEphemerisRange, load_ephemeris
 
 PARIS = "Europe/Paris"
 
@@ -98,9 +102,11 @@ def test_fr_05_unknown_time_gives_the_noon_reference_chart_without_angles() -> N
     chart = natal.sun_sign_chart(fictional_birth(quiet, "unknown"))
     assert chart.title == "carte de référence à midi"
     assert chart.local_time_kind == "unknown"
-    assert chart.ascendant is None and chart.houses is None
-    assert chart.ascendant_status == chart.houses_status == "undefined_without_birth_time"
     (result,) = chart.scenarios
+    assert result.angles.ascendant_deg is None and result.angles.midheaven_deg is None
+    assert result.house_cusps is None and result.sun_house is None
+    assert result.angles.ascendant_status == result.angles.midheaven_status
+    assert result.houses_status == result.angles.ascendant_status == "undefined_without_birth_time"
     local = result.instant_utc.astimezone(ZoneInfo(PARIS))
     assert (local.hour, local.minute, local.second) == (12, 0, 0)
     assert result.status == "certain"
@@ -133,7 +139,10 @@ def test_fr_05_record_has_no_ascendant_no_houses_and_null_stays_null() -> None:
     quiet = entries()[0].instant_utc + timedelta(days=5)
     record = natal.as_record(natal.sun_sign_chart(fictional_birth(quiet, "unknown")))
     assert record["title"] == "carte de référence à midi"
-    assert record["ascendant"] is None and record["houses"] is None
+    (scenario,) = record["scenarios"]
+    assert scenario["angles"]["ascendant"] is None and scenario["angles"]["midheaven"] is None
+    assert scenario["houses"] is None and scenario["position"]["house"] is None
+    assert scenario["houses_status"] == "undefined_without_birth_time"
     json.dumps(record)  # sérialisable tel quel
 
 
@@ -496,3 +505,115 @@ def test_fr_01_an_existing_time_does_reach_the_positions() -> None:
     with pytest.raises(AssertionError, match="sollicitée"):
         natal.sun_sign_chart(BirthInput.from_record(record), ephemeris=chain, zodiac=zodiac)  # type: ignore[arg-type]
     assert chain.calls == 1
+
+
+# --- FR-08 : Ascendant B, Milieu du Ciel B, maisons égales ---------------------------------
+
+
+def _quiet_birth(status: str = "known", uncertainty: float = 0.0, **changes: object) -> BirthInput:
+    return fictional_birth(
+        entries()[0].instant_utc + timedelta(days=5), status, uncertainty, **changes
+    )
+
+
+@pytest.mark.donnees
+def test_fr_08_known_time_gives_ascendant_midheaven_and_twelve_houses() -> None:
+    chart = natal.sun_sign_chart(_quiet_birth())
+    (result,) = chart.scenarios
+    angles = result.angles
+    assert angles.ascendant_status == angles.midheaven_status == result.houses_status == "computed"
+    assert angles.ascendant_deg is not None and angles.midheaven_deg is not None
+    assert result.house_cusps == equal_house_cusps(angles.ascendant_deg)
+    assert result.sun_house == house_of(result.longitude_deg, result.house_cusps)
+    zodiac = load_canonical()
+    assert result.angle_points["ascendant"] == zodiac.classify(angles.ascendant_deg)
+    assert result.angle_points["midheaven"] == zodiac.classify(angles.midheaven_deg)
+    assert result.cusp_signs == tuple(zodiac.classify(c).sign_id for c in result.house_cusps)
+
+
+@pytest.mark.donnees
+def test_fr_08_angles_lie_on_the_horizon_and_meridian_seen_by_skyfield() -> None:
+    """Contrôle indépendant : le repère local de Skyfield (nord, est, zénith) au même instant."""
+    birth = _quiet_birth()
+    (result,) = natal.sun_sign_chart(birth).scenarios
+    assert result.angles.ascendant_deg is not None and result.angles.midheaven_deg is not None
+    time = load.timescale(builtin=True).tt_jd(load_ephemeris().instant(result.instant_utc).tt_jd)
+    local = wgs84.latlon(birth.latitude_deg, birth.longitude_deg).rotation_at(time)
+
+    def seen(longitude: float) -> np.ndarray:
+        result_vector: np.ndarray = local @ frame_matrix().T @ ecliptic_direction(longitude)
+        return result_vector
+
+    _north, east, up = seen(result.angles.ascendant_deg)
+    assert abs(up) < 1e-12 and east > 0.0
+    _north, east, up = seen(result.angles.midheaven_deg)
+    assert abs(east) < 1e-12 and up > 0.0
+
+
+@pytest.mark.donnees
+def test_fr_08_record_carries_four_angles_twelve_houses_and_the_sun_house() -> None:
+    record = natal.as_record(natal.sun_sign_chart(_quiet_birth()))
+    json.dumps(record)
+    (scenario,) = record["scenarios"]
+    angles = scenario["angles"]
+    for name in ("ascendant", "descendant", "midheaven", "imum_coeli"):
+        assert set(angles[name]) == {
+            "longitude_deg",
+            "sign_id",
+            "degrees_in_sign",
+            "fraction_in_sign",
+        }
+    asc, dsc = angles["ascendant"]["longitude_deg"], angles["descendant"]["longitude_deg"]
+    mc, ic = angles["midheaven"]["longitude_deg"], angles["imum_coeli"]["longitude_deg"]
+    assert abs(abs(signed_wrap(dsc - asc)) - 180.0) < 1e-12
+    assert abs(abs(signed_wrap(ic - mc)) - 180.0) < 1e-12
+    houses = scenario["houses"]
+    assert [house["house"] for house in houses] == list(range(1, 13))
+    assert houses[0]["cusp_deg"] == asc
+    assert scenario["position"]["house"] in range(1, 13)
+    # Le MC est un angle indépendant, jamais fusionné avec la cuspide X.
+    assert "cusp_deg" not in angles["midheaven"]
+
+
+@pytest.mark.donnees
+@pytest.mark.parametrize("latitude", [90.0, -90.0])
+def test_fr_08_place_where_the_ascendant_is_undefined_gives_no_houses(latitude: float) -> None:
+    chart = natal.sun_sign_chart(_quiet_birth(latitude_deg=latitude))
+    (result,) = chart.scenarios
+    assert result.angles.ascendant_deg is None and result.house_cusps is None
+    assert result.sun_house is None
+    assert result.houses_status == result.angles.ascendant_status == "undefined_at_geographic_pole"
+    (scenario,) = natal.as_record(chart)["scenarios"]
+    assert scenario["angles"]["ascendant"] is None and scenario["angles"]["descendant"] is None
+    assert scenario["houses"] is None and scenario["position"]["house"] is None
+    assert scenario["houses_status"] == "undefined_at_geographic_pole"
+
+
+@pytest.mark.donnees
+def test_fr_08_ambiguous_time_gives_angles_for_each_occurrence() -> None:
+    birth = BirthInput.from_record(
+        {
+            "date_local": "2026-10-25",
+            "time_local": "02:30:00",
+            "time_status": "known",
+            "timezone": PARIS,
+            "fold": None,
+            "latitude_deg": 48.8566,
+            "longitude_deg": 2.3522,
+            "calendar": "proleptic_gregorian",
+            "source": "fictional_demonstration",
+        }
+    )
+    first, second = natal.sun_sign_chart(birth).scenarios
+    assert first.angles.ascendant_deg is not None and second.angles.ascendant_deg is not None
+    # Une heure d'écart : la Terre a tourné, l'Ascendant a changé.
+    assert abs(signed_wrap(second.angles.ascendant_deg - first.angles.ascendant_deg)) > 1.0
+
+
+@pytest.mark.donnees
+def test_fr_08_uncertain_time_leaves_angles_absent_until_decision_0014() -> None:
+    (result,) = natal.sun_sign_chart(_quiet_birth("uncertain", 600)).scenarios
+    assert result.angles.ascendant_deg is None and result.house_cusps is None
+    assert (
+        result.houses_status == result.angles.ascendant_status == "not_computed_for_uncertain_time"
+    )

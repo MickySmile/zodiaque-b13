@@ -26,8 +26,9 @@ from typing import Literal
 import numpy as np
 import skyfield
 from skyfield.api import load, load_file
+from skyfield.framelib import itrs
 
-from moteur.coordinates import frame_matrix, longitude_latitude_deg
+from moteur.coordinates import Matrix, frame_matrix, longitude_latitude_deg
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "donnees" / "sources.toml"
@@ -192,6 +193,18 @@ class SunEphemeris:
     def sun_longitude(self, tt_jd: float) -> float:
         return self.sun_longitude_latitude(tt_jd)[0]
 
+    def icrs_to_itrs(self, tt_jd: float) -> Matrix:
+        """Matrice T (ICRS → ITRS) de l'instant : précession-nutation, puis rotation sidérale.
+
+        Le temps universel vient des mêmes tables que le reste de la chaîne.
+        shortcut: sans mouvement du pôle (effet inférieur à 1″ sur les angles) ; le charger
+        depuis finals2000A.all (skyfield.data.iers) si la porte G2 demande cette précision.
+        """
+        result: Matrix = np.asarray(
+            itrs.rotation_at(self._timescale.tt_jd(tt_jd)), dtype=np.float64
+        )
+        return result
+
     # --- Manifeste -------------------------------------------------------------------------
 
     def manifest(self) -> dict[str, object]:
@@ -207,6 +220,7 @@ class SunEphemeris:
             # règles d'heure légale à venir ne sont pas connues.
             "time_data_end_utc": self.utc_datetime(self.time_data_end_tt_jd).date().isoformat(),
             "time_scale_policy": "utc_from_1972_ut1_before",
+            "earth_orientation": "skyfield_itrs_rotation_without_polar_motion",
         }
 
 

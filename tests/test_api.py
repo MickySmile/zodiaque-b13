@@ -16,10 +16,12 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -445,6 +447,17 @@ class SyntheticChain:
     def is_conditional(self, tt_jd: float) -> bool:
         return False
 
+    def icrs_to_itrs(self, tt_jd: float) -> np.ndarray:
+        """Rotation fictive : un tour par jour autour de l'axe z, sans rapport avec la Terre."""
+        turn = 2.0 * math.pi * (tt_jd % 1.0)
+        return np.array(
+            [
+                [math.cos(turn), math.sin(turn), 0.0],
+                [-math.sin(turn), math.cos(turn), 0.0],
+                [0, 0, 1],
+            ]
+        )
+
     def manifest(self) -> dict[str, object]:
         return {
             "ephemeris": "synthetic",
@@ -455,6 +468,7 @@ class SyntheticChain:
             "time_data_end_utc": None,
             "time_data_last_leap_second_tai_minus_utc": None,
             "time_scale_policy": "synthetic",
+            "earth_orientation": "synthetic",
         }
 
 
@@ -645,8 +659,28 @@ def test_fr_05_unknown_time_gives_the_noon_reference_without_angles() -> None:
     record = birth("ordinary", time_status="unknown", time_local=None)
     body = client.post("/api/sun-sign", json=record).json()
     assert body["title"] == "carte de référence à midi"
-    assert body["ascendant"] is None and body["houses"] is None
-    assert body["ascendant_status"] == "undefined_without_birth_time"
+    (scenario,) = body["scenarios"]
+    assert scenario["angles"]["ascendant"] is None and scenario["houses"] is None
+    assert scenario["angles"]["ascendant_status"] == "undefined_without_birth_time"
+    assert scenario["position"]["house"] is None
+
+
+@pytest.mark.donnees
+def test_fr_08_known_time_answers_with_angles_and_twelve_houses() -> None:
+    body = client.post("/api/sun-sign", json=birth("ordinary")).json()
+    for scenario in body["scenarios"]:
+        assert scenario["angles"]["ascendant_status"] == "computed"
+        assert scenario["houses_status"] == "computed"
+        assert len(scenario["houses"]) == 12 and scenario["position"]["house"] in range(1, 13)
+    assert body["manifest"]["natal_model_id"] == "natal_b_j2000_equal12_v1"
+
+
+@pytest.mark.donnees
+def test_fr_08_place_where_the_ascendant_is_undefined_answers_null_with_its_status() -> None:
+    body = client.post("/api/sun-sign", json=birth("ordinary", latitude_deg=90.0)).json()
+    for scenario in body["scenarios"]:
+        assert scenario["angles"]["ascendant"] is None and scenario["houses"] is None
+        assert scenario["houses_status"] == "undefined_at_geographic_pole"
 
 
 @pytest.mark.donnees

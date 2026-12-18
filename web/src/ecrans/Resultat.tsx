@@ -1,7 +1,7 @@
-import type { Scenario, SunSignResult, WheelData, WheelSign } from '../api/types.ts'
+import type { AnglePoint, Scenario, SunSignResult, WheelData, WheelSign } from '../api/types.ts'
 import { decalageUtc, degres, degresPresDesBornes, glypheTexte, lireInstant, pourcentage } from '../formats.ts'
 import { RoueB13 } from '../roue/RoueB13.tsx'
-import type { AstreRoue } from '../roue/RoueB13.tsx'
+import type { AnglesRoue, AstreRoue } from '../roue/RoueB13.tsx'
 import { BandeauStatut } from '../statut/BandeauStatut.tsx'
 
 interface Props {
@@ -25,6 +25,28 @@ function majuscule(texte: string): string {
 function instantLisible(iso: string): string {
   const lu = lireInstant(iso)
   return lu === null ? iso : `${lu.date} à ${lu.heure} ${lu.decalage}`
+}
+
+/** FR-08 : pourquoi un angle ou les maisons manquent, à partir du statut rendu par l'API. */
+function absence(statut: string): { etat: 'absent' | 'non calculé'; raison: string } {
+  switch (statut) {
+    case 'undefined_without_birth_time':
+      return { etat: 'absent', raison: 'heure de naissance inconnue' }
+    case 'not_computed_for_uncertain_time':
+      return {
+        etat: 'non calculé',
+        raison: 'heure incertaine ; le traitement des angles sur un intervalle n’est pas encore décidé',
+      }
+    case 'undefined_at_geographic_pole':
+      return { etat: 'absent', raison: 'indéfini au pôle géographique' }
+    case 'undefined_horizon_on_ecliptic':
+      return { etat: 'absent', raison: 'l’horizon se confond avec l’écliptique en ce lieu, à cet instant' }
+    case 'undefined_branch':
+      return { etat: 'absent', raison: 'indéterminé en ce lieu, à cet instant' }
+    default:
+      // Statut que cet écran ne connaît pas encore : on ne l'affiche pas en code brut.
+      return { etat: 'absent', raison: 'raison non détaillée par cette version de l’interface' }
+  }
 }
 
 function enumerer(noms: string[]): string {
@@ -64,6 +86,37 @@ export function Resultat({
         ? undefined
         : `${degres(scenario.classification.degrees_in_sign, 1)} après l’entrée dans le signe`,
   }))
+  // La roue n'est orientée que sur un Ascendant unique : deux occurrences en donnent deux.
+  const [seul] = resultat.scenarios
+  const { ascendant, descendant, midheaven, imum_coeli } = seul?.angles ?? {}
+  const anglesRoue: AnglesRoue | null =
+    resultat.scenarios.length === 1 && ascendant && descendant && midheaven && imum_coeli
+      ? {
+          ascendant: ascendant.longitude_deg,
+          descendant: descendant.longitude_deg,
+          midheaven: midheaven.longitude_deg,
+          imum_coeli: imum_coeli.longitude_deg,
+        }
+      : null
+  const maisonsRoue = anglesRoue ? (seul.houses?.map((maison) => maison.cusp_deg) ?? null) : null
+  const avecMaisons = resultat.scenarios.some((scenario) => scenario.houses !== null)
+  // Absences : chaque occurrence compte, pas seulement la première.
+  const sansAscendant = resultat.scenarios.find((scenario) => scenario.angles.ascendant === null)
+  const sansMilieu = resultat.scenarios.find((scenario) => scenario.angles.midheaven === null)
+  const sansMaisons = resultat.scenarios.find((scenario) => scenario.houses === null)
+  const occurrence = (scenario: Scenario) => {
+    if (!ambigu) return ''
+    const rang = resultat.scenarios.indexOf(scenario)
+    return ` pour la ${RANGS[rang] ?? `${rang + 1}e`} occurrence`
+  }
+  const angle = (point: AnglePoint) => (
+    <>
+      <span className="valeur">{degres(point.degrees_in_sign)}</span> après l’entrée en{' '}
+      {nom(point.sign_id)} (longitude <span className="valeur">{degres(point.longitude_deg, 4)}</span>
+      )
+    </>
+  )
+
   const possible = resultat.scenarios.some((scenario) => scenario.classification.status === 'possible')
   // Signes cités par le résultat, dans l'ordre du temps, sans en préférer un.
   const signesCites = [
@@ -157,6 +210,24 @@ export function Resultat({
               fuseau utilisé : <span className="valeur">{decalageUtc(scenario.utc_offset_seconds)}</span>
             </dd>
           </div>
+          {scenario.angles.ascendant && (
+            <div>
+              <dt>Ascendant B</dt>
+              <dd>{angle(scenario.angles.ascendant)}</dd>
+            </div>
+          )}
+          {scenario.angles.midheaven && (
+            <div>
+              <dt>Milieu du Ciel B</dt>
+              <dd>{angle(scenario.angles.midheaven)}</dd>
+            </div>
+          )}
+          {position.house !== null && (
+            <div>
+              <dt>Maison du Soleil</dt>
+              <dd className="valeur">{position.house}</dd>
+            </div>
+          )}
           {uncertainty.time_interval_utc && (
             <div>
               <dt>{inconnue ? 'Journée locale étudiée' : 'Intervalle étudié'}</dt>
@@ -167,6 +238,29 @@ export function Resultat({
             </div>
           )}
         </dl>
+        {scenario.houses && (
+          <div className="defilement" tabIndex={0} role="region" aria-label="Tableau des maisons">
+            <table>
+              <caption>Douze maisons égales de 30° depuis l’Ascendant B</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Maison</th>
+                  <th scope="col">Cuspide</th>
+                  <th scope="col">Signe de la cuspide</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scenario.houses.map((maison) => (
+                  <tr key={maison.house}>
+                    <th scope="row">{maison.house}</th>
+                    <td className="valeur">{degres(maison.cusp_deg)}</td>
+                    <td>{nom(maison.sign_id)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {scenario.conditional && (
           <p className="avis">
             Résultat conditionnel : cet instant est postérieur aux tables de temps disponibles ; il
@@ -199,8 +293,14 @@ export function Resultat({
       <BandeauStatut
         statut={resultat.data_status}
         niveaux={[
-          { niveau: 'mesure', objet: 'longitude du Soleil' },
+          {
+            niveau: 'mesure',
+            objet: avecMaisons ? 'longitude du Soleil, Ascendant et Milieu du Ciel' : 'longitude du Soleil',
+          },
           { niveau: 'convention', objet: 'classement dans l’un des 13 signes' },
+          ...(avecMaisons
+            ? [{ niveau: 'convention' as const, objet: 'maisons égales de 30° depuis l’Ascendant' }]
+            : []),
         ]}
       />
 
@@ -228,7 +328,13 @@ export function Resultat({
         <section className="carte" aria-label="Roue">
           {roue ? (
             <>
-              <RoueB13 donnees={roue} astres={astres} glyphesDisponibles={glyphesDisponibles} />
+              <RoueB13
+                donnees={roue}
+                astres={astres}
+                angles={anglesRoue}
+                maisons={maisonsRoue}
+                glyphesDisponibles={glyphesDisponibles}
+              />
               <p className="aide">
                 {ambigu
                   ? 'Les repères montrent le Soleil aux deux instants possibles'
@@ -238,6 +344,9 @@ export function Resultat({
                 .
                 {possible &&
                   ' Pendant l’intervalle étudié, il franchit la frontière indiquée : le repère ne désigne donc pas un signe plutôt que l’autre.'}
+                {ambigu &&
+                  avecMaisons &&
+                  ' La roue n’est pas orientée sur l’Ascendant : il diffère d’une occurrence à l’autre.'}
               </p>
               <p className="aide">
                 Le nom complet de chaque signe de la roue est dans le{' '}
@@ -251,19 +360,27 @@ export function Resultat({
       </div>
 
       <section className="carte" aria-label="Ce qui n’est pas calculé">
-        {inconnue ? (
-          <>
-            <p>
-              Ascendant : absent — heure de naissance inconnue (et non calculé dans cette version).
-            </p>
-            <p>
-              Maisons : absentes — heure de naissance inconnue (et non calculées dans cette
-              version).
-            </p>
-          </>
-        ) : (
-          <p>Ascendant et maisons : non calculés dans cette version.</p>
+        {sansAscendant && (
+          <p>
+            Ascendant : {absence(sansAscendant.angles.ascendant_status).etat}
+            {occurrence(sansAscendant)} — {absence(sansAscendant.angles.ascendant_status).raison}.
+          </p>
         )}
+        {sansMilieu && (
+          <p>
+            Milieu du Ciel : {absence(sansMilieu.angles.midheaven_status).etat}
+            {occurrence(sansMilieu)} — {absence(sansMilieu.angles.midheaven_status).raison}.
+          </p>
+        )}
+        {sansMaisons && (
+          <p>
+            Maisons :{' '}
+            {absence(sansMaisons.houses_status).etat === 'absent' ? 'absentes' : 'non calculées'}
+            {occurrence(sansMaisons)} — {absence(sansMaisons.houses_status).raison}. Aucun autre
+            système de maisons ne les remplace.
+          </p>
+        )}
+        <p>Aspects : non calculés dans cette version.</p>
         <p>
           Ce résultat est un calcul : il ne contient aucun texte interprétatif. La lecture proposée
           pour un signe est dans sa fiche, à lire comme une proposition symbolique :{' '}
