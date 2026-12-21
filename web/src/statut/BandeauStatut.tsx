@@ -60,7 +60,7 @@ export function BandeauStatut({
       {niveaux.length > 0 && (
         <ul className="niveaux">
           {niveaux.map(({ niveau, objet }) => (
-            <li key={niveau} className={`badge badge-${NIVEAUX[niveau].numero}`}>
+            <li key={`${niveau}-${objet}`} className={`badge badge-${NIVEAUX[niveau].numero}`}>
               <span className="badge-numero">{NIVEAUX[niveau].numero}</span>{' '}
               <span className="badge-libelle">{NIVEAUX[niveau].libelle}</span>
               <span className="badge-objet">

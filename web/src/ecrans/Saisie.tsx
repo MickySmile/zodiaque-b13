@@ -388,12 +388,35 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
                 <span className="valeur">{origine}</span>
               </p>
               <p className="aide">
-                Le lieu sert à trouver le fuseau, donc l’instant. Pour un même instant, la position
-                du Soleil est la même partout : elle est géocentrique. L’Ascendant et les maisons,
-                qui dépendent du lieu, ne sont pas calculés dans cette version.
+                Le lieu sert à trouver le fuseau, donc l’instant. Il sert aussi à calculer
+                l’Ascendant B, le Milieu du Ciel B et les maisons, quand l’heure est exacte. Pour un
+                même instant, la position du Soleil est la même partout : elle est géocentrique.
               </p>
             </div>
             <p className="attribution">Lieux : GeoNames (geonames.org), licence CC BY 4.0</p>
+            <p className="attribution">
+              Fuseaux déduits des coordonnées :{' '}
+              <a
+                href="https://github.com/evansiroky/timezone-boundary-builder"
+                target="_blank"
+                rel="noreferrer"
+              >
+                timezone-boundary-builder
+              </a>
+              , d’après les contributeurs d’
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+                OpenStreetMap
+              </a>
+              , licence{' '}
+              <a
+                href="https://opendatacommons.org/licenses/odbl/1-0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                ODbL 1.0
+              </a>{' '}
+              (liens dans un nouvel onglet)
+            </p>
           </fieldset>
 
           {blocage && (

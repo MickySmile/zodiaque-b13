@@ -127,6 +127,33 @@ describe('écran de saisie (planche 6)', () => {
     expect(within(lieu).queryByRole('checkbox', { name: /Je confirme le fuseau/ })).toBeNull()
   })
 
+  it('FR-01 : la source des fuseaux déduits et sa licence ODbL sont citées là où le lieu est saisi', () => {
+    monter()
+    const lieu = screen.getByRole('group', { name: 'Lieu de naissance' })
+    const lien = (nom: string) => within(lieu).getByRole('link', { name: nom })
+    expect(lien('timezone-boundary-builder')).toHaveAttribute(
+      'href',
+      'https://github.com/evansiroky/timezone-boundary-builder',
+    )
+    expect(lien('OpenStreetMap')).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright')
+    expect(lien('ODbL 1.0')).toHaveAttribute(
+      'href',
+      'https://opendatacommons.org/licenses/odbl/1-0/',
+    )
+    // Un nouvel onglet garde la saisie en cours ; l'adresse de la page n'est pas transmise.
+    for (const l of within(lieu).getAllByRole('link')) {
+      expect(l).toHaveAttribute('target', '_blank')
+      expect(l).toHaveAttribute('rel', 'noreferrer')
+    }
+  })
+
+  it('FR-08 : la saisie dit que le lieu sert aussi à l’Ascendant et aux maisons', () => {
+    monter()
+    const lieu = screen.getByRole('group', { name: 'Lieu de naissance' })
+    expect(within(lieu).getByText(/Le lieu sert/)).toHaveTextContent(/Ascendant.*maisons/)
+    expect(within(lieu).queryByText(/ne sont pas calculés/)).toBeNull()
+  })
+
   it('les champs de coordonnées sont toujours là, même avant toute recherche', () => {
     monter()
     expect(screen.getByLabelText('Latitude (degrés décimaux)')).toHaveValue('')

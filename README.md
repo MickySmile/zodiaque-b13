@@ -5,7 +5,7 @@ Application web qui calcule un thème natal à 13 signes (modèle B : écliptiqu
 ## Prérequis (macOS)
 - Claude Code 2.1.286 ou plus récent (`claude --version`)
 - `jq`, `uv`, Node.js LTS et `pre-commit` : `brew install jq uv node pre-commit`
-- Git, et un dépôt GitHub privé pour la CI
+- Git, et un dépôt GitHub pour la CI (public, choix de Micky du 21/12/2026 : tout ce qui est poussé est lisible par tous)
 
 ## Démarrer
 1. Suivre la section « Démarrage » de `docs/PLAN.md` (prérequis, `git init`, `pre-commit install`, premier message), puis avancer phase par phase avec `/phase-suivante`.
@@ -26,4 +26,5 @@ Application web qui calcule un thème natal à 13 signes (modèle B : écliptiqu
 ## Données tierces
 - Éphéméride JPL DE440s, données IERS, base IANA des fuseaux : voir `donnees/sources.toml`.
 - Lieux : GeoNames, licence CC BY 4.0 (attribution affichée dans l'application).
+- Contours des fuseaux : timezone-boundary-builder, d'après les contributeurs d'OpenStreetMap, licence ODbL 1.0 (attribution affichée dans l'application).
 - Frontières des constellations : UAI (Delporte), réalisation Skyfield / Roman 1987, catalogue VI/42.

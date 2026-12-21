@@ -38,7 +38,7 @@ Lis le journal en bas de docs/PLAN.md et git log -5. Résume où on en est en tr
 
 ## Phase 0 · Socle
 - [x] Objectif : dépôt sous Git, kit en place, Claude Code à jour, CLAUDE.md chargé.
-- Actions : **Micky** : étapes « Avant la première session » ; créer un dépôt GitHub privé `zodiaque-b13`, `git remote add origin …`. Claude : `git add -A` et premier commit `phase 0 : kit v1.0` (le hook pre-commit tourne) ; **Micky** : `git push -u origin main` puis vérifier que l'action « Vérifier » passe sur GitHub.
+- Actions : **Micky** : étapes « Avant la première session » ; créer un dépôt GitHub `zodiaque-b13` (prévu privé, public par choix de Micky du 21/12/2026), `git remote add origin …`. Claude : `git add -A` et premier commit `phase 0 : kit v1.0` (le hook pre-commit tourne) ; **Micky** : `git push -u origin main` puis vérifier que l'action « Vérifier » passe sur GitHub.
 - Contrôle : `claude --version` ; `jq --version` ; `uv --version` ; `node --version` ; `pre-commit --version` ; `/context` ; `scripts/verifier.sh`.
 - Critère de passage : version ≥ 2.1.286 ; CLAUDE.md listé dans les fichiers de mémoire, sous 200 lignes ; `verifier.sh` au vert (étapes Python et Front « sans objet ») ; CI verte sur GitHub.
 

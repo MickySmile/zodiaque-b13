@@ -131,6 +131,43 @@ describe('écran du résultat', () => {
     expect(screen.queryByRole('img', { name: /^Ascendant B, longitude/ })).toBeNull()
   })
 
+  it('FR-18 : Ascendant indéfini, Milieu du Ciel calculé — le bandeau cite ce qui est calculé', () => {
+    const resultat = signeSolaire([
+      {
+        signe: 'Leo',
+        ascendant: { signe: 'Vir', fraction: 0.4 },
+        milieuDuCiel: { signe: 'Gem', fraction: 0.6 },
+      },
+    ])
+    const [scenario] = resultat.scenarios
+    scenario.angles = {
+      ...scenario.angles,
+      ascendant: null,
+      descendant: null,
+      ascendant_status: 'undefined_horizon_on_ecliptic',
+    }
+    scenario.houses = null
+    scenario.houses_status = 'undefined_horizon_on_ecliptic'
+    monter(resultat)
+    const niveaux = screen.getAllByRole('listitem').map((niveau) => niveau.textContent)
+    expect(niveaux).toContain('01 Mesure / calcul : longitude du Soleil et Milieu du Ciel')
+  })
+
+  it('FR-18 : deux badges du même niveau n’ont pas la même clé', () => {
+    const erreurs = vi.spyOn(console, 'error').mockImplementation(() => {})
+    monter(
+      signeSolaire([
+        {
+          signe: 'Leo',
+          ascendant: { signe: 'Vir', fraction: 0.4 },
+          milieuDuCiel: { signe: 'Gem', fraction: 0.6 },
+        },
+      ]),
+    )
+    expect(erreurs).not.toHaveBeenCalled()
+    erreurs.mockRestore()
+  })
+
   it('FR-08 : heure incertaine — angles et maisons non calculés, avec la raison', () => {
     monter(signeSolaire([{ signe: 'Leo', possibles: ['Leo', 'Vir'] }], { time_status: 'uncertain' }))
     expect(screen.getByText(/Ascendant : non calculé/)).toHaveTextContent('heure incertaine')

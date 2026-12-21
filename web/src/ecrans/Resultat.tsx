@@ -100,6 +100,11 @@ export function Resultat({
       : null
   const maisonsRoue = anglesRoue ? (seul.houses?.map((maison) => maison.cusp_deg) ?? null) : null
   const avecMaisons = resultat.scenarios.some((scenario) => scenario.houses !== null)
+  const mesures = [
+    'longitude du Soleil',
+    ...(resultat.scenarios.some(({ angles }) => angles.ascendant) ? ['Ascendant'] : []),
+    ...(resultat.scenarios.some(({ angles }) => angles.midheaven) ? ['Milieu du Ciel'] : []),
+  ]
   // Absences : chaque occurrence compte, pas seulement la première.
   const sansAscendant = resultat.scenarios.find((scenario) => scenario.angles.ascendant === null)
   const sansMilieu = resultat.scenarios.find((scenario) => scenario.angles.midheaven === null)
@@ -295,7 +300,7 @@ export function Resultat({
         niveaux={[
           {
             niveau: 'mesure',
-            objet: avecMaisons ? 'longitude du Soleil, Ascendant et Milieu du Ciel' : 'longitude du Soleil',
+            objet: new Intl.ListFormat('fr').format(mesures),
           },
           { niveau: 'convention', objet: 'classement dans l’un des 13 signes' },
           ...(avecMaisons
