@@ -12,6 +12,7 @@ reste `missing`.
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import shutil
@@ -223,11 +224,20 @@ def test_referentiel_reader_has_no_sign_specific_branch() -> None:
 
 
 def test_calculation_never_reads_the_symbolic_referentiel() -> None:
-    """Le calcul alimente l'interprétation, jamais l'inverse (PRD § 5)."""
-    for module in (ROOT / "moteur").glob("*.py"):
-        if module.name == "referentiel.py":
-            continue
-        assert "referentiel" not in module.read_text(encoding="utf-8"), module.name
+    """Le calcul alimente l'interprétation, jamais l'inverse (PRD § 5).
+
+    Depuis la V2, l'interprétation a trois modules ; aucun autre ne les nomme (0018)."""
+    symbolic = {"referentiel", "portrait", "verifier"}
+    modules = [m for m in (ROOT / "moteur").glob("*.py") if m.stem not in symbolic]
+    assert len(modules) > 10
+    for module in modules:
+        text = module.read_text(encoding="utf-8")
+        assert "referentiel" not in text, module.name
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Import | ast.ImportFrom):
+                source = (getattr(node, "module", None) or "").split(".")
+                names = [part for alias in node.names for part in alias.name.split(".")]
+                assert not symbolic & {*source, *names}, module.name
 
 
 # --- Transcrire, jamais rédiger -------------------------------------------------------------------
