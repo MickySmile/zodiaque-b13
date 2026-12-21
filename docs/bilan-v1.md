@@ -24,9 +24,9 @@
 | Tests du front | 162 réussis |
 | Contenus, intégrité, Ruff, mypy, types, lint, frontières régénérées | verts |
 | Dix thèmes de référence contre JPL Horizons | 10 / 10 concordants (`docs/portes/g2-rapport.md`) |
-| axe-core, écran du thème, heure inconnue, navigateur intégré à 1 024 px | aucune violation : B13, témoin, puis témoin en mode sombre |
+| axe-core, écran du thème, navigateur intégré | aucune violation : heure exacte à 360 et 1 280 px (B13 et témoin, clair et sombre), heure inconnue à 1 024 px |
 | Relectures `relecteur-astro` et `gardien-contenus` | deux tours ; tous les points bloquants corrigés |
-| **Tests de bout en bout (Playwright)** | **non joués** : Chromium ne démarre pas sous le sandbox |
+| **Tests de bout en bout (Playwright)** | 28 / 28, lancés par Micky. Un premier passage sur `cfd293c` donnait 26 sur 28 : les sigles ASC, DSC, MC et IC de la roue manquaient dans le nom lu par un lecteur d'écran ; corrigé |
 
 Les dernières corrections, issues du second tour de relecture, n'ont pas été relues par les sous-agents ; elles sont couvertes par les tests.
 
@@ -37,6 +37,5 @@ Les dernières corrections, issues du second tour de relecture, n'ont pas été 
 - **Le PDF** contient une image : texte non sélectionnable (décision 0015).
 
 ## Reste à Micky
-1. Jouer les tests de bout en bout : `scripts/verifier.sh --complet`.
-2. Confirmer la décision 0015.
-3. Transmettre à l'expert `docs/portes/g1-rapport.md` et `docs/portes/g2-rapport.md`.
+1. Confirmer la décision 0015.
+2. Transmettre à l'expert `docs/portes/g1-rapport.md` et `docs/portes/g2-rapport.md`.

@@ -416,7 +416,7 @@ export function RoueB13({
                   data-angle={cle}
                   data-lie={lie(`angle:${cle}`)}
                   {...repere(`angle:${cle}`)}
-                  aria-label={`${nom}, longitude ${degres(longitude, 4)}`}
+                  aria-label={`${nom}, ${abrege}, longitude ${degres(longitude, 4)}`}
                 >
                   <line x1={a.x.toFixed(3)} y1={a.y.toFixed(3)} x2={b.x.toFixed(3)} y2={b.y.toFixed(3)} />
                   <circle className="halo" cx={texte.x.toFixed(3)} cy={texte.y.toFixed(3)} r={26} />

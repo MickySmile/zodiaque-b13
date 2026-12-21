@@ -123,7 +123,7 @@ describe('écran du résultat', () => {
     const tableau = screen.getByRole('table', { name: /maisons égales/i })
     expect(within(tableau).getAllByRole('row')).toHaveLength(13)
     expect(screen.queryByText(/Ascendant : absent/)).toBeNull()
-    expect(screen.getByRole('button', { name: /^Ascendant B, longitude/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Ascendant B, ASC, longitude/ })).toBeInTheDocument()
     const niveaux = screen.getAllByRole('listitem').map((niveau) => niveau.textContent)
     expect(niveaux.some((niveau) => /maisons égales/.test(niveau ?? ''))).toBe(true)
   })
@@ -133,7 +133,7 @@ describe('écran du résultat', () => {
     expect(screen.getByText(/Ascendant : absent/)).toHaveTextContent('pôle géographique')
     expect(screen.getByText(/Maisons : absentes/)).toHaveTextContent('pôle géographique')
     expect(screen.queryByRole('table', { name: /maisons égales/i })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Ascendant B, longitude/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Ascendant B, ASC, longitude/ })).toBeNull()
   })
 
   it('FR-18 : Ascendant indéfini, Milieu du Ciel calculé — le bandeau cite ce qui est calculé', () => {

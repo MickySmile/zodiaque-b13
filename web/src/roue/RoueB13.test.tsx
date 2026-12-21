@@ -350,9 +350,11 @@ describe('roue — accessibilité et sélection', () => {
     const vierge = container.querySelector('[data-sign-id="Vir"] path.secteur')!.getAttribute('d')!
     expect(vierge).toBeTruthy()
     for (const nom of ['Ascendant B', 'Descendant B', 'Milieu du Ciel B', 'Fond du Ciel B']) {
-      expect(screen.getByRole('img', { name: new RegExp(`^${nom}, longitude`) })).toHaveAttribute(
-        'tabindex',
-        '0',
+      const angle = screen.getByRole('img', { name: new RegExp(`^${nom}, .*longitude`) })
+      expect(angle).toHaveAttribute('tabindex', '0')
+      // WCAG 2.5.3 : le sigle visible fait partie du nom ; axe ignore ce qui est entre parenthèses.
+      expect(angle.getAttribute('aria-label')!.replace(/\(.*?\)/g, '')).toContain(
+        angle.querySelector('text')!.textContent,
       )
     }
     const cases = screen.getAllByRole('img', { name: /^Maison \d+ : de/ })
