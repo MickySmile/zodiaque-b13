@@ -9,10 +9,15 @@
 import csv from '../../../generes/frontieres.csv?raw'
 import type { Api } from '../api/client.ts'
 import type {
+  AnglePoint,
+  Aspect,
+  AspectKind,
+  Body,
   Calendar,
   DataStatus,
   Place,
   Scenario,
+  Sector,
   SheetEntry,
   SignSheet,
   Signs,
@@ -43,8 +48,34 @@ export function wrap(angle: number): number {
   return ((angle % 360) + 360) % 360
 }
 
+/** Témoin 12 × 30° : tous les signes sauf celui que B13 ajoute, à pas égal depuis 0°. */
+export function temoin(): Sector[] {
+  return Object.entries(NOMS)
+    .filter(([sign_id]) => sign_id !== 'Oph')
+    .map(([sign_id, [name, glyph]], rang) => ({
+      sign_id,
+      name,
+      glyph,
+      start_deg: 30 * rang,
+      end_deg: (30 * (rang + 1)) % 360,
+      width_deg: 30,
+    }))
+}
+
+/** Arc à 180° d'un secteur, mesuré ici par dénombrement fin : indépendant du moteur. */
+function opposes(signe: Sector, tous: Sector[]): WheelSign['opposite'] {
+  const pas = signe.width_deg / 2000
+  const longueurs = new Map<string, number>()
+  for (let rang = 0; rang < 2000; rang += 1) {
+    const longitude = signe.start_deg + 180 + (rang + 0.5) * pas
+    const vu = tous.find((autre) => wrap(longitude - autre.start_deg) < autre.width_deg)!
+    longueurs.set(vu.sign_id, (longueurs.get(vu.sign_id) ?? 0) + pas)
+  }
+  return [...longueurs].map(([sign_id, length_deg]) => ({ sign_id, length_deg }))
+}
+
 /** Les 13 signes du fichier généré, sans arrondi. */
-export function signesGeneres(): WheelSign[] {
+export function signesGeneres(): Sector[] {
   const [, ...lignes] = csv.trim().split('\n')
   return lignes.map((ligne) => {
     const [sign_id, start, end, width] = ligne.trim().split(',')
@@ -66,6 +97,10 @@ const MANIFESTE = {
   ephemeris_id_and_hash: { id: 'essai', sha256: 'empreinte-d-essai' },
   timezone_database_version: 'essai',
   chart_input_hash: 'empreinte-de-saisie-d-essai',
+  natal_model_id: 'natal_b_j2000_equal12_v1',
+  aspect_ruleset_version: 'b13_five_aspects_v1',
+  dominance_ruleset_version: 'b13_weighted_accents_v1',
+  witness_model_id: 'witness_12x30_ecliptic_j2000_v1',
 }
 
 export function roue(statut: DataStatus = 'candidate'): WheelData {
@@ -77,7 +112,8 @@ export function roue(statut: DataStatus = 'candidate'): WheelData {
     boundary_validation_status: statut === 'verified' ? 'validated' : 'not_validated',
     interval_policy: 'start_included_end_excluded',
     orientation: { anchor: 'zero_longitude_left', direction: 'counterclockwise' },
-    signs: signesGeneres(),
+    signs: signesGeneres().map((signe, _, tous) => ({ ...signe, opposite: opposes(signe, tous) })),
+    witness_signs: temoin(),
     houses: null,
     houses_status: 'not_computed_in_this_version',
     angles: null,
@@ -110,18 +146,103 @@ interface ScenarioEssai {
   statutAngles?: string
 }
 
-/** Classe une longitude dans le découpage généré, début inclus, fin exclue. */
-function classer(longitude: number) {
+function lire(longitude: number, secteurs: Sector[]) {
+  const signe = secteurs.find((s) => wrap(longitude - s.start_deg) < s.width_deg)!
+  return { signe, degres: wrap(longitude - signe.start_deg) }
+}
+
+/** Classe une longitude dans les deux découpages, début inclus, fin exclue. */
+function classer(longitude: number): AnglePoint & { sign_id: string } {
   const point = wrap(longitude)
-  const signe = signesGeneres().find((s) => wrap(point - s.start_deg) < s.width_deg)!
-  const degres = wrap(point - signe.start_deg)
+  const { signe, degres } = lire(point, signesGeneres())
+  const { signe: autre, degres: interne } = lire(point, temoin())
   return {
     longitude_deg: point,
     sign_id: signe.sign_id,
     degrees_in_sign: degres,
     fraction_in_sign: degres / signe.width_deg,
+    status: 'certain',
+    possible_signs: [signe.sign_id],
+    longitude_interval_deg: null,
+    transitions: [],
+    witness: {
+      sign_id: autre.sign_id,
+      degrees_in_sign: interne,
+      possible_signs: [autre.sign_id],
+    },
   }
 }
+
+const OBJETS = [
+  'Sun',
+  'Moon',
+  'Mercury',
+  'Venus',
+  'Mars',
+  'Jupiter',
+  'Saturn',
+  'Uranus',
+  'Neptune',
+  'Pluto',
+]
+const ASPECTS: [AspectKind, number, number][] = [
+  ['conjunction', 0, 6],
+  ['sextile', 60, 4],
+  ['square', 90, 5],
+  ['trine', 120, 5],
+  ['opposition', 180, 6],
+]
+
+/** Dix objets fabriqués, écartés de 30,5° en 30,5° depuis le Soleil d'essai ; Mercure recule. */
+function objets(soleil: number, ascendant: number | null): Body[] {
+  return OBJETS.map((body, rang) => {
+    const point = classer(soleil + 30.5 * rang)
+    const maison =
+      ascendant === null ? null : Math.floor(wrap(point.longitude_deg - ascendant) / 30) + 1
+    const oppose = classer(point.longitude_deg + 180)
+    return {
+      ...point,
+      body,
+      body_identifier: rang,
+      target_kind: rang < 2 ? 'center' : 'system_barycenter',
+      latitude_deg: 0,
+      house: maison,
+      possible_houses: maison === null ? [] : [maison],
+      speed_deg_per_day: body === 'Mercury' ? -0.5 : 1,
+      motion: body === 'Mercury' ? 'retrograde' : 'direct',
+      opposite: {
+        longitude_deg: oppose.longitude_deg,
+        sign_id: oppose.sign_id,
+        status: 'certain',
+        possible_signs: oppose.possible_signs,
+      },
+    }
+  })
+}
+
+function aspectsDe(corps: Body[]): Aspect[] {
+  return corps.flatMap((premier, rang) =>
+    corps.slice(rang + 1).flatMap((second) => {
+      const ecart = wrap(premier.longitude_deg - second.longitude_deg)
+      const separation = Math.min(ecart, 360 - ecart)
+      return ASPECTS.filter(([, angle, orbe]) => Math.abs(separation - angle) <= orbe).map(
+        ([kind, angle, orbe]): Aspect => ({
+          aspect_id: `${premier.body}-${kind}-${second.body}`,
+          first: premier.body,
+          second: second.body,
+          kind,
+          angle_deg: angle,
+          separation_deg: separation,
+          deviation_deg: Math.abs(separation - angle),
+          orb_deg: orbe,
+          status: 'certain',
+        }),
+      )
+    }),
+  )
+}
+
+const POIDS = [3, 3, 2, 2, 2, 1, 1, 0.5, 0.5, 0.5]
 
 function anglesEtMaisons(essai: ScenarioEssai, longitudeSoleil: number, statutParDefaut: string) {
   if (essai.ascendant === undefined || essai.milieuDuCiel === undefined) {
@@ -134,6 +255,7 @@ function anglesEtMaisons(essai: ScenarioEssai, longitudeSoleil: number, statutPa
         imum_coeli: null,
         ascendant_status: statut,
         midheaven_status: statut,
+        discontinuities_utc: [],
       },
       houses: null,
       houses_status: statut,
@@ -151,6 +273,7 @@ function anglesEtMaisons(essai: ScenarioEssai, longitudeSoleil: number, statutPa
       imum_coeli: classer(mc + 180),
       ascendant_status: 'computed',
       midheaven_status: 'computed',
+      discontinuities_utc: [],
     },
     houses: cuspides.map((cusp_deg, rang) => ({
       house: rang + 1,
@@ -168,6 +291,28 @@ function scenario(essai: ScenarioEssai, statutParDefaut: string): Scenario {
   const longitude = longitudeDans(essai.signe, fraction)
   const certain = essai.possibles === undefined
   const { angles, houses, houses_status, maison } = anglesEtMaisons(essai, longitude, statutParDefaut)
+  const bodies = objets(longitude, angles.ascendant?.longitude_deg ?? null)
+  const transitions = certain
+    ? []
+    : [
+        {
+          instant_utc: '2000-01-01T11:02:03+00:00',
+          from_sign: essai.possibles![0],
+          to_sign: essai.possibles![1],
+          boundary_deg: signesGeneres().find((s) => s.sign_id === essai.possibles![1])!.start_deg,
+        },
+      ]
+  if (!certain) {
+    bodies[0] = {
+      ...bodies[0],
+      sign_id: null,
+      degrees_in_sign: null,
+      fraction_in_sign: null,
+      status: 'possible',
+      possible_signs: essai.possibles!,
+      transitions,
+    }
+  }
   return {
     fold: essai.fold ?? 0,
     instant_utc: '2000-01-01T11:00:00+00:00',
@@ -193,21 +338,29 @@ function scenario(essai: ScenarioEssai, statutParDefaut: string): Scenario {
       time_interval_utc: certain ? null : ['2000-01-01T10:50:00+00:00', '2000-01-01T11:10:00+00:00'],
       longitude_interval_deg: certain ? null : [wrap(longitude - 0.01), wrap(longitude + 0.01)],
       input_probability_distribution: null,
-      transitions: certain
-        ? []
-        : [
-            {
-              instant_utc: '2000-01-01T11:02:03+00:00',
-              from_sign: essai.possibles![0],
-              to_sign: essai.possibles![1],
-              boundary_deg: signesGeneres().find((s) => s.sign_id === essai.possibles![1])!
-                .start_deg,
-            },
-          ],
+      transitions,
     },
     angles,
     houses,
     houses_status,
+    bodies,
+    aspects: aspectsDe(bodies),
+    accents: certain
+      ? signesGeneres().map(({ sign_id, width_deg }) => {
+          const score = bodies.reduce(
+            (total, corps, rang) => total + (corps.sign_id === sign_id ? POIDS[rang] : 0),
+            0,
+          )
+          return {
+            sign_id,
+            score,
+            share: score / 15.5,
+            width_share: width_deg / 360,
+            concentration_per_deg: score / width_deg,
+          }
+        })
+      : null,
+    accents_status: certain ? 'computed' : 'undetermined_signs',
     interpretation: { ruleset_id: null, epistemic_status: 'symbolic_proposal', text: null },
   }
 }
@@ -236,7 +389,7 @@ export function signeSolaire(
     scenarios: scenarios.map((essai) =>
       scenario(
         essai,
-        inconnue ? 'undefined_without_birth_time' : 'not_computed_for_uncertain_time',
+        inconnue ? 'undefined_without_birth_time' : 'varies_over_uncertain_interval',
       ),
     ),
     timezone_caveat: options.timezone_caveat ?? null,

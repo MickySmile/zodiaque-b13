@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { WheelData, WheelSign } from '../api/types.ts'
+import type { AspectKind, Sector, WheelData } from '../api/types.ts'
+import { ANGLES } from '../astres.ts'
 import { degres, glypheTexte } from '../formats.ts'
 import {
   ANNEAUX,
@@ -23,7 +24,7 @@ export interface AstreRoue {
   nom: string
   glyphe: string
   longitude_deg: number
-  /** Valeur courte à écrire sous le glyphe (degrés après l'entrée dans le signe). */
+  /** Valeur courte à écrire sous le glyphe (degrés révolus après l'entrée, « R » si rétrograde). */
   valeur?: string
   /** Précision ajoutée au nom accessible (« 12,3° après l'entrée dans le signe »). */
   detail?: string
@@ -37,22 +38,37 @@ export interface AnglesRoue {
   imum_coeli: number
 }
 
+/** FR-09 : une corde entre deux longitudes vraies, jamais entre deux étiquettes. */
+export interface AspectRoue {
+  id: string
+  nom: string
+  famille: AspectKind
+  /** Clés de sélection des deux points (« astre:Sun », « angle:ascendant ») et leurs longitudes. */
+  extremites: readonly [{ cle: string; longitude_deg: number }, { cle: string; longitude_deg: number }]
+}
+
 interface Props {
   donnees: WheelData
+  /** FR-14 : mêmes points, mêmes maisons ; seuls les secteurs changent. */
+  temoin?: boolean
+  /** Vue détaillée : graduation au degré et valeurs près des astres (annexe § H). */
+  detaillee?: boolean
+  aspects?: readonly AspectRoue[]
   astres?: AstreRoue[]
   /** Avec les angles, la roue est orientée sur l'Ascendant ; sans eux, sur 0° (décision 0012). */
   angles?: AnglesRoue | null
   /** Cuspides des 12 maisons, de la maison 1 à la maison 12. */
   maisons?: readonly number[] | null
+  /** Clé « signe:… », « astre:… », « angle:… », « maison:… » ou « aspect:… ». */
   selection?: string | null
-  /** Sans cette fonction, les secteurs sont des images nommées, pas des boutons. */
-  onSelection?: (signId: string | null) => void
+  /** Sans cette fonction, les éléments sont des images nommées, pas des boutons. */
+  onSelection?: (cle: string | null) => void
   /** Faux si la police des glyphes n'a pas pu être chargée : repli sur les identifiants. */
   glyphesDisponibles?: boolean
 }
 
 /** Écart minimal entre deux étiquettes d'astres, en degrés, au rayon des étiquettes. */
-const ECART_ETIQUETTES = 9
+const ECART_ETIQUETTES = 11
 
 /**
  * Glyphe et code d'un signe, côte à côte le long de l'anneau, texte droit. Tailles en unités du
@@ -73,13 +89,6 @@ const GRADUATIONS = Array.from({ length: 360 }, (_, degre) => degre)
 const PAS_CHIFFRES = 45
 const CHIFFRES = GRADUATIONS.filter((degre) => degre % PAS_CHIFFRES === 0)
 
-/** Les quatre angles : ASC et DSC en traits pleins plus épais, MC et IC en tirets (annexe § H). */
-const ANGLES = [
-  { cle: 'ascendant', nom: 'Ascendant B', abrege: 'ASC', trait: 'plein' },
-  { cle: 'descendant', nom: 'Descendant B', abrege: 'DSC', trait: 'plein' },
-  { cle: 'midheaven', nom: 'Milieu du Ciel B', abrege: 'MC', trait: 'tirets' },
-  { cle: 'imum_coeli', nom: 'Fond du Ciel B', abrege: 'IC', trait: 'tirets' },
-] as const
 const MILIEU_MAISONS = (ANNEAUX.maisonsInterieur + ANNEAUX.maisonsExterieur) / 2
 
 interface PlacesDuNom {
@@ -92,7 +101,7 @@ interface PlacesDuNom {
  * Où écrire le glyphe et le code d'un signe : autour du milieu du secteur, le glyphe du côté
  * par lequel on commence à lire (à gauche, ou au-dessus sur les flancs). Même règle pour les 13.
  */
-function placerNom(signe: WheelSign, origine: number): PlacesDuNom {
+function placerNom(signe: Sector, origine: number): PlacesDuNom {
   const milieu = signe.start_deg + signe.width_deg / 2
   const seul = point(milieu, MILIEU_ANNEAU, origine)
   const arc = (signe.width_deg * Math.PI * R * MILIEU_ANNEAU) / 180
@@ -111,12 +120,15 @@ function placerNom(signe: WheelSign, origine: number): PlacesDuNom {
 }
 
 /**
- * Roue du modèle B : 13 secteurs proportionnels aux largeurs reçues (FR-10).
+ * Roue du modèle B : 13 secteurs proportionnels aux largeurs reçues (FR-10), ou témoin 12 × 30°.
  * Construite à partir des données, jamais une illustration : une étiquette peut bouger, une
  * frontière ou une position jamais. Les 13 signes passent par le même tracé.
  */
 export function RoueB13({
   donnees,
+  temoin = false,
+  detaillee = true,
+  aspects = [],
   astres = [],
   angles = null,
   maisons = null,
@@ -125,6 +137,7 @@ export function RoueB13({
   glyphesDisponibles = true,
 }: Props) {
   const titre = useId()
+  const secteurs: Sector[] = temoin ? donnees.witness_signs : donnees.signs
   const origine = angles?.ascendant ?? 0
   const p = (longitude: number, fraction: number) => point(longitude, fraction, origine)
   const cadre = angles ? CADRE_ANGLES : CADRE
@@ -134,13 +147,29 @@ export function RoueB13({
     ECART_ETIQUETTES,
   )
 
-  const basculer = (signId: string) => onSelection?.(selection === signId ? null : signId)
-  const auClavier = (evenement: KeyboardEvent<SVGGElement>, signId: string) => {
-    if (evenement.key === 'Enter' || evenement.key === ' ') {
-      evenement.preventDefault()
-      basculer(signId)
+  // Avec une sélection à offrir, un élément est un bouton ; sinon une image nommée : un bouton
+  // qui ne fait rien serait un leurre.
+  const interactif = (cle: string) => {
+    if (onSelection === undefined) return { role: 'img' }
+    const agir = () => onSelection(selection === cle ? null : cle)
+    return {
+      role: 'button',
+      tabIndex: 0,
+      'aria-pressed': selection === cle,
+      onClick: agir,
+      onKeyDown: (evenement: KeyboardEvent<SVGGElement>) => {
+        if (evenement.key === 'Enter' || evenement.key === ' ') {
+          evenement.preventDefault()
+          agir()
+        }
+      },
     }
   }
+  /** Même chose pour un repère : sans sélection, il reste atteignable au clavier. */
+  const repere = (cle: string) => ({ tabIndex: 0, ...interactif(cle) })
+  // Un aspect choisi met en évidence ses deux points ; un point choisi, ses aspects (FR-11).
+  const choisi = aspects.find(({ id }) => selection === `aspect:${id}`)
+  const lie = (cle: string) => choisi?.extremites.some((bout) => bout.cle === cle) || undefined
 
   return (
     <figure className="roue">
@@ -150,13 +179,15 @@ export function RoueB13({
         aria-labelledby={titre}
       >
         <title id={titre}>
-          Roue du modèle B : 13 secteurs, chacun de la largeur calculée de son signe
+          {temoin
+            ? 'Roue du témoin 12 × 30° : douze secteurs égaux, dans le même repère'
+            : 'Roue du modèle B : 13 secteurs, chacun de la largeur calculée de son signe'}
         </title>
 
         <circle className="guide" cx={CENTRE} cy={CENTRE} r={repereExact * R} />
 
         <g className="graduation" aria-hidden="true">
-          {GRADUATIONS.map((degre) => {
+          {GRADUATIONS.filter((degre) => detaillee || degre % 5 === 0).map((degre) => {
             const longueur = degre % 10 === 0 ? 1 : degre % 5 === 0 ? 0.6 : 0.35
             const debut = signesInterieur - longueur * (signesInterieur - graduationInterieur)
             const a = p(degre, debut)
@@ -183,29 +214,17 @@ export function RoueB13({
           })}
         </g>
 
-        {donnees.signs.map((signe) => {
+        {secteurs.map((signe) => {
           const nom = `${signe.name} : de ${degres(signe.start_deg)} à ${degres(
             signe.end_deg,
           )}, largeur ${degres(signe.width_deg)}`
-          // Avec une sélection à offrir, le secteur est un bouton ; sinon une image nommée, hors
-          // de l'ordre de tabulation : un bouton qui ne fait rien serait un leurre.
-          const role = onSelection
-            ? {
-                role: 'button',
-                tabIndex: 0,
-                'aria-pressed': selection === signe.sign_id,
-                onClick: () => basculer(signe.sign_id),
-                onKeyDown: (evenement: KeyboardEvent<SVGGElement>) =>
-                  auClavier(evenement, signe.sign_id),
-              }
-            : { role: 'img' }
           return (
             <g
               key={signe.sign_id}
               className="signe"
               data-sign-id={signe.sign_id}
               aria-label={nom}
-              {...role}
+              {...interactif(`signe:${signe.sign_id}`)}
             >
               <title className="nom-complet">{signe.name}</title>
               <path
@@ -226,7 +245,7 @@ export function RoueB13({
           est son nom complet et ses bornes ; ce calque n'est qu'un repère visuel.
         */}
         <g className="noms" aria-hidden="true">
-          {donnees.signs.map((signe) => {
+          {secteurs.map((signe) => {
             const place = placerNom(signe, origine)
             const glyphe = glyphesDisponibles ? glypheTexte(signe.glyph) : signe.sign_id
             return (
@@ -234,7 +253,7 @@ export function RoueB13({
                 key={signe.sign_id}
                 className="nom"
                 data-nom-de={signe.sign_id}
-                data-choisi={selection === signe.sign_id}
+                data-choisi={selection === `signe:${signe.sign_id}`}
               >
                 <text className="glyphe" x={place.glyphe.x.toFixed(3)} y={place.glyphe.y.toFixed(3)}>
                   {glyphe}
@@ -256,7 +275,7 @@ export function RoueB13({
         </g>
 
         <g className="frontieres" aria-hidden="true">
-          {donnees.signs.map((signe) => {
+          {secteurs.map((signe) => {
             const a = p(signe.start_deg, signesInterieur)
             const b = p(signe.start_deg, signesExterieur)
             return (
@@ -286,8 +305,7 @@ export function RoueB13({
                   key={rang}
                   className="maison"
                   data-maison={rang + 1}
-                  role="img"
-                  tabIndex={0}
+                  {...repere(`maison:${rang + 1}`)}
                   aria-label={`Maison ${rang + 1} : de ${degres(cuspide)} à ${degres(suivante)}`}
                 >
                   <line
@@ -307,6 +325,35 @@ export function RoueB13({
           </g>
         )}
 
+        {aspects.length > 0 && (
+          <g className="aspects">
+            <circle className="disque" cx={CENTRE} cy={CENTRE} r={ANNEAUX.aspects * R} />
+            {aspects.map(({ id, nom, famille, extremites }) => {
+              const [a, b] = extremites.map((bout) => p(bout.longitude_deg, ANNEAUX.aspects))
+              const trait = {
+                x1: a.x.toFixed(3),
+                y1: a.y.toFixed(3),
+                x2: b.x.toFixed(3),
+                y2: b.y.toFixed(3),
+              }
+              return (
+                <g
+                  key={id}
+                  className={`aspect ${famille}`}
+                  data-aspect-id={id}
+                  data-lie={extremites.some((bout) => bout.cle === selection) || undefined}
+                  aria-label={nom}
+                  {...repere(`aspect:${id}`)}
+                >
+                  {/* Trait large et invisible : la corde se vise sans précision au pixel. */}
+                  <line className="prise" {...trait} />
+                  <line className="corde" {...trait} />
+                </g>
+              )
+            })}
+          </g>
+        )}
+
         {astres.map((astre, rang) => {
           const exact = p(astre.longitude_deg, repereExact)
           const tige = p(astre.longitude_deg, repereExact + 0.03)
@@ -319,9 +366,9 @@ export function RoueB13({
               key={astre.id}
               className="astre"
               data-astre-id={astre.id}
-              role="img"
-              tabIndex={0}
-              aria-label={`${astre.nom}, longitude ${degres(astre.longitude_deg, 4)}${
+              data-lie={lie(`astre:${astre.id}`)}
+              {...repere(`astre:${astre.id}`)}
+              aria-label={`${astre.nom}${detaillee && astre.valeur ? ` ${astre.valeur}` : ''}, longitude ${degres(astre.longitude_deg, 4)}${
                 astre.detail ? `, ${astre.detail}` : ''
               }`}
             >
@@ -346,7 +393,7 @@ export function RoueB13({
               <text className="etiquette-glyphe" x={glyphe.x.toFixed(3)} y={glyphe.y.toFixed(3)}>
                 {glyphesDisponibles ? glypheTexte(astre.glyphe) : astre.nom}
               </text>
-              {astre.valeur !== undefined && (
+              {detaillee && astre.valeur !== undefined && (
                 <text className="etiquette-valeur" x={valeur.x.toFixed(3)} y={valeur.y.toFixed(3)}>
                   {astre.valeur}
                 </text>
@@ -367,8 +414,8 @@ export function RoueB13({
                   key={cle}
                   className={`angle ${trait}`}
                   data-angle={cle}
-                  role="img"
-                  tabIndex={0}
+                  data-lie={lie(`angle:${cle}`)}
+                  {...repere(`angle:${cle}`)}
                   aria-label={`${nom}, longitude ${degres(longitude, 4)}`}
                 >
                   <line x1={a.x.toFixed(3)} y1={a.y.toFixed(3)} x2={b.x.toFixed(3)} y2={b.y.toFixed(3)} />
@@ -383,7 +430,11 @@ export function RoueB13({
         )}
       </svg>
       <figcaption>
-        <span>Treize secteurs, chacun de la largeur calculée de son signe.</span>{' '}
+        <span>
+          {temoin
+            ? 'Témoin 12 × 30° : douze secteurs égaux. Positions, maisons et aspects sont ceux de B13.'
+            : 'Treize secteurs, chacun de la largeur calculée de son signe.'}
+        </span>{' '}
         {angles ? (
           <>
             <span>

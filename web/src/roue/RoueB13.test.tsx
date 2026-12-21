@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { longitudeDans, roue, signesGeneres, wrap } from '../essais/jeux.ts'
 import { RoueB13 } from './RoueB13.tsx'
 import type { AstreRoue } from './RoueB13.tsx'
+import { placerEtiquettes } from './geometrie.ts'
 
 /**
  * FR-10 : « chaque secteur couvre sa largeur à 0,1° près, chaque point est à sa longitude, et une
@@ -314,8 +315,8 @@ describe('roue — accessibilité et sélection', () => {
     const lion = screen.getByRole('button', { name: /^Lion/ })
     lion.focus()
     await userEvent.keyboard('{Enter}')
-    expect(choisir).toHaveBeenLastCalledWith('Leo')
-    rerender(<RoueB13 donnees={roue()} selection="Leo" onSelection={choisir} />)
+    expect(choisir).toHaveBeenLastCalledWith('signe:Leo')
+    rerender(<RoueB13 donnees={roue()} selection="signe:Leo" onSelection={choisir} />)
     expect(screen.getByRole('button', { name: /^Lion/ })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.keyboard(' ')
     expect(choisir).toHaveBeenLastCalledWith(null)
@@ -369,7 +370,7 @@ describe('roue — accessibilité et sélection', () => {
   })
 
   it('focus et sélection ont chacun leur tracé : on ne les confond pas', () => {
-    const { container } = render(<RoueB13 donnees={roue()} selection="Leo" onSelection={vi.fn()} />)
+    const { container } = render(<RoueB13 donnees={roue()} selection="signe:Leo" onSelection={vi.fn()} />)
     const lion = container.querySelector('[data-sign-id="Leo"]')!
     expect(lion.querySelector('path.secteur')).not.toBeNull()
     expect(lion.querySelector('path.focus')).not.toBeNull()
@@ -381,5 +382,24 @@ describe('roue — accessibilité et sélection', () => {
     const longitude = longitudeDans('Leo', 0.5)
     rendre([{ id: 'soleil', nom: 'Soleil', glyphe: '☉', longitude_deg: longitude }])
     expect(screen.getByRole('img', { name: /^Soleil, longitude \d+,\d+°/ })).toBeInTheDocument()
+  })
+})
+
+describe('étiquettes des astres', () => {
+  it('FR-10 : amas d’astres presque confondus — écartées, dans l’ordre, y compris autour de 0°', () => {
+    const longitudes = [12.61, 12.6, 13.9, 4.2, 359.8, 12.62, 100]
+    const places = placerEtiquettes(longitudes, 11)
+    const ordre = longitudes.map((_, rang) => rang).sort((a, b) => longitudes[a] - longitudes[b])
+    ordre.forEach((rang, position) => {
+      const suivant = ordre[(position + 1) % ordre.length]
+      expect(wrap(places[suivant] - places[rang])).toBeGreaterThanOrEqual(11 - 0.1)
+    })
+    // Un tour complet, une seule fois : aucune étiquette n'a doublé sa voisine.
+    const tour = ordre.reduce(
+      (somme, rang, position) => somme + wrap(places[ordre[(position + 1) % ordre.length]] - places[rang]),
+      0,
+    )
+    expect(tour).toBeCloseTo(360, 6)
+    expect(places[6]).toBe(100)
   })
 })

@@ -6,13 +6,19 @@
 export type DataStatus = 'verified' | 'candidate' | 'synthetic'
 export type Manifest = Record<string, unknown>
 
-export interface WheelSign {
+/** Secteur d'un découpage ; le témoin 12 × 30° n'a que cela (FR-14). */
+export interface Sector {
   sign_id: string
   name: string
   glyph: string
   start_deg: number
   end_deg: number
   width_deg: number
+}
+
+export interface WheelSign extends Sector {
+  /** Signes couverts par l'arc situé à 180°, avec les longueurs (FR-11). */
+  opposite: { sign_id: string; length_deg: number }[]
 }
 
 export interface WheelData {
@@ -24,6 +30,7 @@ export interface WheelData {
   interval_policy: string
   orientation: { anchor: 'zero_longitude_left'; direction: 'counterclockwise' }
   signs: WheelSign[]
+  witness_signs: Sector[]
   houses: null
   houses_status: string
   angles: null
@@ -58,12 +65,61 @@ export interface Transition {
   boundary_deg: number
 }
 
-/** FR-08 : un angle classé dans le découpage B. */
+/** Point classé. Plusieurs signes possibles : `sign_id` est nul, aucun n'est avancé (0014). */
 export interface AnglePoint {
   longitude_deg: number
+  sign_id: string | null
+  degrees_in_sign: number | null
+  fraction_in_sign: number | null
+  status: 'certain' | 'possible'
+  possible_signs: string[]
+  /** Arc parcouru si l'heure est incertaine ; nul si elle est connue ou si l'angle a sauté. */
+  longitude_interval_deg: [number, number] | null
+  transitions: Transition[]
+  witness: { sign_id: string | null; degrees_in_sign: number | null; possible_signs: string[] }
+}
+
+export type Motion = 'direct' | 'retrograde' | 'stationary_or_undetermined'
+
+/** FR-07 : un des dix objets. */
+export interface Body extends AnglePoint {
+  body: string
+  body_identifier: number
+  target_kind: 'center' | 'system_barycenter'
+  latitude_deg: number
+  house: number | null
+  possible_houses: number[]
+  speed_deg_per_day: number | null
+  motion: Motion
+  opposite: {
+    longitude_deg: number
+    sign_id: string | null
+    status: 'certain' | 'possible'
+    possible_signs: string[]
+  }
+}
+
+export type AspectKind = 'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition'
+
+/** FR-09 : séparation et écart à l'instant de référence, orbe appliqué. */
+export interface Aspect {
+  aspect_id: string
+  first: string
+  second: string
+  kind: AspectKind
+  angle_deg: number
+  separation_deg: number
+  deviation_deg: number
+  orb_deg: number
+  status: 'certain' | 'possible'
+}
+
+export interface Accent {
   sign_id: string
-  degrees_in_sign: number
-  fraction_in_sign: number
+  score: number
+  share: number
+  width_share: number
+  concentration_per_deg: number
 }
 
 export interface House {
@@ -107,9 +163,14 @@ export interface Scenario {
     imum_coeli: AnglePoint | null
     ascendant_status: string
     midheaven_status: string
+    discontinuities_utc: string[]
   }
   houses: House[] | null
   houses_status: string
+  bodies: Body[]
+  aspects: Aspect[]
+  accents: Accent[] | null
+  accents_status: 'computed' | 'undetermined_signs'
   interpretation: { ruleset_id: null; epistemic_status: 'symbolic_proposal'; text: null }
 }
 

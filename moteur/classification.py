@@ -196,6 +196,27 @@ class Zodiac:
         )
 
 
+def opposite_overlaps(zodiac: Zodiac, sign_id: str) -> list[tuple[str, float]]:
+    """Signes couverts par l'arc de même largeur situé à 180° d'un signe, avec les longueurs.
+
+    L'opposé d'un point est unique ; celui d'un signe peut couvrir plusieurs signes (annexe § C,
+    « Opposition entre signes »). Les longueurs somment à la largeur du signe.
+    """
+    sign = next(sign for sign in zodiac.signs if sign.sign_id == sign_id)
+    start, width = wrap(sign.start_deg + 180.0), sign.width_deg
+    overlaps = []
+    for other in zodiac.signs:
+        # Début de l'autre signe compté depuis le début de l'arc ; il peut aussi l'envelopper.
+        offset = wrap(other.start_deg - start)
+        length = max(0.0, min(width, offset + other.width_deg) - offset)
+        length += max(0.0, min(width, offset - 360.0 + other.width_deg))
+        if length > ROUNDING_MARGIN_DEG:
+            overlaps.append((offset, other.sign_id, length))
+    # Dans l'ordre de l'arc : un signe commencé avant lui vient en premier.
+    overlaps.sort(key=lambda item: item[0] if item[0] < width else item[0] - 360.0)
+    return [(other_id, length) for _, other_id, length in overlaps]
+
+
 def _read_manifest(path: Path) -> dict[str, Any]:
     try:
         content = json.loads(path.read_text(encoding="utf-8"))

@@ -500,6 +500,18 @@ button.lien {
   }
 }
 
+/* Soleil, Lune, Ascendant : côte à côte quand la place le permet. */
+.cartes-principales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1.25rem;
+  align-items: start;
+}
+
+.cartes-principales > * {
+  min-width: 0;
+}
+
 .chaine {
   display: grid;
   gap: 0.75rem;

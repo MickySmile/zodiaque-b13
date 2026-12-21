@@ -1,8 +1,8 @@
-import type { DataStatus } from '../api/types.ts'
+import { STATUTS } from './libelles.ts'
+import type { StatutAffiche } from './libelles.ts'
 import './statut.css'
 
-/** Statut lu dans une réponse de l'API, ou état de cette lecture. */
-export type StatutAffiche = DataStatus | 'chargement' | 'indisponible'
+export type { StatutAffiche }
 
 export type Niveau = 'mesure' | 'convention' | 'interpretation'
 
@@ -10,26 +10,6 @@ export interface NiveauAffiche {
   niveau: Niveau
   /** Ce qui, dans la vue, relève de ce niveau. */
   objet: string
-}
-
-const STATUTS: Record<StatutAffiche, { libelle: string; explication: string }> = {
-  verified: {
-    libelle: 'réel vérifié',
-    explication: 'frontières vérifiées par une seconde source indépendante.',
-  },
-  candidate: {
-    libelle: 'candidat',
-    explication: 'frontières calculées, pas encore vérifiées par une seconde source indépendante.',
-  },
-  synthetic: {
-    libelle: 'démonstrateur synthétique',
-    explication: 'données fabriquées pour la démonstration : elles ne décrivent ni le ciel ni une personne.',
-  },
-  chargement: { libelle: 'lecture en cours', explication: 'le serveur de calcul est interrogé.' },
-  indisponible: {
-    libelle: 'indisponible',
-    explication: 'le serveur de calcul ne répond pas : aucune donnée n’est affichée.',
-  },
 }
 
 const NIVEAUX: Record<Niveau, { numero: string; libelle: string }> = {

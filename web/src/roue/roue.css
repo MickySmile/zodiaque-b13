@@ -161,47 +161,6 @@
   stroke-width: 6;
 }
 
-/*
- * Petit écran : on masque les détails secondaires plutôt que de réduire toute la typographie.
- * Les codes, la graduation fine et ses chiffres disparaissent ; le glyphe, agrandi, revient au
- * milieu de son secteur ; les traits de sélection et de focus s'épaississent. Le nom complet
- * reste dans le tableau des 13 signes et dans le nom accessible. Aucune largeur ne change.
- */
-@media (max-width: 30rem) {
-  .roue .graduation .fin,
-  .roue .graduation .chiffre,
-  .roue .abreviation,
-  .roue .glyphe {
-    display: none;
-  }
-
-  .roue .glyphe-seul {
-    display: inline;
-    font-size: 46px;
-  }
-
-  .roue .etiquette-glyphe {
-    font-size: 52px;
-  }
-
-  .roue .etiquette-valeur {
-    font-size: 30px;
-  }
-
-  .roue .repere-exact {
-    r: 10px;
-  }
-
-  .roue .signe[aria-pressed="true"] .secteur {
-    stroke-width: 14;
-  }
-
-  .roue .signe:focus-visible .focus,
-  .roue .astre:focus-visible .halo {
-    stroke-width: 10;
-  }
-}
-
 /* FR-08 : maisons et angles. Limites de maison en pointillé gris (annexe § H). */
 .roue .maison,
 .roue .angle {
@@ -248,4 +207,136 @@
 .roue .angle:focus-visible .halo {
   stroke: var(--texte);
   stroke-width: 3;
+}
+
+/* FR-09, FR-11 : aspects. La couleur et le trait distinguent des familles, jamais une valeur. */
+.roue .disque {
+  fill: var(--fond);
+  stroke: var(--trait);
+  stroke-width: 1;
+}
+
+.roue .aspect {
+  outline: none;
+}
+
+.roue .prise {
+  stroke: transparent;
+  stroke-width: 18;
+}
+
+.roue .corde {
+  stroke-width: 3;
+}
+
+/* Une conjonction exacte est une corde presque nulle : des bouts ronds la gardent visible. */
+.roue .conjunction .corde {
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke: var(--aspect-conjonction);
+}
+
+.roue .sextile .corde {
+  stroke: var(--aspect-bleu);
+  stroke-dasharray: 3 7;
+}
+
+.roue .trine .corde {
+  stroke: var(--aspect-bleu);
+}
+
+.roue .square .corde {
+  stroke: var(--aspect-terre);
+}
+
+.roue .opposition .corde {
+  stroke: var(--aspect-terre);
+  stroke-dasharray: 18 9;
+}
+
+.roue .aspect[data-lie] .corde {
+  stroke-width: 5;
+}
+
+.roue .aspect[aria-pressed="true"] .corde {
+  stroke-width: 8;
+}
+
+.roue .aspect:focus-visible .prise {
+  stroke: var(--texte);
+  stroke-opacity: 0.35;
+}
+
+/* Sélection d'un repère : anneau plein (le focus du clavier est en tirets). */
+.roue [role="button"] {
+  cursor: pointer;
+}
+
+.roue .astre .halo,
+.roue .maison .halo,
+.roue .angle .halo {
+  pointer-events: all;
+}
+
+.roue .astre[aria-pressed="true"] .halo,
+.roue .maison[aria-pressed="true"] .halo,
+.roue .angle[aria-pressed="true"] .halo {
+  stroke: var(--accent-selection);
+  stroke-width: 5;
+}
+
+.roue .astre[data-lie] .halo,
+.roue .angle[data-lie] .halo {
+  stroke: var(--accent-selection);
+  stroke-width: 2;
+}
+
+.roue .astre[aria-pressed="true"] .repere-exact {
+  r: 10px;
+}
+
+/*
+ * Petit écran : on masque les détails secondaires plutôt que de réduire toute la typographie.
+ * Les codes, la graduation fine et ses chiffres disparaissent ; le glyphe, agrandi, revient au
+ * milieu de son secteur ; les traits de sélection et de focus s'épaississent. Le nom complet
+ * reste dans le tableau des 13 signes et dans le nom accessible. Aucune largeur ne change.
+ */
+@media (max-width: 30rem) {
+  .roue .graduation .fin,
+  .roue .graduation .chiffre,
+  .roue .abreviation,
+  .roue .etiquette-valeur,
+  .roue .glyphe {
+    display: none;
+  }
+
+  .roue .glyphe-seul {
+    display: inline;
+    font-size: 46px;
+  }
+
+  .roue .etiquette-glyphe {
+    font-size: 48px;
+  }
+
+  .roue .repere-exact {
+    r: 10px;
+  }
+
+  .roue .numero-maison {
+    font-size: 26px;
+  }
+
+  .roue .nom-angle {
+    font-size: 30px;
+  }
+
+  .roue .signe[aria-pressed="true"] .secteur {
+    stroke-width: 14;
+  }
+
+  .roue .signe:focus-visible .focus,
+  .roue .astre:focus-visible .halo {
+    stroke-width: 10;
+  }
 }

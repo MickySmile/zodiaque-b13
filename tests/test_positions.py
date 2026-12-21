@@ -159,7 +159,7 @@ def test_positions_sun_is_astrometric_not_apparent(chain: p.SunEphemeris) -> Non
     d'arc ; la longitude rendue doit être celle de la position astrométrique."""
     instant = chain.instant(datetime(2026, 6, 1, 10, tzinfo=UTC))
     time = chain._timescale.tt_jd(instant.tt_jd)
-    astrometric = chain._earth.at(time).observe(chain._sun)
+    astrometric = chain._earth.at(time).observe(chain._targets[p.SUN])
     expected, _ = c.longitude_latitude_deg(c.frame_matrix() @ np.asarray(astrometric.xyz.au))
     apparent, _ = c.longitude_latitude_deg(
         c.frame_matrix() @ np.asarray(astrometric.apparent().xyz.au)

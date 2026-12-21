@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { WheelData } from '../api/types.ts'
+import { Exports } from '../export/Exports.tsx'
 import { degres, glypheTexte } from '../formats.ts'
 import { RoueB13 } from '../roue/RoueB13.tsx'
 import { BandeauStatut } from '../statut/BandeauStatut.tsx'
@@ -14,6 +15,7 @@ interface Props {
 /** FR-10 : la roue proportionnelle et son équivalent en tableau, reliés par la sélection. */
 export function PageRoue({ roue, statut, glyphesDisponibles = true }: Props) {
   const [selection, setSelection] = useState<string | null>(null)
+  const dessin = useRef<HTMLDivElement>(null)
   return (
     <div className="ecran ecran-roue">
       <h1 tabIndex={-1}>La roue à 13 signes</h1>
@@ -34,11 +36,23 @@ export function PageRoue({ roue, statut, glyphesDisponibles = true }: Props) {
       ) : (
         <div className="grille-roue">
           <section className="carte" aria-label="Roue">
-            <RoueB13
-              donnees={roue}
-              selection={selection}
-              onSelection={setSelection}
-              glyphesDisponibles={glyphesDisponibles}
+            <div ref={dessin}>
+              <RoueB13
+                donnees={roue}
+                selection={selection}
+                onSelection={setSelection}
+                glyphesDisponibles={glyphesDisponibles}
+              />
+            </div>
+            <Exports
+              dessin={dessin}
+              nomFichier="roue-13-signes"
+              titre="La roue à 13 signes (modèle B)"
+              naissance="Aucune donnée de naissance"
+              statut={statut}
+              secteurs={roue.signs}
+              astres={[]}
+              familles={[]}
             />
           </section>
           <section className="carte">
@@ -55,7 +69,8 @@ export function PageRoue({ roue, statut, glyphesDisponibles = true }: Props) {
                 </thead>
                 <tbody>
                   {roue.signs.map((signe) => {
-                    const choisi = selection === signe.sign_id
+                    const cle = `signe:${signe.sign_id}`
+                    const choisi = selection === cle
                     return (
                       <tr key={signe.sign_id} className={choisi ? 'ligne-choisie' : undefined}>
                         <th scope="row">
@@ -66,7 +81,7 @@ export function PageRoue({ roue, statut, glyphesDisponibles = true }: Props) {
                             type="button"
                             className="lien"
                             aria-pressed={choisi}
-                            onClick={() => setSelection(choisi ? null : signe.sign_id)}
+                            onClick={() => setSelection(choisi ? null : cle)}
                           >
                             {signe.name}
                           </button>

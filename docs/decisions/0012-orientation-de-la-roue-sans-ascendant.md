@@ -1,7 +1,7 @@
 # 0012 · Orientation de la roue quand aucun Ascendant n'est calculé
 
 - Date : 15/11/2026
-- Statut : acceptée pour le MVP (Micky, 15/11/2026) ; à revoir à l'ouverture de la V1 (FR-08)
+- Statut : acceptée pour le MVP (Micky, 15/11/2026) ; en V1, la roue s'oriente sur l'Ascendant quand l'heure est connue, et garde 0° à gauche sinon (décisions 0014 et 0015)
 
 ## Contexte
 L'annexe technique (§ F, « Données de la roue ») donne au champ `orientation` les valeurs `ascendant_left` et `counterclockwise` : la roue d'un thème place l'Ascendant à gauche. Le MVP « Mon signe B13 » ne calcule que le Soleil : ni Ascendant, ni Milieu du Ciel, ni maisons (FR-08 est en V1, décision 0004). L'annexe (§ H) interdit par ailleurs d'« orienter la roue sur un faux Ascendant quand l'heure est inconnue », et l'annexe (§ J) exige, parmi les contrôles de la roue : « ni angles ni maisons inventés sans heure ».

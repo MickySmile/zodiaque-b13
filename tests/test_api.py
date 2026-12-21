@@ -17,6 +17,7 @@ import csv
 import json
 import logging
 import math
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -100,6 +101,19 @@ def test_fr_10_boundaries_are_the_generated_file_unrounded() -> None:
         assert sign["end_deg"] == float(row["end_deg"])
         assert sign["width_deg"] == float(row["width_deg"])
     assert abs(sum(sign["width_deg"] for sign in signs) - 360.0) <= 1e-9
+
+
+def test_fr_14_boundaries_carry_the_witness_as_a_second_partition() -> None:
+    witness = client.get("/api/boundaries").json()["witness_signs"]
+    assert [sign["start_deg"] for sign in witness] == [30.0 * rank for rank in range(12)]
+    assert {sign["width_deg"] for sign in witness} == {30.0}
+    assert "Oph" not in {sign["sign_id"] for sign in witness}
+
+
+def test_fr_11_opposite_arc_overlaps_add_up_to_the_width_of_the_sign() -> None:
+    for sign in client.get("/api/boundaries").json()["signs"]:
+        covered = sum(item["length_deg"] for item in sign["opposite"])
+        assert covered == pytest.approx(sign["width_deg"], abs=1e-9)
 
 
 def test_api_thirteen_signs_share_one_shape() -> None:
@@ -444,6 +458,13 @@ class SyntheticChain:
     def sun_longitude_latitude(self, tt_jd: float) -> tuple[float, float]:
         return self.sun_longitude(tt_jd), 0.0
 
+    def body_longitude_latitude(self, target: int, tt_jd: float) -> tuple[float, float]:
+        """Les dix objets fictifs suivent l'astre, chacun décalé d'un angle arbitraire."""
+        return (self.sun_longitude(tt_jd) + 37.0 * (target % 10)) % 360.0, 0.0
+
+    def body_longitudes(self, target: int, tt_jds: Sequence[float]) -> list[float]:
+        return [self.body_longitude_latitude(target, tt_jd)[0] for tt_jd in tt_jds]
+
     def is_conditional(self, tt_jd: float) -> bool:
         return False
 
@@ -673,6 +694,14 @@ def test_fr_08_known_time_answers_with_angles_and_twelve_houses() -> None:
         assert scenario["houses_status"] == "computed"
         assert len(scenario["houses"]) == 12 and scenario["position"]["house"] in range(1, 13)
     assert body["manifest"]["natal_model_id"] == "natal_b_j2000_equal12_v1"
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+def test_fr_07_ten_bodies_arrive_with_their_witness_and_no_favoured_sign() -> None:
+    (scenario,) = client.post("/api/sun-sign", json=birth("ordinary")).json()["scenarios"]
+    assert len(scenario["bodies"]) == 10
+    assert len({tuple(sorted(item)) for item in scenario["bodies"]}) == 1
+    assert scenario["accents_status"] == "computed" and len(scenario["accents"]) == 13
 
 
 @pytest.mark.donnees

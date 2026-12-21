@@ -30,10 +30,16 @@ from api.catalogue import SIGN_LABELS
 from moteur import natal, passages, places, referentiel
 from moteur.boundaries import INTERVAL_POLICY, BoundaryError
 from moteur.civil_time import BirthInput, InputError, NonexistentLocalTime, load_zone
-from moteur.classification import ClassificationError, Zodiac, load_canonical
+from moteur.classification import (
+    ClassificationError,
+    Zodiac,
+    load_canonical,
+    opposite_overlaps,
+)
 from moteur.coordinates import REFERENCE_FRAME
 from moteur.manifest import boundary_manifest
 from moteur.positions import EphemerisUnavailable, OutOfEphemerisRange, PositionError
+from moteur.witness import witness_zodiac
 
 NOT_COMPUTED = "not_computed_in_this_version"
 logger = logging.getLogger("zodiaque_b13.api")
@@ -211,7 +217,7 @@ def _status(zodiac: Zodiac) -> str:
 
 
 def _labelled(zodiac: Zodiac) -> list[dict[str, Any]]:
-    """Les 13 signes dans l'ordre du découpage, chacun avec son nom : une seule forme."""
+    """Les signes dans l'ordre du découpage, chacun avec son nom : une seule forme."""
     return [{**asdict(sign), **asdict(SIGN_LABELS[sign.sign_id])} for sign in zodiac.signs]
 
 
@@ -236,9 +242,19 @@ def boundaries() -> dict[str, Any]:
         "boundary_model_id": manifest["model_id"],
         "boundary_validation_status": manifest["validation_status"],
         "interval_policy": INTERVAL_POLICY,
-        # Aucun Ascendant n'est calculé dans cette version : la roue ne s'oriente pas sur lui.
+        # Route sans naissance : aucun Ascendant sur lequel orienter la roue.
         "orientation": {"anchor": "zero_longitude_left", "direction": "counterclockwise"},
-        "signs": _labelled(zodiac),
+        "signs": [
+            {
+                **sign,
+                "opposite": [
+                    {"sign_id": other, "length_deg": length}
+                    for other, length in opposite_overlaps(zodiac, sign["sign_id"])
+                ],
+            }
+            for sign in _labelled(zodiac)
+        ],
+        "witness_signs": _labelled(witness_zodiac()),
         "houses": None,
         "houses_status": NOT_COMPUTED,
         "angles": None,
@@ -283,7 +299,7 @@ def signs() -> dict[str, Any]:
 
 @app.post("/api/sun-sign", response_model=schemas.SunSignResponse, responses=ERRORS)
 def sun_sign(birth: schemas.BirthRequest) -> dict[str, object]:
-    """Signe solaire B13 d'une saisie de naissance, avec ses signes possibles."""
+    """Thème B13 d'une saisie de naissance : dix objets, angles, maisons, aspects, accents."""
     chart = natal.sun_sign_chart(BirthInput.from_record(birth.model_dump()))
     return natal.as_record(chart)
 

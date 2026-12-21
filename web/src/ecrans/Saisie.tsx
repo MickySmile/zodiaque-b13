@@ -38,13 +38,15 @@ interface Props {
   statut: StatutAffiche
   initial?: Formulaire
   onResultat: (formulaire: Formulaire, saisie: BirthRequest, resultat: SunSignResult) => void
+  /** FR-17 : rouvre une session enregistrée ; rend l'erreur à montrer, ou `null`. */
+  onSession: (texte: string) => Promise<string | null>
 }
 
 /**
  * Écran de saisie (planche 6, thème clair de la planche 7). FR-01 : une heure inexistante
  * donne un message bloquant, sans résultat. Le moteur reste seul juge des valeurs.
  */
-export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }: Props) {
+export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat, onSession }: Props) {
   const [f, setF] = useState<Formulaire>(initial)
   const [recherche, setRecherche] = useState<Recherche>({ etat: 'repos' })
   // « repos », « en-cours », « absent », « inconnu », ou le message d'une erreur à afficher.
@@ -135,6 +137,23 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
     }
   }
 
+  async function ouvrir(champ: HTMLInputElement) {
+    const fichier = champ.files?.[0]
+    if (fichier === undefined) return
+    setBlocage(null)
+    setOccupe(true)
+    try {
+      const refus = await onSession(await fichier.text())
+      if (refus !== null) bloquer('Session non rouverte', [refus])
+    } catch {
+      bloquer('Session non rouverte', ['Le fichier n’a pas pu être lu.'])
+    } finally {
+      // Remis à vide : le même fichier peut être choisi de nouveau.
+      champ.value = ''
+      setOccupe(false)
+    }
+  }
+
   const saisies = f.latitude.trim() !== '' || f.longitude.trim() !== ''
   const origine = f.lieu
     ? `GeoNames, ${f.lieu.name}${f.lieu.admin1_name ? `, ${f.lieu.admin1_name}` : ''} (${f.lieu.country_code})`
@@ -148,13 +167,13 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
         <p className="etiquette-modele">Modèle B · 13 signes · J2000</p>
         <h1 tabIndex={-1}>Entrez vos informations de naissance</h1>
         <p className="chapeau">
-          Le calcul classe le Soleil selon sa seule longitude, dans 13 intervalles inégaux issus
-          des frontières des constellations.
+          Le calcul classe le Soleil, la Lune, huit autres objets et les angles selon leur seule
+          longitude, dans 13 intervalles inégaux issus des frontières des constellations.
         </p>
         <BandeauStatut
           statut={statut}
           niveaux={[
-            { niveau: 'mesure', objet: 'position du Soleil' },
+            { niveau: 'mesure', objet: 'positions des dix objets et angles' },
             { niveau: 'convention', objet: 'découpage en 13 signes' },
           ]}
         />
@@ -251,7 +270,8 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
             </div>
             <p className="aide">
               Heure ambiguë au changement d’heure : deux scénarios. Heure inexistante : erreur,
-              aucune correction silencieuse. Heure inconnue : carte de référence à midi.
+              aucune correction silencieuse. Heure inconnue : carte de référence à midi, sans Ascendant ni
+              maisons.
             </p>
           </fieldset>
 
@@ -389,8 +409,9 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
               </p>
               <p className="aide">
                 Le lieu sert à trouver le fuseau, donc l’instant. Il sert aussi à calculer
-                l’Ascendant B, le Milieu du Ciel B et les maisons, quand l’heure est exacte. Pour un
-                même instant, la position du Soleil est la même partout : elle est géocentrique.
+                l’Ascendant B, le Milieu du Ciel B et les maisons ; avec une heure incertaine, tous les
+                signes et maisons possibles sont donnés. Pour un même instant, les positions des dix
+                objets sont les mêmes partout : elles sont géocentriques.
               </p>
             </div>
             <p className="attribution">Lieux : GeoNames (geonames.org), licence CC BY 4.0</p>
@@ -435,7 +456,7 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
           )}
 
           <button type="submit" className="principal" disabled={occupe}>
-            Calculer mon signe solaire B13
+            Calculer mon thème B13
           </button>
           <p className="pied-carte">
             Le calcul classe des positions. Sa précision ne valide aucune interprétation.
@@ -444,6 +465,24 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat }
       </div>
 
       <div className="colonne-laterale">
+        <section className="carte" aria-labelledby="titre-session">
+          <h2 id="titre-session" className="surtitre">
+            Session enregistrée
+          </h2>
+          <label>
+            <span>Rouvrir un fichier de session (JSON)</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              disabled={occupe}
+              onChange={(e) => void ouvrir(e.currentTarget)}
+            />
+          </label>
+          <p className="aide">
+            Le fichier est lu dans votre navigateur. Le thème est recalculé, puis affiché avec les
+            filtres et la sélection enregistrés.
+          </p>
+        </section>
         <section className="carte" aria-labelledby="titre-chaine">
           <h2 id="titre-chaine" className="surtitre">
             Chaîne de calcul

@@ -19,6 +19,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/setupTests.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
-    css: false,
+    // Les feuilles de style sont ignorées, sauf les deux que l'export d'image lit comme du texte.
+    css: { include: [/(jetons|roue)\.css/] },
   },
 })

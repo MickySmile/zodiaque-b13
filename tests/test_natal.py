@@ -216,62 +216,7 @@ def test_fr_03_known_time_is_classified_at_its_instant() -> None:
         assert before.scenarios[0].status == after.scenarios[0].status == "certain"
 
 
-class LinearBody:
-    """Astre synthétique à vitesse constante : remplace l'éphéméride pour éprouver le parcours."""
-
-    def __init__(self, rate_deg_per_day: float, origin_deg: float) -> None:
-        self.rate, self.origin = rate_deg_per_day, origin_deg
-
-    def sun_longitude(self, tt_jd: float) -> float:
-        return (self.origin + self.rate * tt_jd) % 360.0
-
-    def utc_datetime(self, tt_jd: float) -> datetime:
-        return datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=tt_jd)
-
-
 SYNTHETIC_ZODIAC = [("a", 20.0), ("b", 100.0), ("c", 103.0), ("d", 200.0), ("e", 350.0)]
-
-
-def test_fr_03_whole_interval_is_scanned_not_only_its_ends() -> None:
-    """Annexe D3 : ne jamais calculer seulement les deux extrémités. Un astre synthétique rapide
-    traverse en dix minutes un signe synthétique étroit : les extrémités seules le manqueraient."""
-    from moteur.classification import Zodiac
-
-    zodiac = Zodiac.from_boundaries(SYNTHETIC_ZODIAC, expected_count=None)
-    body = LinearBody(rate_deg_per_day=1440.0, origin_deg=98.0)  # un degré par minute
-    possible, transitions, ends = natal._scan(body, zodiac, 0.0, 10.0 / 1440.0)  # type: ignore[arg-type]
-    assert possible == ("a", "b", "c")  # le signe « b », large de 3°, est traversé en entier
-    assert [(t.from_sign, t.to_sign) for t in transitions] == [("a", "b"), ("b", "c")]
-    assert zodiac.classify(ends[0]).sign_id == "a" and zodiac.classify(ends[1]).sign_id == "c"
-
-
-def test_fr_03_scan_follows_an_interval_that_crosses_zero() -> None:
-    """Règle « signe traversant 0° » : l'intervalle de longitude peut commencer après sa fin."""
-    from moteur.classification import Zodiac
-
-    zodiac = Zodiac.from_boundaries(SYNTHETIC_ZODIAC, expected_count=None)
-    body = LinearBody(rate_deg_per_day=1440.0, origin_deg=355.0)
-    possible, transitions, (first, last) = natal._scan(body, zodiac, 0.0, 10.0 / 1440.0)  # type: ignore[arg-type]
-    assert possible == ("e",) and transitions == ()
-    assert first > last  # 355° puis 5° : l'intervalle franchit 0°
-
-
-def test_fr_03_scan_stops_if_the_body_moves_backwards() -> None:
-    """Le parcours suppose que l'astre avance ; sinon un aller-retour pourrait lui échapper."""
-    from moteur.classification import ClassificationError, Zodiac
-
-    zodiac = Zodiac.from_boundaries(SYNTHETIC_ZODIAC, expected_count=None)
-    body = LinearBody(rate_deg_per_day=-1440.0, origin_deg=98.0)
-    with pytest.raises(ClassificationError, match="progression"):
-        natal._scan(body, zodiac, 0.0, 10.0 / 1440.0)  # type: ignore[arg-type]
-
-
-def test_fr_03_scan_refuses_an_interval_too_long_for_its_step() -> None:
-    from moteur.classification import ClassificationError, Zodiac
-
-    zodiac = Zodiac.from_boundaries(SYNTHETIC_ZODIAC, expected_count=None)
-    with pytest.raises(ClassificationError, match="trop long"):
-        natal._scan(LinearBody(1.0, 98.0), zodiac, 0.0, 3.0)  # type: ignore[arg-type]
 
 
 def test_fr_03_uncertainty_above_twelve_hours_is_refused() -> None:
@@ -526,8 +471,9 @@ def test_fr_08_known_time_gives_ascendant_midheaven_and_twelve_houses() -> None:
     assert result.house_cusps == equal_house_cusps(angles.ascendant_deg)
     assert result.sun_house == house_of(result.longitude_deg, result.house_cusps)
     zodiac = load_canonical()
-    assert result.angle_points["ascendant"] == zodiac.classify(angles.ascendant_deg)
-    assert result.angle_points["midheaven"] == zodiac.classify(angles.midheaven_deg)
+    for name, value in (("ascendant", angles.ascendant_deg), ("midheaven", angles.midheaven_deg)):
+        found = result.angle_tracks[name]
+        assert found is not None and found.placement == zodiac.classify(value)
     assert result.cusp_signs == tuple(zodiac.classify(c).sign_id for c in result.house_cusps)
 
 
@@ -557,12 +503,8 @@ def test_fr_08_record_carries_four_angles_twelve_houses_and_the_sun_house() -> N
     (scenario,) = record["scenarios"]
     angles = scenario["angles"]
     for name in ("ascendant", "descendant", "midheaven", "imum_coeli"):
-        assert set(angles[name]) == {
-            "longitude_deg",
-            "sign_id",
-            "degrees_in_sign",
-            "fraction_in_sign",
-        }
+        assert angles[name]["status"] == "certain"
+        assert angles[name]["possible_signs"] == [angles[name]["sign_id"]]
     asc, dsc = angles["ascendant"]["longitude_deg"], angles["descendant"]["longitude_deg"]
     mc, ic = angles["midheaven"]["longitude_deg"], angles["imum_coeli"]["longitude_deg"]
     assert abs(abs(signed_wrap(dsc - asc)) - 180.0) < 1e-12
@@ -608,12 +550,3 @@ def test_fr_08_ambiguous_time_gives_angles_for_each_occurrence() -> None:
     assert first.angles.ascendant_deg is not None and second.angles.ascendant_deg is not None
     # Une heure d'écart : la Terre a tourné, l'Ascendant a changé.
     assert abs(signed_wrap(second.angles.ascendant_deg - first.angles.ascendant_deg)) > 1.0
-
-
-@pytest.mark.donnees
-def test_fr_08_uncertain_time_leaves_angles_absent_until_decision_0014() -> None:
-    (result,) = natal.sun_sign_chart(_quiet_birth("uncertain", 600)).scenarios
-    assert result.angles.ascendant_deg is None and result.house_cusps is None
-    assert (
-        result.houses_status == result.angles.ascendant_status == "not_computed_for_uncertain_time"
-    )

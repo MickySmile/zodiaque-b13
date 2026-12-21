@@ -1,4 +1,4 @@
-"""Position astrométrique géocentrique du Soleil dans le repère B.
+"""Positions astrométriques géocentriques des dix objets principaux dans le repère B.
 
 Référence : annexe technique § B (observateur, positions, éphéméride, échelles de temps), E
 (cibles) ; règle « Positions astrométriques géocentriques : `.observe()` sans `.apparent()` ».
@@ -17,28 +17,52 @@ from __future__ import annotations
 import hashlib
 import os
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 import skyfield
 from skyfield.api import load, load_file
 from skyfield.framelib import itrs
 
-from moteur.coordinates import Matrix, frame_matrix, longitude_latitude_deg
+from moteur.coordinates import Matrix, Vector, frame_matrix, longitude_latitude_deg, wrap
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "donnees" / "sources.toml"
 EPHEMERIS_ID = "de440s"
 SUN, EARTH = 10, 399
-SUN_TARGET_KIND = "center"
+SUN_TARGET_KIND: Literal["center"] = "center"
 UTC_ERA_START = datetime(1972, 1, 1, tzinfo=UTC)
 SECONDS_PER_DAY = 86400.0
 
 TimeScale = Literal["utc", "ut1_before_1972"]
+
+
+@dataclass(frozen=True)
+class Body:
+    """Un objet du thème et la cible exacte lue dans DE440s (annexe § E)."""
+
+    name: str
+    identifier: int
+    target_kind: Literal["center", "system_barycenter"]
+
+
+BODIES = (
+    Body("Sun", SUN, SUN_TARGET_KIND),
+    Body("Moon", 301, "center"),
+    Body("Mercury", 1, "system_barycenter"),
+    Body("Venus", 2, "system_barycenter"),
+    Body("Mars", 4, "system_barycenter"),
+    Body("Jupiter", 5, "system_barycenter"),
+    Body("Saturn", 6, "system_barycenter"),
+    Body("Uranus", 7, "system_barycenter"),
+    Body("Neptune", 8, "system_barycenter"),
+    Body("Pluto", 9, "system_barycenter"),
+)
 
 
 class PositionError(Exception):
@@ -92,7 +116,7 @@ def _declared_source() -> tuple[str, str]:
 
 
 class SunEphemeris:
-    """Chaîne de calcul du Soleil : éphéméride contrôlée, tables de temps, matrice R."""
+    """Chaîne de calcul des positions : éphéméride contrôlée, tables de temps, matrice R."""
 
     def __init__(self, path: Path, expected_sha256: str) -> None:
         if not path.is_file():
@@ -111,10 +135,11 @@ class SunEphemeris:
         self.file_name = path.name
         self._timescale = load.timescale(builtin=True)
         kernel = load_file(str(path))
-        self._earth, self._sun = kernel["earth"], kernel["sun"]
+        self._earth = kernel["earth"]
+        self._targets = {body.identifier: kernel[body.identifier] for body in BODIES}
         self._matrix = frame_matrix()
-        # Période commune aux segments utilisés (Terre et Soleil), en jours juliens TDB.
-        used = [s for s in kernel.segments if s.target in (SUN, EARTH, 3)]
+        # Période commune aux segments utilisés (Terre et dix objets), en jours juliens TDB.
+        used = [s for s in kernel.segments if s.target in {EARTH, 3, *self._targets}]
         self.start_tdb_jd = max(float(s.spk_segment.start_jd) for s in used)
         self.end_tdb_jd = min(float(s.spk_segment.end_jd) for s in used)
         # Dernière date des tables de temps : au-delà, ΔT et secondes intercalaires sont prédits.
@@ -175,20 +200,37 @@ class SunEphemeris:
 
     # --- Position --------------------------------------------------------------------------
 
-    def sun_longitude_latitude(self, tt_jd: float) -> tuple[float, float]:
-        """Longitude et latitude astrométriques géocentriques du Soleil, repère B, en degrés."""
-        time = self._timescale.tt_jd(tt_jd)
-        self._check_range(float(time.tdb))
+    def _vectors(self, target: int, time: Any) -> Vector:
+        """Vecteurs astrométriques d'un objet dans le repère B, en unités astronomiques."""
+        tdb = np.atleast_1d(np.asarray(time.tdb, dtype=np.float64))
+        self._check_range(float(tdb.min()))
+        self._check_range(float(tdb.max()))
         try:
-            astrometric = self._earth.at(time).observe(self._sun)
+            astrometric = self._earth.at(time).observe(self._targets[target])
         except ValueError as error:
             # Tout au début de la période, la lumière est partie avant le premier instant couvert.
             raise self._out_of_range() from error
-        vector_icrs = np.asarray(astrometric.xyz.au, dtype=np.float64)
-        longitude, latitude = longitude_latitude_deg(self._matrix @ vector_icrs)
+        result: Vector = self._matrix @ np.asarray(astrometric.xyz.au, dtype=np.float64)
+        return result
+
+    def body_longitude_latitude(self, target: int, tt_jd: float) -> tuple[float, float]:
+        """Longitude et latitude astrométriques géocentriques d'un objet, repère B, en degrés."""
+        longitude, latitude = longitude_latitude_deg(
+            self._vectors(target, self._timescale.tt_jd(tt_jd))
+        )
         if longitude is None:
-            raise PositionError("longitude du Soleil indéfinie")
+            raise PositionError("longitude indéfinie : objet au pôle du repère")
         return longitude, latitude
+
+    def body_longitudes(self, target: int, tt_jds: Sequence[float]) -> list[float]:
+        """Longitudes d'un objet à plusieurs instants, calculées d'un seul bloc."""
+        vectors = self._vectors(target, self._timescale.tt_jd(np.asarray(tt_jds)))
+        if not np.hypot(vectors[0], vectors[1]).all():
+            raise PositionError("longitude indéfinie : objet au pôle du repère")
+        return [wrap(value) for value in np.degrees(np.arctan2(vectors[1], vectors[0])).tolist()]
+
+    def sun_longitude_latitude(self, tt_jd: float) -> tuple[float, float]:
+        return self.body_longitude_latitude(SUN, tt_jd)
 
     def sun_longitude(self, tt_jd: float) -> float:
         return self.sun_longitude_latitude(tt_jd)[0]
