@@ -142,6 +142,15 @@ class BirthRequest(Request):
     source: ShortText | None = None
 
 
+OptionalPointName = Literal["Chiron", "LunarNode", "LunarApogee"]
+
+
+class ChartRequest(BirthRequest):
+    """Saisie de naissance, et points à ajouter au thème (FR-20) : aucun par défaut."""
+
+    optional_points: Annotated[list[OptionalPointName], Field(max_length=3)] = []
+
+
 class ModelBlock(Response):
     id: str
     reference_frame: str
@@ -213,14 +222,22 @@ class BodyBlock(AnglePoint):
     """FR-07 : un objet, sa cible exacte, son mouvement et son point opposé."""
 
     body: str
-    body_identifier: int
-    target_kind: Literal["center", "system_barycenter"]
+    body_identifier: int | str  # numéro DE440s, ou nom du point lunaire (annexe § E)
+    target_kind: Literal["center", "system_barycenter", "osculating_direction"]
     latitude_deg: float
     house: HouseNumber | None
     possible_houses: list[HouseNumber]
     speed_deg_per_day: float | None
     motion: Literal["direct", "retrograde", "stationary_or_undetermined"]
     opposite: OppositePoint
+
+
+class OptionalPointBlock(Response):
+    """FR-20 : un point demandé. Sans éphéméride, aucune position approchée."""
+
+    point: OptionalPointName
+    status: Literal["computed", "computed_ill_conditioned", "ephemeris_unavailable"]
+    position: BodyBlock | None
 
 
 class AspectBlock(Response):
@@ -282,6 +299,7 @@ class ScenarioBlock(Response):
     houses: Annotated[list[HouseBlock], Field(min_length=12, max_length=12)] | None
     houses_status: str
     bodies: Annotated[list[BodyBlock], Field(min_length=10, max_length=10)]
+    optional_points: list[OptionalPointBlock]
     aspects: list[AspectBlock]
     accents: list[AccentBlock] | None
     accents_status: Literal["computed", "undetermined_signs"]

@@ -1,5 +1,5 @@
 import type { AnglePoint, Scenario, Sector, Signs, SunSignResult, WheelData } from '../api/types.ts'
-import { ASTRES, MOUVEMENTS, estAstre, nomPoint, pointDe, relation } from '../astres.ts'
+import { ASTRES, MOUVEMENTS, corpsDe, estAstre, nomPoint, pointDe, relation } from '../astres.ts'
 import type { CleAngle } from '../astres.ts'
 import { degres, degresPresDesBornes, enumerer, instantLisible } from '../formats.ts'
 import { wrap } from '../roue/geometrie.ts'
@@ -139,7 +139,11 @@ export function Detail({ resultat, scenario, roue, fiches, affichage, onSelectio
   const aspect = scenario.aspects.find((item) => item.aspect_id === id)
   const maison = scenario.houses?.find((item) => String(item.house) === id)
   if (type === 'astre' && point && estAstre(id)) {
-    const corps = scenario.bodies.find((item) => item.body === id)!
+    const corps = corpsDe(scenario).find((item) => item.body === id)!
+    const osculateur = corps.target_kind === 'osculating_direction'
+    const malConditionne = scenario.optional_points.some(
+      (item) => item.point === id && item.status === 'computed_ill_conditioned',
+    )
     contenu = (
       <>
         <h3>{ASTRES[id].nom}</h3>
@@ -147,6 +151,13 @@ export function Detail({ resultat, scenario, roue, fiches, affichage, onSelectio
           <p className="avis">
             Cet objet est masqué sur la roue. Ses données restent dans le calcul ; le filtre n’a pas
             été modifié.
+          </p>
+        )}
+        {osculateur && (
+          <p>
+            Direction osculatrice, géométrique : ce n’est pas un objet à observer.
+            {malConditionne &&
+              ' Elle est mal conditionnée, et son seuil d’indétermination reste à fixer.'}
           </p>
         )}
         <dl className="mesures">
@@ -179,8 +190,19 @@ export function Detail({ resultat, scenario, roue, fiches, affichage, onSelectio
         </dl>
         {pourquoi(corps)}
         <h4>Ses aspects</h4>
-        {liste(aspectsDe(id), 'Aucun aspect dans les orbes retenus.')}
-        {lecture(corps.possible_signs)}
+        {liste(
+          aspectsDe(id),
+          osculateur
+            ? 'Les points optionnels n’entrent pas dans les aspects.'
+            : 'Aucun aspect dans les orbes retenus.',
+        )}
+        {osculateur ? (
+          <p className="aide">
+            Aucune lecture symbolique : le référentiel B13 ne définit pas la fonction de ce point.
+          </p>
+        ) : (
+          lecture(corps.possible_signs)
+        )}
       </>
     )
   } else if (type === 'angle' && point) {
@@ -208,7 +230,7 @@ export function Detail({ resultat, scenario, roue, fiches, affichage, onSelectio
       </>
     )
   } else if (type === 'signe' && signe) {
-    const presents = scenario.bodies.filter((corps) =>
+    const presents = corpsDe(scenario).filter((corps) =>
       (temoin ? corps.witness.possible_signs : corps.possible_signs).includes(id),
     )
     const b13 = roue.signs.find((item) => item.sign_id === id)
@@ -254,7 +276,7 @@ export function Detail({ resultat, scenario, roue, fiches, affichage, onSelectio
     )
   } else if (type === 'maison' && maison) {
     const face = ((maison.house + 5) % 12) + 1
-    const presents = scenario.bodies.filter((corps) => corps.house === maison.house)
+    const presents = corpsDe(scenario).filter((corps) => corps.house === maison.house)
     contenu = (
       <>
         <h3>Maison {maison.house}</h3>

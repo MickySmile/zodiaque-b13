@@ -6,6 +6,7 @@ import {
   ASTRES,
   FAMILLES,
   MOUVEMENTS,
+  corpsDe,
   estAstre,
   nomFamille,
   nomPoint,
@@ -21,6 +22,16 @@ import { basculer } from './affichage.ts'
 import { Comparateur } from './Comparateur.tsx'
 import { Detail } from './Detail.tsx'
 import './explorateur.css'
+
+const CIBLES = {
+  center: 'centre',
+  system_barycenter: 'barycentre du système',
+  osculating_direction: 'direction osculatrice',
+} as const
+
+/** FR-20 : à l'écran comme sur l'image exportée. Seuil de l'apogée : décision 0016. */
+const RESERVE_POINTS =
+  'Nœud et apogée lunaires osculateurs : directions géométriques, hors aspects et accents. Apogée mal conditionné ; son seuil d’indétermination reste à fixer.'
 
 interface Props {
   resultat: SunSignResult
@@ -49,6 +60,9 @@ export function Explorateur({
 }: Props) {
   const dessin = useRef<HTMLDivElement>(null)
   const [scenario] = resultat.scenarios
+  const corpsDuTheme = corpsDe(scenario)
+  const indisponibles = scenario.optional_points.filter(({ position }) => position === null)
+  const avecPoints = corpsDuTheme.length > scenario.bodies.length
   const { decoupage, vue, objetsMasques, famillesMasquees, selection } = affichage
   const temoin = decoupage === 'temoin'
   const incertaine = scenario.uncertainty.time_interval_utc !== null
@@ -75,7 +89,7 @@ export function Explorateur({
           imum_coeli: imum_coeli.longitude_deg,
         }
       : null
-  const astres: AstreRoue[] = scenario.bodies
+  const astres: AstreRoue[] = corpsDuTheme
     .filter(({ body }) => !objetsMasques.includes(body))
     .map((corps) => {
       const { signes, interne } = lire(corps)
@@ -96,11 +110,11 @@ export function Explorateur({
       }
     })
   // L'image exportée part sans l'écran : elle porte elle-même la réserve sur l'heure.
-  const possibles = scenario.bodies
+  const possibles = corpsDuTheme
     .filter(({ body }) => !objetsMasques.includes(body))
     .map((corps) => ({ nom: nomPoint(corps.body), signes: lire(corps).signes }))
     .filter(({ signes }) => signes.length > 1)
-  const reserve = !incertaine
+  const reserveHeure = !incertaine
     ? []
     : [
         'Heure incertaine ou inconnue : chaque objet est dessiné à l’instant de référence. Aspects dessinés : seulement ceux qui sont certains sur tout l’intervalle.',
@@ -110,6 +124,13 @@ export function Explorateur({
               .join(' ; ')}.`
           : 'Chaque objet reste dans le même signe pendant tout l’intervalle.',
       ]
+  const reserve = [
+    ...reserveHeure,
+    ...(avecPoints ? [RESERVE_POINTS] : []),
+    ...indisponibles.map(
+      ({ point }) => `${nomPoint(point)} : éphéméride indisponible, aucune position n’est donnée.`,
+    ),
+  ]
   const familleVisible = (famille: string) =>
     !famillesMasquees.some((masquee) => masquee === famille) &&
     (vue === 'detaillee' || FAMILLES.some((f) => f.famille === famille && f.simplifiee))
@@ -265,7 +286,7 @@ export function Explorateur({
           <summary>Filtres de la roue</summary>
           <fieldset>
             <legend>Objets montrés</legend>
-            {scenario.bodies.map(({ body }) => (
+            {corpsDuTheme.map(({ body }) => (
               <label key={body} className="case">
                 <input
                   type="checkbox"
@@ -379,7 +400,7 @@ export function Explorateur({
             </tr>
           </thead>
           <tbody>
-            {scenario.bodies.map((corps) => {
+            {corpsDuTheme.map((corps) => {
               const { classe, entete } = ligne(
                 `astre:${corps.body}`,
                 nomPoint(corps.body),
@@ -396,17 +417,32 @@ export function Explorateur({
                     {corps.possible_houses.length > 0 ? enumerer(corps.possible_houses) : 'absente'}
                   </td>
                   <td>{MOUVEMENTS[corps.motion]}</td>
-                  <td>{corps.target_kind === 'center' ? 'centre' : 'barycentre du système'}</td>
+                  <td>{CIBLES[corps.target_kind]}</td>
                 </tr>
               )
             })}
+            {indisponibles.map(({ point }) => (
+              <tr key={point}>
+                <th scope="row">{nomPoint(point)}</th>
+                <td colSpan={6}>éphéméride indisponible : aucune position n’est donnée</td>
+              </tr>
+            ))}
           </tbody>
         </table>,
-        <p className="aide">
-          Positions astrométriques géocentriques, écliptique moyen J2000.
-          {incertaine &&
-            ' La première longitude et la colonne « Après l’entrée » valent à l’instant de référence ; la seconde ligne donne l’arc parcouru pendant l’intervalle.'}
-        </p>,
+        <>
+          <p className="aide">
+            Positions astrométriques géocentriques{avecPoints && ' pour les dix objets'}, écliptique moyen
+            J2000.
+            {incertaine &&
+              ' La première longitude et la colonne « Après l’entrée » valent à l’instant de référence ; la seconde ligne donne l’arc parcouru pendant l’intervalle.'}
+          </p>
+          {avecPoints && (
+            <p className="aide">
+              {RESERVE_POINTS} Elles sont calculées sur l’orbite que la Lune suit à cet instant : ce
+              ne sont pas des objets à observer.
+            </p>
+          )}
+        </>,
       )}
 
       {presents.length > 0 &&
@@ -470,7 +506,7 @@ export function Explorateur({
             <tbody>
               {scenario.houses.map((maison) => {
                 const { classe, entete } = ligne(`maison:${maison.house}`, `Maison ${maison.house}`)
-                const dedans = scenario.bodies.filter(({ house }) => house === maison.house)
+                const dedans = corpsDuTheme.filter(({ house }) => house === maison.house)
                 return (
                   <tr key={maison.house} className={classe}>
                     {entete}

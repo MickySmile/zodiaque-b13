@@ -161,7 +161,10 @@ export default function App({ client = api }: { client?: Api }) {
     try {
       const resultat = await client.sunSign(lue.saisie)
       const { formulaire, saisie, affichage, scenarios } = lue
-      const differe = JSON.stringify(scenarios) !== JSON.stringify(resultat.scenarios)
+      // Une session d'avant FR-20 n'a pas de liste de points : une liste vide n'est pas un écart.
+      const texteDe = (liste: unknown) =>
+        JSON.stringify(liste)?.replaceAll('"optional_points":[],', '')
+      const differe = texteDe(scenarios) !== texteDe(resultat.scenarios)
       setSession({ formulaire, saisie, resultat, affichage, differe })
       setErreur(null)
       aller('#/resultat')

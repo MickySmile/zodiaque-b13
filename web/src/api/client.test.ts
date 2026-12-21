@@ -15,6 +15,7 @@ const SAISIE: BirthRequest = {
   altitude_m: null,
   calendar: 'proleptic_gregorian',
   source: 'user_input',
+  optional_points: [],
 }
 
 function reponse(corps: unknown, statut = 200) {

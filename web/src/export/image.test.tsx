@@ -54,9 +54,9 @@ function composer(naissance = 'Naissance : saisie d’essai', reste: Partial<Pla
 }
 
 describe('FR-16 : export de la roue', () => {
-  it('FR-16 : les tracés des 23 glyphes se régénèrent à l’identique depuis les polices', () => {
+  it('FR-16 : les tracés des 25 glyphes se régénèrent à l’identique depuis les polices', () => {
     expect(tracesGlyphes()).toEqual(traces)
-    expect(Object.keys(traces)).toHaveLength(23)
+    expect(Object.keys(traces)).toHaveLength(25)
   })
 
   it('FR-16 : SVG valide, autonome, au format 2 000 × 2 140', () => {

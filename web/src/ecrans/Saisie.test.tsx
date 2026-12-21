@@ -60,8 +60,22 @@ describe('écran de saisie (planche 6)', () => {
       altitude_m: null,
       calendar: 'proleptic_gregorian',
       source: 'user_input',
+      optional_points: [],
     })
     expect(onResultat).toHaveBeenCalledTimes(1)
+  })
+
+  it('FR-20 : aucun point par défaut ; seuls les points cochés sont demandés', async () => {
+    const sunSign = vi.fn<Api['sunSign']>(async () => signeSolaire([{ signe: 'Leo' }]))
+    monter(clientEssai({ sunSign }))
+    const groupe = screen.getByRole('group', { name: 'Points optionnels' })
+    const cases = within(groupe).getAllByRole('checkbox')
+    expect(cases).toHaveLength(3)
+    cases.forEach((une) => expect(une).not.toBeChecked())
+    const utilisateur = await remplir()
+    await utilisateur.click(within(groupe).getByRole('checkbox', { name: 'Chiron' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
+    expect(sunSign.mock.calls[0][0].optional_points).toEqual(['Chiron'])
   })
 
   it('FR-01 : heure inexistante — message bloquant, aucun résultat', async () => {

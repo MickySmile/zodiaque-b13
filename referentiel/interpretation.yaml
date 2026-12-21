@@ -1,0 +1,369 @@
+# Matière de la future synthèse (V2, lot 2), transcrite mot pour mot du PRD ; décision 0017.
+# Rien ne la lit encore pour produire un texte. Chaque bloc cite sa section.
+# Les réserves du PRD (`introduction`, `caveat`, `closing`) font partie du bloc : elles en règlent la portée.
+# Une case `missing` attend un texte du rédacteur ; `null` : le texte existe dans le PRD, mais le
+# contrôle de vocabulaire du dépôt le refuse. Les deux listes sont dans docs/referentiel/champs-manquants.md.
+schema_version: 1
+grammar:
+  status: transcribed
+  table:
+    columns:
+    - Composant
+    - Rôle
+    rows:
+    - - Planète
+      - Fonction examinée
+    - - Signe
+      - Mode opératoire de cette fonction
+    - - Maison
+      - Domaine où la lecture se situe
+    - - Aspect
+      - Relation entre deux fonctions
+  source: docs/prd/01-annexe-technique.md § I
+  provenance:
+  - C
+application_order:
+  status: transcribed
+  items:
+  - fonction
+  - mode du signe
+  - maison si disponible
+  - aspects significatifs
+  - une ressource, une tension, une question
+  - transmission au moteur de synthèse
+  source: docs/prd/01-annexe-technique.md § I
+  provenance:
+  - C
+generation_rules:
+  status: transcribed
+  items:
+  - Identifier la fonction de l'objet avant d'introduire le motif du signe.
+  - 'Choisir un enjeu précis : intervention, transmission, consentement, relais, révision ou réciprocité.'
+  - Situer cet enjeu dans la maison, sans confondre maison et signe.
+  - Décrire une ressource et une tension, sans les donner pour acquises.
+  - Ajouter une question ouverte et un exemple concret.
+  - Ne pas répéter « guérison » ou « transformation » comme explication universelle.
+  - Ne déduire ni métier, ni traumatisme, ni don, ni destinée.
+  - N'accorder aucun bonus de valeur au Serpentaire, à Chiron ou à une souffrance passée.
+  - Si l'heure ou le classement sont incertains, proposer des lectures conditionnelles distinctes.
+  - Laisser la personne refuser la proposition, sans faire de ce refus une confirmation.
+  caveat: 'Niveau : règle du référentiel, directement intégrable au moteur. Le Serpentaire est le signe
+    le plus exposé aux dérives (« guérisseur », « élu », « blessé devenu sage ») : ces règles les bloquent.'
+  source: docs/prd/02-serpentaire.md § 11
+  provenance:
+  - C
+wordings:
+  status: transcribed
+  table:
+    columns:
+    - À écrire
+    - À ne jamais écrire
+    rows:
+    - - '« Mercure en Serpentaire peut servir à explorer une communication attentive aux limites de l''expertise.
+        En maison VII, cette question se situe dans les échanges et les engagements réciproques : comment
+        expliquer ce que l''on sait sans décider à la place de l''autre ? »'
+      - « Mercure en Serpentaire fait de vous un thérapeute. »
+    - - « Cette configuration peut servir à explorer la tension entre le souci d'expliquer les limites
+        d'un savoir et l'envie d'intervenir rapidement. »
+      - « Vous communiquez comme un Serpentaire, vous aimez les voyages, vous êtes impatient. »
+    - - « Quelle contribution souhaitez-vous assumer sans devoir être infaillible ? »
+      - « Vous êtes né pour guérir. » · « Votre Soleil en Serpentaire vous rend plus responsable. » ·
+        « Votre ancien côté Sagittaire était une erreur. » · « Vous avez nécessairement traversé une blessure
+        initiatique. »
+  caveat: 'Niveau : règle du référentiel, directement intégrable au moteur. Le Serpentaire est le signe
+    le plus exposé aux dérives (« guérisseur », « élu », « blessé devenu sage ») : ces règles les bloquent.'
+  source: docs/prd/02-serpentaire.md § 11
+  provenance:
+  - C
+point_functions:
+  caveat: 'Situation 1 — Un placement change de signe : on relit le mode opératoire de la fonction, jamais
+    la personne.'
+  rows:
+  - points:
+    - Sun
+    reread: La manière de donner une direction à sa contribution
+    not_to_conclude: « Votre identité précédente était fausse »
+  - points:
+    - Moon
+    reread: Les conditions symboliques de sécurité et les habitudes affectives
+    not_to_conclude: « Vos émotions ont changé »
+  - points:
+    - ascendant
+    reread: La manière d'aborder une situation et d'y prendre place
+    not_to_conclude: « Votre apparence ou votre tempérament ont été remplacés »
+  - points:
+    - Mercury
+    reread: La manière d'apprendre, d'expliquer, de comparer
+    not_to_conclude: « Votre intelligence appartient désormais à un autre type »
+  - points:
+    - Venus
+    reread: La manière d'apprécier, de choisir, d'exprimer le lien
+    not_to_conclude: « Vous aimez autrement depuis le reclassement »
+  - points:
+    - Mars
+    reread: La manière de mobiliser l'effort et de confronter un obstacle
+    not_to_conclude: « Vous avez perdu votre énergie antérieure »
+  - points:
+    - Jupiter
+    reread: La manière d'élargir les possibles
+    not_to_conclude: « Votre chance a changé »
+  - points:
+    - Saturn
+    reread: La manière d'organiser limites et engagements
+    not_to_conclude: null
+  - points:
+    - Uranus
+    - Neptune
+    - Pluto
+    reread: Le registre de l'expérimentation, de l'idéalisation, du pouvoir
+    not_to_conclude: Un nouveau portrait individuel à partir du signe seul
+  source: docs/prd/03-consequences.md § 8
+  provenance:
+  - C
+sign_relations:
+  introduction: 'Relations symboliques révisées — trois types autorisés, indépendants de la distance :
+    complémentarité, tension de méthode, relais.'
+  caveat: null
+  allowed_types:
+  - complémentarité
+  - tension de méthode
+  - relais
+  rows:
+  - signs:
+    - Ari
+    - Tau
+    affinity: Commencer puis rendre durable
+    tension: Aller vite ou préserver une base
+  - signs:
+    - Tau
+    - Cap
+    affinity: Entretenir les ressources et organiser la charge
+    tension: Conserver ce qui existe ou restructurer
+  - signs:
+    - Gem
+    - Sgr
+    affinity: Ouvrir les perspectives et choisir une direction
+    tension: Multiplier les cartes ou en retenir une
+  - signs:
+    - Cnc
+    - Psc
+    affinity: Donner un abri et accueillir ce qui le traverse
+    tension: Délimiter un dedans ou laisser les frontières poreuses
+  - signs:
+    - Leo
+    - Lib
+    affinity: Exprimer une contribution et partager la place
+    tension: Assumer une signature ou négocier une composition
+  - signs:
+    - Vir
+    - Psc
+    affinity: Distinguer et accueillir
+    tension: Définir trop vite ou ne plus distinguer
+  - signs:
+    - Vir
+    - Oph
+    affinity: Vérifier une pratique et répondre de son emploi
+    tension: Corriger la procédure ou réexaminer la place de l'intervenant
+  - signs:
+    - Lib
+    - Aqr
+    affinity: Négocier un accord et réviser les règles communes
+    tension: Améliorer l'accord ou changer son architecture
+  - signs:
+    - Sco
+    - Oph
+    affinity: Mettre au jour un enjeu et examiner l'intervention
+    tension: Contrôler la situation ou accepter les limites de son rôle
+  - signs:
+    - Oph
+    - Sgr
+    affinity: Délimiter l'usage d'un savoir et lui donner une perspective
+    tension: Rester prudent ou généraliser
+  - signs:
+    - Oph
+    - Cap
+    affinity: Assumer une capacité et distribuer les responsabilités
+    tension: Responsabilité personnelle ou cadre collectif
+  - signs:
+    - Sgr
+    - Cap
+    affinity: Choisir un horizon et organiser les moyens
+    tension: Ambition de la vision ou soutenabilité de l'engagement
+  closing: Ces exemples ne créent pas de couples privilégiés obligatoires, et le réseau n'a pas à donner
+    exactement deux partenaires à chaque signe.
+  source: docs/prd/03-consequences.md § 7
+  provenance:
+  - C
+sign_placements:
+  Ari:
+    status: missing
+  Tau:
+    status: missing
+  Gem:
+    status: missing
+  Cnc:
+    status: missing
+  Leo:
+    status: missing
+  Vir:
+    status: missing
+  Lib:
+    status: missing
+  Sco:
+    status: missing
+  Oph:
+    status: transcribed
+    introduction: 'Niveau : proposition contemporaine (C), exemples fictifs. Le signe n''impose pas le
+      même comportement à tous les objets : il module une fonction différente. Règle de déclinaison :
+      fonction de l''objet + maîtrise révisable + domaine de maison + relations d''aspects.'
+    readings:
+    - point: Sun
+      explores: 'Une identité qui ne dépend pas de l''infaillibilité : ce qu''on veut apporter sans se
+        réduire au rôle de personne ressource'
+      resource: Rendre sa contribution identifiable tout en la laissant contestable
+      tension: Mesurer sa valeur à son utilité ou à l'image d'expert
+      example: Un changement de poste où l'on n'est plus « celle qui sait »
+      question: « Qui suis-je lorsque je n'ai rien à résoudre ? »
+    - point: Moon
+      explores: Se sentir en sécurité sans tout prendre en charge ; recevoir sans mériter par un service
+      resource: Reconnaître finement ce qui rend une relation rassurante
+      tension: Gérer les difficultés des autres pour taire ses propres besoins
+      example: Formuler une demande simple au lieu d'attendre que ses efforts soient devinés
+      question: « Puis-je demander du soutien sans présenter d'abord une solution ? »
+    - point: ascendant
+      explores: Entrer dans une situation en clarifiant sa place, attentif au cadre et aux attentes
+      resource: Établir vite une coopération explicite
+      tension: Se poser d'emblée en spécialiste quand ce rôle n'est pas demandé
+      example: En rejoignant une équipe, demander ce qui est attendu avant de proposer une refonte
+      question: « Quelle place m'est proposée, et laquelle suis-je en train de prendre ? »
+    - point: Mercury
+      explores: 'Rendre le savoir utilisable et contestable : distinguer établi, supposé, incertain'
+      resource: Expliciter une méthode et ses limites
+      tension: Multiplier les réserves jusqu'à l'inutilisable, ou user de la complexité comme autorité
+      example: Documenter une automatisation avec ses conditions d'échec et sa reprise
+      question: « Mon explication donne-t-elle à l'autre les moyens de vérifier ? »
+    - point: Venus
+      explores: Aimer sans faire de l'autre un projet ; une confiance où l'aide n'est ni dette ni monnaie
+        affective
+      resource: Apprécier quelqu'un sans exiger qu'il change
+      tension: Confondre intimité, utilité et réparation
+      example: Partager une activité pour le plaisir, sans en faire un progrès à accomplir
+      question: « Qu'est-ce que j'aime ici, indépendamment de ce que je peux améliorer ? »
+    - point: Mars
+      explores: 'Intervenir avec discernement : un périmètre explicite, une limite protégée, savoir s''arrêter'
+      resource: Efficacité proportionnée
+      tension: Interventionnisme au nom du bien, ou inhibition devant toute conséquence
+      example: Face à un incident, isoler la partie défaillante plutôt que tout reprendre en main
+      question: « Quel est le geste nécessaire, et quel geste serait de trop ? »
+    - point: Jupiter
+      explores: Élargir l'accès sans promettre une solution universelle
+      resource: Rendre un savoir accessible à davantage de personnes
+      tension: Mission de sauvetage, promesses excessives, modèle qui prétend tout expliquer
+      example: Publier une formation en disant ce qu'elle permet et ce qu'elle ne remplace pas
+      question: « Mon enthousiasme augmente-t-il l'autonomie ou la dépendance ? »
+    - point: Saturn
+      explores: 'Donner une forme durable à la responsabilité : qui décide, qui vérifie, comment corriger'
+      resource: Cadre fiable, responsabilité distribuée
+      tension: Procédures défensives, culpabilité permanente, rôle d'expert figé
+      example: Instituer une revue par les pairs plutôt qu'exiger d'une personne d'avoir toujours raison
+      question: « Ce cadre protège-t-il vraiment, ou surtout mon autorité ? »
+    - point: Uranus
+      explores: Rendre l'expertise révisable collectivement
+      resource: Ouvrir une capacité jusque-là réservée
+      tension: Croire toute institution illégitime, ou l'innovation dispensée de précautions
+      example: Ouvrir le code d'un outil et permettre des audits indépendants
+      question: « Qu'est-ce que mon innovation rend possible de vérifier ? »
+    - point: Neptune
+      explores: Distinguer présence, idéal et projection
+      resource: Présence attentive, nouvelles formes d'accompagnement
+      tension: Identification au sauveur, promesse de réparation totale
+      example: Écouter un récit difficile sans décider à la place de la personne de ce qu'il signifie
+      question: « Qu'est-ce que je perçois, et qu'est-ce que j'ajoute par mon désir d'aider ? »
+    - point: Pluto
+      explores: Examiner le pouvoir contenu dans la compétence
+      resource: Rendre visibles les dépendances, redistribuer l'action
+      tension: Manipulation sous couvert de protection, secret stratégique
+      example: 'Un seul prestataire maîtrise les données d''une organisation : organiser la réversibilité'
+      question: « Qui peut encore dire non lorsque je deviens indispensable ? »
+    caveat: 'Deux réserves : l''Ascendant n''est lu que si l''heure le permet, et ne décrit ni une apparence
+      ni un destin ; Uranus, Neptune et Pluton restent de portée collective tant que maison, aspects et
+      liens aux objets rapides ne les situent pas.'
+    cases:
+      columns:
+      - Cas
+      - Ce qui est classé
+      - Lecture
+      rows:
+      - - Mercure en Serpentaire, maison VII
+        - La longitude de Mercure
+        - Une fonction de communication modulée par le signe, située dans un domaine relationnel
+      - - Cuspide VII en Serpentaire
+        - Le début de la maison VII
+        - Une manière d'aborder les engagements et leurs conditions
+      - - Le secteur du Serpentaire traverse la maison VII
+        - Une superposition géométrique
+        - Aucune règle supplémentaire en v1
+    cusp_introduction: Maison commençant en Serpentaire — une question secondaire ajoutée au domaine de
+      la maison (C), sans maîtrise de maison
+    cusp_questions:
+    - Comment prendre ma place sans m'identifier à l'utilité ?
+    - Comment employer mes ressources sans confondre possession et capacité ?
+    - Comment transmettre de façon vérifiable ?
+    - Comment soutenir la continuité du foyer sans tout porter ?
+    - Comment créer et partager sans chercher à réparer le public ou l'être aimé ?
+    - Comment rendre les tâches et les services soutenables ?
+    - Comment aider et coopérer sans décider pour l'autre ?
+    - Comment rendre explicites les dépendances et responsabilités partagées ?
+    - Comment transmettre une vision sans imposer une doctrine ?
+    - Comment répondre publiquement de ma compétence ?
+    - Comment distribuer le savoir et le pouvoir dans le collectif ?
+    - Qu'est-ce qui demande du retrait plutôt qu'une nouvelle intervention ?
+    cusp_caveat: 'La cuspide I est l''Ascendant : on ne compte pas deux fois sa présence. Le MC peut différer
+      de la cuspide X : on ne les fusionne pas.'
+    source: docs/prd/02-serpentaire.md § 7
+    provenance:
+    - C
+  Sgr:
+    status: missing
+  Cap:
+    status: missing
+  Aqr:
+    status: missing
+  Psc:
+    status: missing
+house_domains:
+  '1':
+    status: missing
+  '2':
+    status: missing
+  '3':
+    status: missing
+  '4':
+    status: missing
+  '5':
+    status: missing
+  '6':
+    status: missing
+  '7':
+    status: missing
+  '8':
+    status: missing
+  '9':
+    status: missing
+  '10':
+    status: missing
+  '11':
+    status: missing
+  '12':
+    status: missing
+aspect_meanings:
+  conjunction:
+    status: missing
+  sextile:
+    status: missing
+  square:
+    status: missing
+  trine:
+    status: missing
+  opposition:
+    status: missing

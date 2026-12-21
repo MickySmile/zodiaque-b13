@@ -1,7 +1,7 @@
 """Référentiel symbolique B13 : lecture et contrôle des 13 fiches de signe (FR-15).
 
 Référence : PRD § 6 (FR-15) ; annexe technique § I ; onglets Serpentaire (§ 1, 6, 9, 11) et
-Conséquences (§ 3, 4, 5, 7) ; décision 0013 (schéma des fiches).
+Conséquences (§ 3, 4, 5, 7) ; décision 0013 (schéma des fiches), 0017 (matière de la synthèse).
 
 Régime « interprétation » : les textes sont transcrits du PRD, jamais rédigés ici. Ce module ne
 fait que lire `referentiel/` et refuser ce qui sort du schéma. Une rubrique que le PRD ne
@@ -19,13 +19,22 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 import yaml
-from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    model_validator,
+)
 
+from moteur.aspects import ASPECT_KINDS
 from moteur.boundaries import EXPECTED_ORDER
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +44,7 @@ VERSION_FILE = "VERSION"
 DIGEST_FILE = "EMPREINTE"
 SCHEMA_FILE = Path("schema") / "fiche.schema.json"
 RULES_FILE = "regles.yaml"
+INTERPRETATION_FILE = "interpretation.yaml"
 
 Provenance = Literal[
     "H", "M", "C"
@@ -198,6 +208,145 @@ class CommonRules(_Strict):
     historical_heritage: Entry
 
 
+PointId = Literal[
+    "Sun",
+    "Moon",
+    "ascendant",
+    "Mercury",
+    "Venus",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto",
+]
+Provenances = Annotated[tuple[Provenance, ...], AfterValidator(_not_empty)]
+
+
+class PointFunction(_Strict):
+    """Fonction d'un objet ou de l'Ascendant ; plusieurs points si le PRD les réunit."""
+
+    points: Annotated[tuple[PointId, ...], AfterValidator(_not_empty)]
+    reread: Text
+    # `None` : le texte du PRD existe, mais le contrôle de vocabulaire du dépôt le refuse (0017).
+    not_to_conclude: Text | None
+
+
+class PointFunctions(_Strict):
+    """Le tableau du PRD vaut pour un placement qui change de signe : `caveat` le dit."""
+
+    caveat: Text
+    rows: tuple[PointFunction, ...]
+    source: Text
+    provenance: Provenances
+
+    @model_validator(mode="after")
+    def _each_point_once(self) -> PointFunctions:
+        if sorted(point for row in self.rows for point in row.points) != sorted(get_args(PointId)):
+            raise ValueError("chaque objet et l'Ascendant ont une fonction, et une seule")
+        return self
+
+
+class SignRelation(_Strict):
+    """Relation déclarée entre deux signes : jamais déduite d'une distance ni d'un nom."""
+
+    signs: tuple[Text, Text]
+    affinity: Text
+    tension: Text
+
+
+class SignRelations(_Strict):
+    introduction: Text
+    # `None` : la réserve du PRD existe, mais le contrôle de vocabulaire la refuse (0017).
+    caveat: Text | None
+    allowed_types: Annotated[tuple[Text, ...], AfterValidator(_not_empty)]
+    rows: Annotated[tuple[SignRelation, ...], AfterValidator(_not_empty)]
+    closing: Text
+    source: Text
+    provenance: Provenances
+
+    @model_validator(mode="after")
+    def _known_distinct_pairs(self) -> SignRelations:
+        pairs = [frozenset(row.signs) for row in self.rows]
+        if any(len(pair) != 2 or not pair <= set(EXPECTED_ORDER) for pair in pairs):
+            raise ValueError("une relation lie deux signes distincts du cercle")
+        if len(pairs) != len(set(pairs)):
+            raise ValueError("deux relations pour la même paire de signes")
+        return self
+
+
+class PlacementReading(_Strict):
+    point: PointId
+    explores: Text
+    resource: Text
+    tension: Text
+    example: Text
+    question: Text
+
+
+class SignPlacements(_Strict):
+    """Lectures d'un signe par objet, et questions de ses cuspides. Le même bloc pour les 13."""
+
+    status: Literal["transcribed", "missing"]
+    introduction: Text | None = None
+    readings: tuple[PlacementReading, ...] | None = None
+    caveat: Text | None = None
+    cases: Table | None = None
+    cusp_introduction: Text | None = None
+    cusp_questions: Annotated[tuple[Text, ...], Field(min_length=12, max_length=12)] | None = None
+    cusp_caveat: Text | None = None
+    source: Text | None = None
+    provenance: Provenances | None = None
+
+    @model_validator(mode="after")
+    def _all_or_nothing(self) -> SignPlacements:
+        given = {value is not None for name, value in self if name != "status"}
+        if given != {self.status == "transcribed"}:
+            raise ValueError("lectures d'un signe : le bloc entier, ou rien")
+        points = sorted(reading.point for reading in self.readings or ())
+        if self.readings is not None and points != sorted(get_args(PointId)):
+            raise ValueError("lectures d'un signe : une par objet et une pour l'Ascendant")
+        return self
+
+
+class Interpretation(_Strict):
+    """Matière de la synthèse (V2), transcrite et pas encore utilisée ; ses manques restent vides."""
+
+    schema_version: Literal[1]
+    grammar: Entry
+    application_order: Entry
+    generation_rules: Entry
+    wordings: Entry
+    point_functions: PointFunctions
+    sign_relations: SignRelations
+    sign_placements: dict[str, SignPlacements]
+    house_domains: dict[str, Entry]
+    aspect_meanings: dict[str, Entry]
+
+    @model_validator(mode="after")
+    def _expected_keys(self) -> Interpretation:
+        if (
+            tuple(self.sign_placements) != tuple(EXPECTED_ORDER)
+            or list(self.house_domains) != [str(house) for house in range(1, 13)]
+            or list(self.aspect_meanings) != [aspect.name for aspect in ASPECT_KINDS]
+        ):
+            raise ValueError("13 signes, 12 maisons et 5 aspects attendus, dans l'ordre")
+        return self
+
+    def missing(self) -> dict[str, tuple[str, ...]]:
+        """Cases que le PRD ne remplit pas, par bloc."""
+        blocks: dict[str, Mapping[str, SignPlacements | Entry]] = {
+            "sign_placements": self.sign_placements,
+            "house_domains": self.house_domains,
+            "aspect_meanings": self.aspect_meanings,
+        }
+        return {
+            name: tuple(key for key, item in block.items() if item.status == "missing")
+            for name, block in blocks.items()
+        }
+
+
 class Referentiel(_Strict):
     """Le référentiel chargé : sa version, ses 13 fiches dans l'ordre du cercle, ses règles."""
 
@@ -205,6 +354,7 @@ class Referentiel(_Strict):
     sha256: Text
     sheets: tuple[SignSheet, ...]
     rules: CommonRules
+    interpretation: Interpretation
 
     def sheet(self, sign_id: str) -> SignSheet:
         for sheet in self.sheets:
@@ -252,12 +402,12 @@ def _sheet_files(folder: Path) -> list[Path]:
 
 
 def _content_files(folder: Path) -> list[Path]:
-    """Les fichiers dont le contenu fait le référentiel : les fiches et les règles."""
-    return [*_sheet_files(folder), folder / RULES_FILE]
+    """Les fichiers dont le contenu fait le référentiel : fiches, règles, matière de synthèse."""
+    return [*_sheet_files(folder), folder / RULES_FILE, folder / INTERPRETATION_FILE]
 
 
 def digest(folder: Path = REFERENTIEL) -> str:
-    """Empreinte SHA-256 des fiches et des règles, noms de fichiers compris."""
+    """Empreinte SHA-256 de tous les fichiers de contenu, noms de fichiers compris."""
     sha = hashlib.sha256()
     try:
         for path in _content_files(folder):
@@ -297,7 +447,14 @@ def load(folder: Path = REFERENTIEL) -> Referentiel:
                 raise ReferentielError(f"{path.name} : identifiant de signe inattendu")
             sheets.append(sheet)
         rules = CommonRules.model_validate(_read_yaml(folder / RULES_FILE))
-        return Referentiel(version=version, sha256=sha256, sheets=tuple(sheets), rules=rules)
+        interpretation = Interpretation.model_validate(_read_yaml(folder / INTERPRETATION_FILE))
+        return Referentiel(
+            version=version,
+            sha256=sha256,
+            sheets=tuple(sheets),
+            rules=rules,
+            interpretation=interpretation,
+        )
     except ValidationError as error:
         # Seul le nombre de défauts sort : le détail reste dans l'exception d'origine.
         raise ReferentielError(f"fiche hors schéma : {error.error_count()} défaut(s)") from error

@@ -15,6 +15,7 @@ import type {
   Body,
   Calendar,
   DataStatus,
+  OptionalPointName,
   Place,
   Scenario,
   Sector,
@@ -142,6 +143,8 @@ interface ScenarioEssai {
   /** Ascendant et MC fabriqués dans un signe : angles et maisons sont alors « calculés ». */
   ascendant?: { signe: string; fraction: number }
   milieuDuCiel?: { signe: string; fraction: number }
+  /** FR-20 : points demandés ; Chiron reste sans éphéméride. */
+  points?: OptionalPointName[]
   /** Statut des angles absents ; par défaut, celui de l'heure. */
   statutAngles?: string
 }
@@ -195,29 +198,31 @@ const ASPECTS: [AspectKind, number, number][] = [
 
 /** Dix objets fabriqués, écartés de 30,5° en 30,5° depuis le Soleil d'essai ; Mercure recule. */
 function objets(soleil: number, ascendant: number | null): Body[] {
-  return OBJETS.map((body, rang) => {
-    const point = classer(soleil + 30.5 * rang)
-    const maison =
-      ascendant === null ? null : Math.floor(wrap(point.longitude_deg - ascendant) / 30) + 1
-    const oppose = classer(point.longitude_deg + 180)
-    return {
-      ...point,
-      body,
-      body_identifier: rang,
-      target_kind: rang < 2 ? 'center' : 'system_barycenter',
-      latitude_deg: 0,
-      house: maison,
-      possible_houses: maison === null ? [] : [maison],
-      speed_deg_per_day: body === 'Mercury' ? -0.5 : 1,
-      motion: body === 'Mercury' ? 'retrograde' : 'direct',
-      opposite: {
-        longitude_deg: oppose.longitude_deg,
-        sign_id: oppose.sign_id,
-        status: 'certain',
-        possible_signs: oppose.possible_signs,
-      },
-    }
-  })
+  return OBJETS.map((body, rang) => objet(body, rang, soleil, ascendant))
+}
+
+function objet(body: string, rang: number, soleil: number, ascendant: number | null): Body {
+  const point = classer(soleil + 30.5 * rang)
+  const maison =
+    ascendant === null ? null : Math.floor(wrap(point.longitude_deg - ascendant) / 30) + 1
+  const oppose = classer(point.longitude_deg + 180)
+  return {
+    ...point,
+    body,
+    body_identifier: rang,
+    target_kind: rang < 2 ? 'center' : 'system_barycenter',
+    latitude_deg: 0,
+    house: maison,
+    possible_houses: maison === null ? [] : [maison],
+    speed_deg_per_day: body === 'Mercury' ? -0.5 : 1,
+    motion: body === 'Mercury' ? 'retrograde' : 'direct',
+    opposite: {
+      longitude_deg: oppose.longitude_deg,
+      sign_id: oppose.sign_id,
+      status: 'certain',
+      possible_signs: oppose.possible_signs,
+    },
+  }
 }
 
 function aspectsDe(corps: Body[]): Aspect[] {
@@ -344,6 +349,23 @@ function scenario(essai: ScenarioEssai, statutParDefaut: string): Scenario {
     houses,
     houses_status,
     bodies,
+    optional_points: (essai.points ?? []).map((point, rang) => ({
+      point,
+      status:
+        point === 'Chiron'
+          ? 'ephemeris_unavailable'
+          : point === 'LunarApogee'
+            ? 'computed_ill_conditioned'
+            : 'computed',
+      position:
+        point === 'Chiron'
+          ? null
+          : {
+              ...objet(point, 10 + rang, longitude, angles.ascendant?.longitude_deg ?? null),
+              body_identifier: `essai-${point}`,
+              target_kind: 'osculating_direction',
+            },
+    })),
     aspects: aspectsDe(bodies),
     accents: certain
       ? signesGeneres().map(({ sign_id, width_deg }) => {

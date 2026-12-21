@@ -11,8 +11,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 
-/** Les 13 signes dans l'ordre du cercle, puis les dix objets. */
-const GLYPHES = [...'♈♉♊♋♌♍♎♏⛎♐♑♒♓☉☽☿♀♂♃♄♅♆♇']
+/** Les 13 signes dans l'ordre du cercle, les dix objets, puis le nœud et l'apogée lunaires. */
+const GLYPHES = [...'♈♉♊♋♌♍♎♏⛎♐♑♒♓☉☽☿♀♂♃♄♅♆♇☊⚸']
 const POLICES = [
   'noto-sans-symbols/files/noto-sans-symbols-symbols-400-normal.woff',
   'noto-sans-symbols-2/files/noto-sans-symbols-2-symbols-400-normal.woff',

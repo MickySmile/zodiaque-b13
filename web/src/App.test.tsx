@@ -263,6 +263,16 @@ describe('FR-17 — session enregistrée puis rouverte', () => {
     expect(screen.queryByText(/diffère de celui du fichier/)).toBeNull()
   })
 
+  it('FR-20 : une session d’avant les points optionnels se rouvre sans faux écart', async () => {
+    render(<App client={clientEssai({ sunSign: async () => calcul })} />)
+    const ancienne = JSON.parse(ecrireSession(FORMULAIRE, null, calcul, affichage))
+    delete ancienne.theme.formulaire.pointsOptionnels
+    for (const scenario of ancienne.theme.resultat.scenarios) delete scenario.optional_points
+    await choisir(JSON.stringify(ancienne))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre signe solaire B13' })).toBeInTheDocument()
+    expect(screen.queryByText(/diffère de celui du fichier/)).toBeNull()
+  })
+
   it('FR-17 : un résultat différent de celui du fichier est signalé', async () => {
     render(<App client={clientEssai({ sunSign: async () => signeSolaire([{ signe: 'Vir' }]) })} />)
     await choisir(ecrireSession(FORMULAIRE, null, calcul, affichage))

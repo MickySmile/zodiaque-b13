@@ -43,6 +43,18 @@ describe('FR-17 : session JSON', () => {
     expect(lue.scenarios).toEqual(RESULTAT.scenarios)
   })
 
+  it('FR-20 : les points choisis sont relus ; une session d’avant n’en demande aucun', () => {
+    const points = lireSession(
+      texte((s) => (s.theme.formulaire.pointsOptionnels = ['Chiron', 'LunarNode'])),
+    )
+    if ('erreur' in points) throw new Error('session refusée')
+    expect(points.saisie.optional_points).toEqual(['Chiron', 'LunarNode'])
+    const ancienne = lireSession(texte((s) => delete s.theme.formulaire.pointsOptionnels))
+    if ('erreur' in ancienne) throw new Error('session refusée')
+    expect(ancienne.formulaire.pointsOptionnels).toEqual([])
+    expect(ancienne.saisie.optional_points).toEqual([])
+  })
+
   it.each<[string, string]>([
     ['pas du JSON', 'bonjour'],
     ['autre format', '{"format":"autre","version":1}'],
@@ -51,6 +63,7 @@ describe('FR-17 : session JSON', () => {
     ['mauvais type', texte((s) => (s.theme.formulaire.annee = 2000))],
     ['lieu incomplet', texte((s) => delete s.theme.formulaire.lieu.timezone)],
     ['date absente', texte((s) => (s.theme.formulaire.annee = ''))],
+    ['point inconnu', texte((s) => (s.theme.formulaire.pointsOptionnels = ['Lilith']))],
     ['occurrence inconnue', texte((s) => (s.theme.fold = 4))],
     ['objet inconnu', texte((s) => (s.affichage.objetsMasques = ['Chiron']))],
     ['sélection mal formée', texte((s) => (s.affichage.selection = '<b>'))],

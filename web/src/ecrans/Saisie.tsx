@@ -3,9 +3,11 @@ import type { FormEvent } from 'react'
 import { ApiError } from '../api/client.ts'
 import type { Api } from '../api/client.ts'
 import type { BirthRequest, Place, SunSignResult } from '../api/types.ts'
+import { POINTS_OPTIONNELS } from '../astres.ts'
 import { MOIS } from '../formats.ts'
 import { BandeauStatut } from '../statut/BandeauStatut.tsx'
 import type { StatutAffiche } from '../statut/BandeauStatut.tsx'
+import { basculer } from './affichage.ts'
 import { FORMULAIRE_VIDE, PRECISIONS, construire, decimal } from './formulaire.ts'
 import type { Formulaire } from './formulaire.ts'
 
@@ -22,7 +24,7 @@ const CONVENTIONS = [
   ['Frontières', 'UAI, réalisation Skyfield / Roman 1987 (VI/42)'],
   ['Écliptique', 'Repère moyen fixe J2000'],
   ['Observateur', 'Géocentrique'],
-  ['Positions', 'Astrométriques (temps de parcours de la lumière)'],
+  ['Positions', 'Dix objets : astrométriques (temps de parcours de la lumière)'],
   ['Classement', 'Longitude seule'],
   ['Bornes', 'Début inclus, fin exclue'],
 ] as const
@@ -437,6 +439,28 @@ export function Saisie({ client, statut, initial = FORMULAIRE_VIDE, onResultat, 
                 ODbL 1.0
               </a>{' '}
               (liens dans un nouvel onglet)
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Points optionnels</legend>
+            <div className="cases">
+              {POINTS_OPTIONNELS.map(({ cle, nom }) => (
+                <label key={cle} className="case">
+                  <input
+                    type="checkbox"
+                    checked={f.pointsOptionnels.includes(cle)}
+                    onChange={() =>
+                      changer({ pointsOptionnels: basculer(f.pointsOptionnels, cle) })
+                    }
+                  />
+                  <span>{nom}</span>
+                </label>
+              ))}
+            </div>
+            <p className="aide">
+              Aucun par défaut. Ils s’ajoutent au thème sans changer les dix objets, les aspects ni
+              les accents. Chiron : éphéméride indisponible, aucune position ne sera donnée.
             </p>
           </fieldset>
 

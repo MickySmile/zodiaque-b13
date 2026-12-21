@@ -1,5 +1,5 @@
 import type { BirthRequest, SunSignResult } from './api/types.ts'
-import { ASTRES, FAMILLES } from './astres.ts'
+import { ASTRES, FAMILLES, POINTS_OPTIONNELS } from './astres.ts'
 import { AFFICHAGE_INITIAL } from './ecrans/affichage.ts'
 import type { Affichage } from './ecrans/affichage.ts'
 import { FORMULAIRE_VIDE, PRECISIONS, construire } from './ecrans/formulaire.ts'
@@ -50,20 +50,23 @@ const LIEU = {
   timezone: '',
 }
 
+const parmi = (liste: unknown, permis: readonly string[]) =>
+  Array.isArray(liste) && liste.every((element) => permis.includes(element))
+
 function lireFormulaire(valeur: unknown): Formulaire | null {
-  if (!memeForme(valeur, FORMULAIRE_VIDE, ['lieu', 'fuseauDeduit'])) return null
-  const { lieu, fuseauDeduit, precision } = valeur
+  if (!memeForme(valeur, FORMULAIRE_VIDE, ['lieu', 'fuseauDeduit', 'pointsOptionnels'])) return null
+  // Une session enregistrée avant FR-20 n'a pas ce champ : aucun point n'était demandé.
+  const { lieu, fuseauDeduit, precision, pointsOptionnels = [] } = valeur
   if (lieu !== null && !memeForme(lieu, LIEU)) return null
   if (fuseauDeduit !== null && typeof fuseauDeduit !== 'string') return null
   if (!PRECISIONS.some(({ secondes }) => secondes === precision)) return null
-  return valeur as unknown as Formulaire
+  if (!parmi(pointsOptionnels, POINTS_OPTIONNELS.map(({ cle }) => cle))) return null
+  return { ...valeur, pointsOptionnels } as unknown as Formulaire
 }
 
 function lireAffichage(valeur: unknown): Affichage | null {
   if (!memeForme(valeur, AFFICHAGE_INITIAL, ['selection'])) return null
   const { decoupage, vue, objetsMasques, famillesMasquees, selection } = valeur
-  const parmi = (liste: unknown, permis: readonly string[]) =>
-    Array.isArray(liste) && liste.every((element) => permis.includes(element))
   if (!parmi([decoupage], ['b13', 'temoin']) || !parmi([vue], ['detaillee', 'simplifiee'])) return null
   if (!parmi(objetsMasques, Object.keys(ASTRES))) return null
   if (!parmi(famillesMasquees, FAMILLES.map(({ famille }) => famille))) return null

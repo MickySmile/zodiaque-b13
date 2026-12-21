@@ -260,3 +260,68 @@ describe('explorateur — heure incertaine (décision 0014)', () => {
     expect(screen.getByRole('region', { name: 'Accents pondérés par signe' })).toHaveTextContent(/non calculés/)
   })
 })
+
+describe('explorateur — points optionnels', () => {
+  const AVEC_POINTS = () =>
+    signeSolaire([
+      {
+        signe: 'Leo',
+        fraction: 0.5,
+        ascendant: { signe: 'Vir', fraction: 0.4 },
+        milieuDuCiel: { signe: 'Gem', fraction: 0.6 },
+        points: ['Chiron', 'LunarNode', 'LunarApogee'],
+      },
+    ])
+
+  it('FR-20 : Chiron sans éphéméride porte son statut, sans valeur, et n’est pas dessiné', () => {
+    const { container } = monter(AVEC_POINTS())
+    const lignes = within(tableau(/Positions/)).getAllByRole('row').slice(1)
+    expect(lignes).toHaveLength(13)
+    expect(lignes[12]).toHaveTextContent(/^Chironéphéméride indisponible/)
+    expect(lignes[12]).not.toHaveTextContent('°')
+    expect(container.querySelector('[data-astre-id="Chiron"]')).toBeNull()
+  })
+
+  it('FR-20 : nœud et apogée sont dessinés, filtrables et détaillés, avec leur réserve', async () => {
+    const { container, utilisateur } = monter(AVEC_POINTS())
+    expect(container.querySelectorAll('[data-astre-id]')).toHaveLength(12)
+    const lignes = within(tableau(/Positions/)).getAllByRole('row').slice(1)
+    expect(lignes[10]).toHaveTextContent('direction osculatrice')
+    expect(screen.getByText(/seuil d’indétermination reste à fixer/)).toBeVisible()
+    await utilisateur.click(within(lignes[10]).getByRole('button', { name: 'Nœud lunaire' }))
+    expect(within(detail()).getByRole('heading', { name: 'Nœud lunaire' })).toBeVisible()
+    expect(detail()).toHaveTextContent('Les points optionnels n’entrent pas dans les aspects.')
+    expect(detail()).toHaveTextContent('Direction osculatrice')
+    expect(detail()).not.toHaveTextContent('mal conditionnée')
+    // Le référentiel ne donne aucune fonction à ces points : pas de lecture par le signe.
+    expect(within(detail()).queryByRole('group', { name: 'Lecture symbolique' })).toBeNull()
+    await utilisateur.click(
+      within(tableau(/Positions/)).getByRole('button', { name: 'Apogée lunaire' }),
+    )
+    expect(detail()).toHaveTextContent('mal conditionnée')
+    expect(screen.getByText(/^Positions astrométriques géocentriques/)).toHaveTextContent(
+      'pour les dix objets',
+    )
+    await utilisateur.click(screen.getByText('Filtres de la roue'))
+    await utilisateur.click(screen.getByRole('checkbox', { name: 'Apogée lunaire' }))
+    expect(container.querySelector('[data-astre-id="LunarApogee"]')).toBeNull()
+  })
+
+  it('FR-20 : aspects et accents sont les mêmes avec ou sans points', () => {
+    const lire = (resultat: SunSignResult) => {
+      const { container, unmount } = render(<Montage resultat={resultat} />)
+      const textes = [/Aspects retenus/, /Matrice/, /Accents pondérés/].map(
+        (nom) => tableau(nom).textContent,
+      )
+      const cordes = container.querySelectorAll('.corde').length
+      unmount()
+      return { textes, cordes }
+    }
+    expect(lire(AVEC_POINTS())).toEqual(lire(COMPLET()))
+  })
+
+  it('FR-20 : sans point demandé, rien n’en parle', () => {
+    monter()
+    expect(screen.queryByText(/osculat|Chiron|éphéméride indisponible/)).toBeNull()
+  })
+})

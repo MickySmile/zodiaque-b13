@@ -1,6 +1,6 @@
 """Thème natal B13 d'une naissance, avec son incertitude (« Mon signe » puis « Mon thème B13 »).
 
-Référence : PRD § 6 (FR-03 à FR-05, FR-07 à FR-09) ; annexe technique § D3 (propager l'incertitude sur
+Référence : PRD § 6 (FR-03 à FR-05, FR-07 à FR-09, FR-20) ; annexe technique § D3 (propager l'incertitude sur
 l'heure), E (« Statut de l'heure et résultat autorisé »), F (enregistrement traçable,
 versionnement).
 
@@ -14,6 +14,7 @@ versionnement).
   aspects, pour chaque occurrence ; un angle indéfini reste absent avec son statut.
 - Heure incertaine (décision 0014) : signes, maisons et aspects possibles sur l'intervalle. Les
   cuspides, qui tournent avec l'Ascendant, ne sont pas rendues à une seule valeur.
+- Points optionnels (FR-20, décision 0016) : absents sauf demande, rendus à part des dix objets.
 
 Lecture retenue pour l'incertitude : l'intervalle est pris en temps absolu, l'instant plus ou
 moins la durée, pour chaque occurrence. L'annexe D3 attache la précision à l'heure locale ; les
@@ -26,6 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
@@ -52,6 +54,10 @@ from moteur.classification import (
 )
 from moteur.manifest import build_manifest
 from moteur.positions import (
+    LUNAR_GM_KM3_S2,
+    LUNAR_GM_SOURCE,
+    LUNAR_POINTS,
+    OPTIONAL_POINTS,
     SUN,
     SUN_TARGET_KIND,
     SunEphemeris,
@@ -124,6 +130,7 @@ class SunSignChart:
     # Réserve sur l'histoire du fuseau avant 1970 (décision 0011) ; `None` s'il n'y en a pas.
     timezone_caveat: str | None
     manifest: dict[str, object]
+    optional_points: tuple[str, ...]  # points demandés (FR-20), calculables ou non
 
     def __repr__(self) -> str:
         return masked("SunSignChart")
@@ -162,6 +169,7 @@ def _sun_sign(
     interval: tuple[datetime, datetime] | None,
     birth: BirthInput,
     time_known: bool,
+    optional_points: Sequence[str],
 ) -> SunSign:
     reference = chain.instant(scenario.instant_utc)
     conditional = reference.conditional
@@ -177,6 +185,7 @@ def _sun_sign(
         reference.tt_jd,
         interval_tt,
         (birth.latitude_deg, birth.longitude_deg) if time_known else None,
+        [point for point in LUNAR_POINTS if point.name in optional_points],
     )
     angles = found if found is not None else Angles.absent("undefined_without_birth_time")
     houses_status = angles.ascendant_status
@@ -238,8 +247,12 @@ def sun_sign_chart(
     *,
     ephemeris: SunEphemeris | None = None,
     zodiac: Zodiac | None = None,
+    optional_points: Sequence[str] = (),
 ) -> SunSignChart:
     """Signe solaire d'une naissance, selon le statut de son heure."""
+    if not set(optional_points) <= set(OPTIONAL_POINTS):
+        raise InputError("point optionnel inconnu")
+    requested = tuple(name for name in OPTIONAL_POINTS if name in optional_points)
     chain = ephemeris if ephemeris is not None else load_ephemeris()
     partition = zodiac if zodiac is not None else load_canonical()
     zone = load_zone(birth.timezone)
@@ -257,7 +270,7 @@ def sun_sign_chart(
                 "Vérifiez la date de naissance ; aucun thème n'est calculé."
             ) from error
         day = local_day_bounds(birth.date_local, zone)
-        results = (_sun_sign(chain, partition, noon, day, birth, time_known=False),)
+        results = (_sun_sign(chain, partition, noon, day, birth, False, requested),)
         kind, title = "unknown", REFERENCE_TITLE
     else:
         resolution = resolve(birth)
@@ -272,7 +285,8 @@ def sun_sign_chart(
                 if uncertain
                 else None,
                 birth,
-                time_known=True,
+                True,
+                requested,
             )
             for scenario in resolution.scenarios
         )
@@ -283,7 +297,18 @@ def sun_sign_chart(
         "aspect_ruleset_version": ASPECTS_RULESET_ID,
         "dominance_ruleset_version": ACCENTS_RULESET_ID,
         "witness_model_id": WITNESS_MODEL_ID,
+        "optional_points": list(requested),
     }
+    if any(point.name in requested for point in LUNAR_POINTS):
+        # « position_type » vaut pour les dix objets ; un point osculateur n'est pas observé.
+        manifest["lunar_points_state"] = "geometric_simultaneous"
+    if "LunarApogee" in requested:
+        manifest |= {
+            "lunar_two_body_gm_km3_s2": LUNAR_GM_KM3_S2,
+            "lunar_two_body_gm_source": LUNAR_GM_SOURCE,
+            # Annexe § E : direction mal conditionnée. Seuil d'indétermination à fixer (0016).
+            "lunar_apogee_indeterminacy_threshold": None,
+        }
     return SunSignChart(
         time_status=birth.time_status,
         local_time_kind=kind,
@@ -292,6 +317,7 @@ def sun_sign_chart(
         data_status=str(manifest["data_status"]),
         timezone_caveat=zone_history_caveat(birth.date_local),
         manifest=manifest,
+        optional_points=requested,
     )
 
 
@@ -357,9 +383,17 @@ def as_record(chart: SunSignChart) -> dict[str, object]:
             },
         }
 
+    def point_status(name: str, found: bool) -> str:
+        if not found:
+            return "ephemeris_unavailable"
+        # Annexe § E : la direction de l'apogée est mal conditionnée. Tant que son seuil
+        # d'indétermination n'est pas fixé (0016), le statut le dit à chaque résultat.
+        return "computed_ill_conditioned" if name == "LunarApogee" else "computed"
+
     scenarios = []
     for result in chart.scenarios:
         single = result.status == "certain"
+        optional = {item.name: body(item) for item in result.theme.optional_points}
         scenarios.append(
             {
                 "fold": result.fold,
@@ -422,6 +456,14 @@ def as_record(chart: SunSignChart) -> dict[str, object]:
                 ],
                 "houses_status": result.houses_status,
                 "bodies": [body(item) for item in result.bodies],
+                "optional_points": [
+                    {
+                        "point": name,
+                        "status": point_status(name, name in optional),
+                        "position": optional.get(name),
+                    }
+                    for name in chart.optional_points
+                ],
                 "aspects": [
                     {
                         "aspect_id": f"{aspect.first}-{aspect.kind}-{aspect.second}",

@@ -90,7 +90,7 @@ def _sentence(error: Exception) -> str:
 # Noms de champs que l'API connaît. Un nom inconnu vient du client : il n'est pas répété.
 _KNOWN_FIELDS = frozenset(
     {"year", "timezone"}
-    | set(schemas.BirthRequest.model_fields)
+    | set(schemas.ChartRequest.model_fields)
     | set(schemas.PlaceSearchRequest.model_fields)
     | set(schemas.TimezoneRequest.model_fields)
 )
@@ -100,7 +100,11 @@ UNKNOWN_FIELD = "unknown_field"
 @app.exception_handler(RequestValidationError)
 def _invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
     # Seuls les noms des champs sont rendus : le détail de Pydantic reprendrait les valeurs.
-    names = {str(item["loc"][-1]) for item in error.errors() if item.get("loc")}
+    # Un défaut à l'intérieur d'une liste est rendu sous le nom de la liste.
+    names = {
+        next((str(part) for part in reversed(item["loc"]) if isinstance(part, str)), "")
+        for item in error.errors()
+    }
     fields = sorted({name if name in _KNOWN_FIELDS else UNKNOWN_FIELD for name in names})
     return _error(
         422,
@@ -298,10 +302,10 @@ def signs() -> dict[str, Any]:
 
 
 @app.post("/api/sun-sign", response_model=schemas.SunSignResponse, responses=ERRORS)
-def sun_sign(birth: schemas.BirthRequest) -> dict[str, object]:
+def sun_sign(chart: schemas.ChartRequest) -> dict[str, object]:
     """Thème B13 d'une saisie de naissance : dix objets, angles, maisons, aspects, accents."""
-    chart = natal.sun_sign_chart(BirthInput.from_record(birth.model_dump()))
-    return natal.as_record(chart)
+    birth = BirthInput.from_record(chart.model_dump(exclude={"optional_points"}))
+    return natal.as_record(natal.sun_sign_chart(birth, optional_points=chart.optional_points))
 
 
 @app.get("/api/calendar/{year}", response_model=schemas.CalendarResponse, responses=ERRORS)

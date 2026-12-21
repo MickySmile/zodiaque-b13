@@ -351,6 +351,12 @@ label.pastille {
   min-height: 2.75rem;
 }
 
+/* Cases en colonne : une par ligne, pour garder des cibles séparées. */
+.cases {
+  display: grid;
+  justify-items: start;
+}
+
 label.case > span:first-child,
 label.pastille > span:first-child {
   display: inline;

@@ -1,5 +1,7 @@
 """Les dix objets et les angles d'un thème, à un instant ou sur un intervalle (FR-07, FR-09).
 
+Les points optionnels (FR-20) passent par le même calcul, mais restent à part : ni aspect, ni accent.
+
 Référence : annexe technique § C (« Rétrogradation »), D3 (« Propager l'incertitude sur
 l'heure »), E (tableau des objets) ; décision 0014.
 
@@ -28,7 +30,7 @@ from moteur.aspects import Aspect, Point, find_aspects
 from moteur.civil_time import masked
 from moteur.classification import ClassificationError, Placement, Zodiac
 from moteur.coordinates import signed_wrap, wrap
-from moteur.positions import BODIES, SECONDS_PER_DAY, OutOfEphemerisRange, SunEphemeris
+from moteur.positions import BODIES, SECONDS_PER_DAY, Body, OutOfEphemerisRange, SunEphemeris
 
 SAMPLING_STEP_SECONDS = 60.0
 # Une journée locale peut durer 48 heures (Apia, 4 juillet 1892) : 2 881 instants, et la référence.
@@ -75,7 +77,7 @@ class Track:
 @dataclass(frozen=True, repr=False)
 class BodyResult:
     name: str
-    identifier: int
+    identifier: int | str
     target_kind: str
     latitude_deg: float
     speed_deg_per_day: float | None
@@ -108,12 +110,15 @@ class Theme:
     angle_tracks: dict[str, Track | None]  # ascendant, descendant, midheaven, imum_coeli
     angle_witness: dict[str, Track | None]
     discontinuities_utc: tuple[datetime, ...]
+    optional_points: tuple[BodyResult, ...]  # FR-20 : à part des dix objets
 
     def __repr__(self) -> str:
         return masked("Theme")
 
 
-def longitude_speed(chain: SunEphemeris, target: int, tt_jd: float) -> tuple[float | None, Motion]:
+def longitude_speed(
+    chain: SunEphemeris, target: int | str, tt_jd: float
+) -> tuple[float | None, Motion]:
     """Vitesse en longitude (°/jour) et mouvement : dérivée centrée à 1 h et à 30 min."""
     hour = 1.0 / 24.0
     instants = [tt_jd + step * hour for step in (-1.0, -0.5, 0.5, 1.0)]
@@ -224,6 +229,7 @@ def compute(
     reference_tt: float,
     interval_tt: tuple[float, float] | None,
     place: tuple[float, float] | None,
+    optional: Sequence[Body] = (),
 ) -> tuple[Angles | None, Theme]:
     """Objets, angles, maisons et aspects. `place` : latitude et longitude du lieu, ou `None` si
     l'heure est inconnue ; aucun angle ni aucune maison n'est alors calculé."""
@@ -287,7 +293,7 @@ def compute(
     cusps = None if ascendants is None else [equal_house_cusps(value) for value in ascendants]
     bodies = []
     body_points = []
-    for body in BODIES:
+    for body in (*BODIES, *optional):
         longitude_ref, latitude_ref = chain.body_longitude_latitude(body.identifier, reference_tt)
         values = (
             [longitude_ref]
@@ -296,10 +302,10 @@ def compute(
         )
         values[reference] = longitude_ref
 
-        def body_at(instant: float, target: int = body.identifier) -> float:
+        def body_at(instant: float, target: int | str = body.identifier) -> float:
             return chain.body_longitude_latitude(target, instant)[0]
 
-        def opposite_at(instant: float, target: int = body.identifier) -> float:
+        def opposite_at(instant: float, target: int | str = body.identifier) -> float:
             return chain.body_longitude_latitude(target, instant)[0] + 180.0
 
         houses: tuple[int, ...] = ()
@@ -310,7 +316,7 @@ def compute(
         speed, motion = longitude_speed(chain, body.identifier, reference_tt)
         # D3 : si le mouvement change dans l'intervalle, aucun sens n'est avancé.
         edges = {longitude_speed(chain, body.identifier, t)[1] for t in (instants[0], instants[-1])}
-        if edges != {motion}:
+        if edges != {motion} or _turns_back(values):
             motion = "stationary_or_undetermined"
         bodies.append(
             BodyResult(
@@ -334,15 +340,29 @@ def compute(
                 witness=track(body_at, chain.utc_datetime, instants, values, witness, reference),
             )
         )
-        body_points.append(Point(body.name, False, np.array(values)))
+        if body in BODIES:
+            body_points.append(Point(body.name, False, np.array(values)))
 
     return angles, Theme(
-        bodies=tuple(bodies),
+        bodies=tuple(bodies[: len(BODIES)]),
+        optional_points=tuple(bodies[len(BODIES) :]),
         aspects=tuple(find_aspects([*body_points, *points], reference)),
         angle_tracks=tracks,
         angle_witness=witnesses,
         discontinuities_utc=tuple(chain.utc_datetime(jump) for jump in grid.discontinuities),
     )
+
+
+def _turns_back(values: Sequence[float]) -> bool:
+    """Vrai si le point avance et recule dans l'intervalle, au-delà du seuil de vitesse. Le nœud
+    osculateur peut avancer quelques heures sans que les bords ni la référence le montrent."""
+    if len(values) < 2:
+        return False
+    # shortcut: seuil d'un pas d'une minute ; un pas plus court peut manquer un retour très lent,
+    # jamais en inventer un. Passer aux vitesses si les pas s'allongent.
+    steps = np.diff(np.unwrap(np.asarray(values), period=360.0))
+    least = MIN_SPEED_DEG_PER_DAY * SAMPLING_STEP_SECONDS / SECONDS_PER_DAY
+    return bool(steps.min() < -least and steps.max() > least)
 
 
 def _without(angles: Angles, name: str) -> Angles:

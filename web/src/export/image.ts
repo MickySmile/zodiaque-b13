@@ -109,7 +109,8 @@ export function composerSvg(svg: SVGSVGElement, planche: Planche): string {
     grille(
       astres.map(({ glyphe, nom }) => `${trace(glyphe, 15, 0, 30)}<text x="44">${echapper(nom)}</text>`),
       1890,
-      5,
+      // Avec les points optionnels, douze entrées tiennent sur les deux mêmes rangées.
+      astres.length > 10 ? 6 : 5,
     ),
     grille(
       familles.map(
@@ -124,12 +125,12 @@ export function composerSvg(svg: SVGSVGElement, planche: Planche): string {
     ['titre', 70, titre],
     ['', 118, naissance],
     ['', 154, `Statut des données : ${statut}. Image créée le ${date}. Les noms de signes et de maisons sont des conventions.`],
-    ...(planche.reserve ?? []).map((texte, rang) => ['petit', 190 + 28 * rang, texte] as const),
+    ...(planche.reserve ?? []).map((texte, rang) => ['petit', 188 + 26 * rang, texte] as const),
     ['petit', 2028, `Conventions : écliptique moyen J2000 fixe, ${
       planche.temoin
         ? '12 secteurs égaux de 30° depuis 0°'
         : 'frontières UAI (réalisation Skyfield / Roman 1987, VI/42)'
-    }, positions astrométriques géocentriques,`],
+    }, dix objets en positions astrométriques géocentriques,`],
     ['petit', 2055, `classement par la longitude seule, début inclus, fin exclue.${
       planche.maisons ? ' Douze maisons égales de 30° depuis l’Ascendant.' : ''
     }`],

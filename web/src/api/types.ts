@@ -56,7 +56,11 @@ export interface BirthRequest {
   altitude_m: number | null
   calendar: 'proleptic_gregorian'
   source: string | null
+  optional_points: OptionalPointName[]
 }
+
+/** FR-20 : points ajoutés au thème sur demande. */
+export type OptionalPointName = 'Chiron' | 'LunarNode' | 'LunarApogee'
 
 export interface Transition {
   instant_utc: string
@@ -81,11 +85,11 @@ export interface AnglePoint {
 
 export type Motion = 'direct' | 'retrograde' | 'stationary_or_undetermined'
 
-/** FR-07 : un des dix objets. */
+/** FR-07 : un des dix objets, ou un point lunaire osculateur (FR-20). */
 export interface Body extends AnglePoint {
   body: string
-  body_identifier: number
-  target_kind: 'center' | 'system_barycenter'
+  body_identifier: number | string
+  target_kind: 'center' | 'system_barycenter' | 'osculating_direction'
   latitude_deg: number
   house: number | null
   possible_houses: number[]
@@ -97,6 +101,13 @@ export interface Body extends AnglePoint {
     status: 'certain' | 'possible'
     possible_signs: string[]
   }
+}
+
+/** FR-20 : sans éphéméride, aucune position approchée. */
+export interface OptionalPoint {
+  point: OptionalPointName
+  status: 'computed' | 'computed_ill_conditioned' | 'ephemeris_unavailable'
+  position: Body | null
 }
 
 export type AspectKind = 'conjunction' | 'sextile' | 'square' | 'trine' | 'opposition'
@@ -168,6 +179,7 @@ export interface Scenario {
   houses: House[] | null
   houses_status: string
   bodies: Body[]
+  optional_points: OptionalPoint[]
   aspects: Aspect[]
   accents: Accent[] | null
   accents_status: 'computed' | 'undetermined_signs'
