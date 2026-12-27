@@ -1,0 +1,166 @@
+{
+  "synthetic": true,
+  "note": "Dix thèmes de référence de la porte G2. Instants fabriqués : ils ne décrivent aucune personne. L'instant UTC attendu est écrit à la main, à partir du décalage légal de l'époque.",
+  "themes": [
+    {
+      "id": "paris-ete",
+      "expected_utc": "2026-06-10T07:30:00+00:00",
+      "birth": {
+        "date_local": "2026-06-10",
+        "time_local": "09:30:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Europe/Paris",
+        "fold": null,
+        "latitude_deg": 48.8566,
+        "longitude_deg": 2.3522,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "new-york-hiver",
+      "expected_utc": "1984-01-18T03:05:00+00:00",
+      "birth": {
+        "date_local": "1984-01-17",
+        "time_local": "22:05:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "America/New_York",
+        "fold": null,
+        "latitude_deg": 40.7128,
+        "longitude_deg": -74.006,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "sydney-decembre",
+      "expected_utc": "2001-12-09T18:45:00+00:00",
+      "birth": {
+        "date_local": "2001-12-10",
+        "time_local": "05:45:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Australia/Sydney",
+        "fold": null,
+        "latitude_deg": -33.8688,
+        "longitude_deg": 151.2093,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "nairobi-equateur",
+      "expected_utc": "1995-03-03T09:00:00+00:00",
+      "birth": {
+        "date_local": "1995-03-03",
+        "time_local": "12:00:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Africa/Nairobi",
+        "fold": null,
+        "latitude_deg": -1.2864,
+        "longitude_deg": 36.8172,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "tromso-cercle-polaire",
+      "expected_utc": "2010-07-21T13:20:00+00:00",
+      "birth": {
+        "date_local": "2010-07-21",
+        "time_local": "15:20:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Europe/Oslo",
+        "fold": null,
+        "latitude_deg": 69.6496,
+        "longitude_deg": 18.956,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "reykjavik-minuit",
+      "expected_utc": "1978-09-30T00:10:00+00:00",
+      "birth": {
+        "date_local": "1978-09-30",
+        "time_local": "00:10:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Atlantic/Reykjavik",
+        "fold": null,
+        "latitude_deg": 64.1466,
+        "longitude_deg": -21.9426,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "kolkata-demi-heure",
+      "expected_utc": "1991-11-05T13:10:00+00:00",
+      "birth": {
+        "date_local": "1991-11-05",
+        "time_local": "18:40:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Asia/Kolkata",
+        "fold": null,
+        "latitude_deg": 22.5726,
+        "longitude_deg": 88.3639,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "sao-paulo-ete-austral",
+      "expected_utc": "2008-01-25T05:15:00+00:00",
+      "birth": {
+        "date_local": "2008-01-25",
+        "time_local": "03:15:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "America/Sao_Paulo",
+        "fold": null,
+        "latitude_deg": -23.5505,
+        "longitude_deg": -46.6333,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "ushuaia-sud",
+      "expected_utc": "2019-08-14T10:55:00+00:00",
+      "birth": {
+        "date_local": "2019-08-14",
+        "time_local": "07:55:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "America/Argentina/Ushuaia",
+        "fold": null,
+        "latitude_deg": -54.8019,
+        "longitude_deg": -68.303,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    },
+    {
+      "id": "tokyo-soir",
+      "expected_utc": "2016-04-02T11:30:00+00:00",
+      "birth": {
+        "date_local": "2016-04-02",
+        "time_local": "20:30:00",
+        "time_status": "known",
+        "time_uncertainty_seconds": 0,
+        "timezone": "Asia/Tokyo",
+        "fold": null,
+        "latitude_deg": 35.6762,
+        "longitude_deg": 139.6503,
+        "calendar": "proleptic_gregorian",
+        "source": "fictional_demonstration"
+      }
+    }
+  ]
+}

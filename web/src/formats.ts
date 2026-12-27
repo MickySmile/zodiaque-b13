@@ -88,3 +88,23 @@ export function decalageUtc(secondes: number): string {
   const minutes = String(Math.floor((absolu % 3600) / 60)).padStart(2, '0')
   return `UTC${signe}${heures}:${minutes}`
 }
+
+export function instantLisible(iso: string): string {
+  const lu = lireInstant(iso)
+  return lu === null ? iso : `${lu.date} à ${lu.heure} ${lu.decalage}`
+}
+
+/** « a, b ou c » : des possibilités présentées ensemble, sans préférence. */
+export function enumerer(noms: readonly (string | number)[]): string {
+  if (noms.length <= 1) return noms.join('')
+  return `${noms.slice(0, -1).join(', ')} ou ${noms[noms.length - 1]}`
+}
+
+/** Date du jour, pour dater un export. */
+export function aujourdhui(): string {
+  return new Date().toLocaleDateString('fr-FR')
+}
+
+export function majuscule(texte: string): string {
+  return texte.charAt(0).toUpperCase() + texte.slice(1)
+}

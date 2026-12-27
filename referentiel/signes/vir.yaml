@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: L'artisan qui règle l'outil sur l'usage
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Œil pour le détail pertinent, méthode, modestie devant les faits, attention à ceux qui s'en serviront
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
 tensions:
   status: transcribed
   text: Contrôler sans fin, corriger sans consentement, oublier la finalité
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - aptitude médicale ou soignante
+  - perfectionnisme maladif ou trouble anxieux
+  - pudeur, chasteté ou vie intime réservée
+  - rôle subalterne ou devoir de service
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -94,6 +109,130 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Rendre une pratique mieux adaptée à ceux qui s'en servent
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Un travail dont on comprend le but, et le droit de faire simplement assez bien
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Être aimé avec ses défauts, sans devoir d'abord les corriger
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Observer, régler un seul point, vérifier, puis s'arrêter quand cela convient
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Remarquer les petits signes d'une émotion, sans la compter comme une erreur
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Vérifier plutôt que supposer, et interroger la méthode elle-même
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Proposer une amélioration quand elle est souhaitée, remarquer aussi ce qui va bien
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Progresser par réglages successifs, sans se traiter comme un défaut à éliminer
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Laisser passer une erreur, être pris en faute, abîmer ce qui marchait en voulant l'améliorer
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir bien faire, au risque de ne jamais pouvoir dire que c'est fait
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Perfection sans fin : reprendre encore ce qui remplissait déjà son usage.'
+  - 'Correction non demandée : améliorer chez l''autre ce qu''il n''a pas soumis à un avis.'
+  - 'Détail souverain : régler une virgule quand la page n''a plus d''objet.'
+  - 'Autocritique continue : ne retenir d''une journée que ce qui a manqué.'
+  - 'Procédure refuge : suivre la méthode pour ne pas décider.'
+  - 'Contrôle : refaire soi-même plutôt que d''accepter une autre manière.'
+  - 'Norme unique : imposer à tous le réglage qui convient à un seul.'
+  - 'Pureté : rejeter l''ensemble à cause d''un seul défaut.'
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, remarquer un détail peut être une grande attention, ou une petite blessure
+    : tout dépend de ce qu''on en fait. L''autre demande-t-il un avis, une présence, ou rien du tout ?
+    Aider dans les choses pratiques est une manière d''aimer, à condition que ce ne soit pas la seule
+    permise. Phrase repère : « J''ai vu quelque chose qui pourrait t''être utile ; veux-tu que je te le
+    dise maintenant, plus tard, ou pas du tout ? »'
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Ce n'est pas encore parfait »
+      - « Est-ce que cela convient à l'usage prévu ? »
+    - - « Si je ne vérifie pas, tout ira mal »
+      - « Je peux choisir ce qui mérite une vérification »
+    - - « Je vois le défaut, donc je dois le dire »
+      - « Ce défaut gêne-t-il vraiment quelqu'un ? »
+    - - « Je ne vois que ce qui cloche »
+      - « Je peux dire aussi ce qui fonctionne »
+    - - « La méthode est bonne, c'est la personne qui se trompe »
+      - « Une méthode aussi peut être mal adaptée »
+    - - « Cela marche pour moi »
+      - « Est-ce que cela marche pour ceux qui s'en servent ? »
+  source: docs/prd/04-fiches-developpees.md § 7
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'Le discernement s''affine quand il se donne un but et une fin : à quoi sert cette correction,
+    et à quel moment suffit-elle ?'
+- label: Ce que disent les sources
+  status: transcribed
+  text: Aratos raconte que la Justice vivait parmi les humains à l'âge d'or, puis s'en éloigna à mesure
+    qu'ils se corrompaient. Le Pseudo-Hygin cite plusieurs autres identités, dont Déméter, Érigoné et
+    la Fortune. Au Iᵉʳ siècle, Manilius associe au signe l'étude, l'éloquence, l'écriture rapide et la
+    recherche des causes. Au IIᵉ siècle, Vettius Valens parle de natifs modestes, scrupuleux, dignes de
+    confiance pour gérer les biens d'autrui. En 1899, Alan Leo retient l'esprit critique, la méthode et
+    la précision. La figure de la Justice et l'art de la parole disparaissent chez lui, et aucun de ces
+    auteurs ne met le soin au centre. Ces remarques ne valent que pour les auteurs lus pour B13 ; les
+    portraits anciens visaient des signes de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde le discernement, la méthode, la vérification, le service, l'attention au détail pertinent
+    et le soin. La correction vise l'adéquation à un usage, jamais la perfection ou la pureté.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Terre

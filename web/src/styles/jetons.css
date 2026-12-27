@@ -38,6 +38,11 @@
   --alerte: #a3341f;
   --accent-selection: #2f5fb0;
 
+  /* Aspects : trois familles graphiques, ni « bon » ni « mauvais » (annexe § H, planche 7). */
+  --aspect-conjonction: #7a4fb0;
+  --aspect-bleu: #2f6fc4;
+  --aspect-terre: #b5532f;
+
   /*
    * Remplissage des 13 secteurs, thème clair. Ordre déduit du tracé de la planche, à confirmer.
    * Ces couleurs identifient les signes et n'encodent aucune catégorie ; le glyphe et le nom
@@ -92,6 +97,8 @@
   --suisse-fond: #ffffff;
   --suisse-texte: #111111;
   --suisse-accent: #e4502a;
+  /* L'accent de la planche n'a pas le contraste d'un texte : version assombrie pour les mots. */
+  --suisse-accent-texte: #b8371a;
   --suisse-filet: #111111;
   --suisse-filet-epaisseur: 3px;
 }
@@ -117,6 +124,10 @@
   --alerte: #ffb4a3;
   --accent-selection: #f2b441;
   --trait-frontiere: #e8ecf2;
+
+  --aspect-conjonction: #c3a3ea;
+  --aspect-bleu: #8fb8f0;
+  --aspect-terre: #e89a78;
 
   /* Même règle pour les 13 secteurs : teinte du thème clair, clarté 27 %, saturation ≤ 38 %. */
   --secteur-ari: #5f2f2b;

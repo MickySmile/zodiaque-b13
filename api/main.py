@@ -27,13 +27,19 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import moteur
 from api import schemas
 from api.catalogue import SIGN_LABELS
-from moteur import natal, passages, places, referentiel
+from moteur import assembly, natal, passages, places, referentiel
 from moteur.boundaries import INTERVAL_POLICY, BoundaryError
 from moteur.civil_time import BirthInput, InputError, NonexistentLocalTime, load_zone
-from moteur.classification import ClassificationError, Zodiac, load_canonical
+from moteur.classification import (
+    ClassificationError,
+    Zodiac,
+    load_canonical,
+    opposite_overlaps,
+)
 from moteur.coordinates import REFERENCE_FRAME
 from moteur.manifest import boundary_manifest
 from moteur.positions import EphemerisUnavailable, OutOfEphemerisRange, PositionError
+from moteur.witness import witness_zodiac
 
 NOT_COMPUTED = "not_computed_in_this_version"
 logger = logging.getLogger("zodiaque_b13.api")
@@ -84,7 +90,7 @@ def _sentence(error: Exception) -> str:
 # Noms de champs que l'API connaît. Un nom inconnu vient du client : il n'est pas répété.
 _KNOWN_FIELDS = frozenset(
     {"year", "timezone"}
-    | set(schemas.BirthRequest.model_fields)
+    | set(schemas.ChartRequest.model_fields)
     | set(schemas.PlaceSearchRequest.model_fields)
     | set(schemas.TimezoneRequest.model_fields)
 )
@@ -94,7 +100,11 @@ UNKNOWN_FIELD = "unknown_field"
 @app.exception_handler(RequestValidationError)
 def _invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
     # Seuls les noms des champs sont rendus : le détail de Pydantic reprendrait les valeurs.
-    names = {str(item["loc"][-1]) for item in error.errors() if item.get("loc")}
+    # Un défaut à l'intérieur d'une liste est rendu sous le nom de la liste.
+    names = {
+        next((str(part) for part in reversed(item["loc"]) if isinstance(part, str)), "")
+        for item in error.errors()
+    }
     fields = sorted({name if name in _KNOWN_FIELDS else UNKNOWN_FIELD for name in names})
     return _error(
         422,
@@ -211,7 +221,7 @@ def _status(zodiac: Zodiac) -> str:
 
 
 def _labelled(zodiac: Zodiac) -> list[dict[str, Any]]:
-    """Les 13 signes dans l'ordre du découpage, chacun avec son nom : une seule forme."""
+    """Les signes dans l'ordre du découpage, chacun avec son nom : une seule forme."""
     return [{**asdict(sign), **asdict(SIGN_LABELS[sign.sign_id])} for sign in zodiac.signs]
 
 
@@ -236,9 +246,19 @@ def boundaries() -> dict[str, Any]:
         "boundary_model_id": manifest["model_id"],
         "boundary_validation_status": manifest["validation_status"],
         "interval_policy": INTERVAL_POLICY,
-        # Aucun Ascendant n'est calculé dans cette version : la roue ne s'oriente pas sur lui.
+        # Route sans naissance : aucun Ascendant sur lequel orienter la roue.
         "orientation": {"anchor": "zero_longitude_left", "direction": "counterclockwise"},
-        "signs": _labelled(zodiac),
+        "signs": [
+            {
+                **sign,
+                "opposite": [
+                    {"sign_id": other, "length_deg": length}
+                    for other, length in opposite_overlaps(zodiac, sign["sign_id"])
+                ],
+            }
+            for sign in _labelled(zodiac)
+        ],
+        "witness_signs": _labelled(witness_zodiac()),
         "houses": None,
         "houses_status": NOT_COMPUTED,
         "angles": None,
@@ -282,10 +302,22 @@ def signs() -> dict[str, Any]:
 
 
 @app.post("/api/sun-sign", response_model=schemas.SunSignResponse, responses=ERRORS)
-def sun_sign(birth: schemas.BirthRequest) -> dict[str, object]:
-    """Signe solaire B13 d'une saisie de naissance, avec ses signes possibles."""
-    chart = natal.sun_sign_chart(BirthInput.from_record(birth.model_dump()))
-    return natal.as_record(chart)
+def sun_sign(chart: schemas.ChartRequest) -> dict[str, object]:
+    """Thème B13 d'une saisie de naissance : dix objets, angles, maisons, aspects, accents."""
+    birth = BirthInput.from_record(chart.model_dump(exclude={"optional_points"}))
+    return natal.as_record(natal.sun_sign_chart(birth, optional_points=chart.optional_points))
+
+
+@app.post("/api/portrait", response_model=schemas.PortraitResponse, responses=ERRORS)
+def portrait(chart: schemas.ChartRequest) -> dict[str, Any]:
+    """Portrait B13 (FR-12, FR-19) : phrases assemblées et vérifiées, reliées à leurs facteurs.
+
+    Même saisie que le thème. Les points optionnels n'entrent pas dans le portrait (FR-20).
+    """
+    symbolic = referentiel.load_canonical()
+    birth = BirthInput.from_record(chart.model_dump(exclude={"optional_points"}))
+    record = natal.as_record(natal.sun_sign_chart(birth))
+    return {**assembly.compose(record, symbolic), "data_status": record["data_status"]}
 
 
 @app.get("/api/calendar/{year}", response_model=schemas.CalendarResponse, responses=ERRORS)

@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: L'interprète qui relie deux mondes
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Curiosité, art de reformuler, vivacité, goût des rapprochements
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
 tensions:
   status: transcribed
   text: Multiplier les descriptions sans organiser leur utilité
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - personnalité double
+  - manque de sincérité
+  - superficialité
+  - talent littéraire ou commercial
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -92,6 +107,130 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Faire passer une idée, une histoire ou une question d'un monde à un autre
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Un espace où plusieurs versions peuvent coexister assez longtemps pour se répondre
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Une conversation qui continue, où l'on peut changer d'avis sans perdre l'autre
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Tester plusieurs entrées, puis choisir celle qui rend l'échange possible
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Mettre des mots sur ce qu'on ressent, sans se servir des mots pour s'en éloigner
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Comparer les versions, repérer ce que chaque langage permet de dire
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Poser des questions dont on n'a pas déjà la réponse, et écouter ce qui revient
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Changer de point de vue, puis en rapporter quelque chose
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: S'ennuyer, être mal compris, se voir enfermé dans une seule version de soi
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir tout relier, sans toujours dire où l'on se tient soi-même
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Dispersion : ouvrir dix pistes et n''en suivre aucune.'
+  - 'Bavardage protecteur : tourner autour d''un sujet sans jamais y entrer.'
+  - 'Double discours : dire à chacun la version qu''il préfère.'
+  - 'Bon mot : préférer une formule brillante à une réponse exacte.'
+  - 'Curiosité sans suite : interroger quelqu''un, puis oublier ce qu''il a confié.'
+  - 'Traduction infidèle : lisser un vrai désaccord pour que l''échange reste fluide.'
+  - 'Avis suspendu : présenter toutes les positions, sauf la sienne.'
+  - 'Rumeur : faire circuler une information sans dire d''où elle vient.'
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, le lien passe par la parole, mais il ne s''y réduit pas : que se passe-t-il
+    quand la conversation s''arrête ? Deux personnes peuvent employer le même mot pour deux attentes différentes,
+    et se disputer longtemps à cause de lui. Traduire aide alors à trouver le vrai désaccord, pas à le
+    faire disparaître. Phrase repère : « Voici ce que j''ai compris de ce que tu dis ; corrige-moi, puis
+    je te dirai ce que j''en pense. »'
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Plus j'ai de versions, mieux je comprends »
+      - « Une version utile vaut mieux que dix versions empilées »
+    - - « Si je choisis, je perds le reste »
+      - « Choisir une piste n'efface pas les autres »
+    - - « Nous ne sommes pas d'accord »
+      - « Vérifions d'abord que nous parlons de la même chose »
+    - - « Je l'ai dit, donc c'est clair »
+      - « C'est clair quand l'autre peut le redire à sa façon »
+    - - « Je peux tout comprendre »
+      - « Comprendre une position ne m'oblige pas à la partager »
+    - - « Je n'ai plus rien à dire »
+      - « Le silence peut aussi faire partie de l'échange »
+  source: docs/prd/04-fiches-developpees.md § 4
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'La curiosité devient plus féconde quand elle garde le fil : une question suivie, une source
+    citée, une position finalement dite.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: Chez le Pseudo-Hygin, les Gémeaux sont Castor et Pollux, modèles d'entente fraternelle, qui se
+    partagent la vie un jour sur deux ; d'autres y voient Héraclès et Apollon, ou Triptolème et Iasion.
+    Au Iᵉʳ siècle, Manilius leur associe l'étude, le chant, la musique et l'astronomie, avec un travail
+    qui reste un plaisir. Au IIᵉ siècle, Vettius Valens cite les gens de lettres, les traducteurs, les
+    marchands et les arbitres. En 1899, Alan Leo retient la curiosité et l'adaptabilité, mais insiste
+    sur la dualité et la dispersion. Le mythe parle pourtant de loyauté et de partage, pas de duplicité.
+    Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits anciens visaient des signes
+    de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde la curiosité, l'échange, la reformulation et la mobilité intellectuelle. La dualité
+    devient la capacité de faire dialoguer des positions.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Air

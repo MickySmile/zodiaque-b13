@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: Le témoin qui ne force pas le sens
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Imagination, écoute, compassion, aisance avec l'incertain
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
 tensions:
   status: transcribed
   text: Confusion, évitement, idéalisation, disponibilité sans fin
@@ -29,7 +36,16 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - don de voyance ou de médiumnité
+  - vocation de sauveur ou de martyr
+  - dépendance ou addiction
+  - confusion mentale ou fragilité
+  - supériorité spirituelle ou « vieille âme »
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -92,6 +108,131 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Laisser exister ce qui n'a pas encore de nom
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Un espace où le flou n'est pas une faute
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Être accompagné sans devoir s'expliquer
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Laisser venir, suivre ce qui se dessine, puis choisir ce qu'on peut vraiment donner
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Reconnaître ce qu'on ressent, et ce que l'on a peut-être pris chez l'autre
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Accepter une image, un rêve ou une intuition comme une piste, pas comme une preuve
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Être présent sans se confondre avec l'autre, et dire où l'on s'arrête
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Se laisser modifier par une rencontre, puis retrouver ses propres contours
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Se perdre, être envahi, voir l'imaginaire réduit à une explication
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: N'exclure personne, alors qu'accueillir demande aussi des limites
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Absorption : porter l''humeur de toute la pièce comme si c''était la sienne.'
+  - 'Idéalisation : aimer une image et reprocher à la personne de ne pas lui ressembler.'
+  - 'Brouillard : rester vague pour ne pas annoncer une mauvaise nouvelle.'
+  - 'Disponibilité sans fin : dire oui jusqu''à disparaître de sa propre vie.'
+  - 'Évasion : quitter en pensée une situation qu''il faudrait affronter.'
+  - 'Sacrifice flatteur : tirer de l''importance de ce qu''on endure.'
+  - 'Attente du miracle : espérer que l''autre changera sans rien lui demander.'
+  - 'Signes partout : tenir une coïncidence pour une réponse.'
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, comprendre quelqu''un à demi-mot est précieux, mais une intuition peut se
+    tromper : l''autre a-t-il vraiment dit cela, ou l''a-t-on rêvé pour lui ? La compassion ne demande
+    pas de souffrir autant que lui. Une limite énoncée doucement peut mieux protéger le lien qu''une présence
+    qui s''épuise. Il reste une place pour ce qui ne se résout pas : un chagrin, une beauté, un silence
+    partagé. Phrase repère : « Je reste près de toi un moment ; je n''ai pas de réponse, et je te dirai
+    quand j''aurai besoin de repos. »'
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Je sens ce que tu vis »
+      - « J'ai une impression, dis-moi si elle est juste »
+    - - « Aimer, c'est tout accepter »
+      - « Je peux aimer et refuser »
+    - - « Il faut trouver ce que cela veut dire »
+      - « Je peux attendre avant de donner un sens »
+    - - « Je t'avais imaginé autrement »
+      - « Je peux regarder qui est là, et pas l'image »
+    - - « Tout finira par s'arranger »
+      - « Quel petit geste puis-je faire dès maintenant ? »
+    - - « Je ne sais plus ce qui est à moi »
+      - « Je peux me retirer un moment et revenir »
+  source: docs/prd/04-fiches-developpees.md § 13
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'L''accueil devient plus sûr quand il connaît sa mesure : recevoir ce qui vient, sans tout
+    garder ni tout expliquer.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: Chez le Pseudo-Hygin, Aphrodite et Éros, surpris par Typhon au bord de l'Euphrate, se changent
+    en poissons pour lui échapper. Aratos décrit deux poissons reliés, avec une étoile au nœud de leurs
+    liens. Au Iᵉʳ siècle, Manilius associe au signe la navigation, la pêche et une disposition bienveillante.
+    Au IIᵉ siècle, Vettius Valens parle de natifs instables, sociables, en conflit avec eux-mêmes. En
+    1899, Alan Leo retient la réceptivité, la compassion, l'hospitalité et l'imagination. Manilius et
+    Valens parlent de changement, Manilius et Leo de bienveillance ; l'imagination ne se lit que chez
+    Leo. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits anciens visaient des
+    signes de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde l'imagination, la réceptivité, la compassion et la tolérance à l'ambiguïté. Accueillir
+    n'y veut pas dire tout absorber, et aucun sacrifice n'est attendu.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Eau

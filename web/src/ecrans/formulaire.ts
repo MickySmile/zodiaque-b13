@@ -2,7 +2,7 @@
  * Formulaire de naissance : son état, et sa conversion vers la saisie de l'annexe F.
  * Le moteur reste seul juge des valeurs ; ici on ne vérifie que ce qui manque.
  */
-import type { BirthRequest, Place } from '../api/types.ts'
+import type { BirthRequest, OptionalPointName, Place } from '../api/types.ts'
 import { MOIS, degres } from '../formats.ts'
 
 /** État du formulaire. Donnée personnelle : gardée en mémoire, jamais enregistrée. */
@@ -22,6 +22,8 @@ export interface Formulaire {
   longitude: string
   fuseauDeduit: string | null
   fuseauConfirme: boolean
+  /** FR-20 : aucun par défaut. */
+  pointsOptionnels: OptionalPointName[]
 }
 
 export const FORMULAIRE_VIDE: Formulaire = {
@@ -38,6 +40,7 @@ export const FORMULAIRE_VIDE: Formulaire = {
   longitude: '',
   fuseauDeduit: null,
   fuseauConfirme: false,
+  pointsOptionnels: [],
 }
 
 export const PRECISIONS = [
@@ -107,6 +110,7 @@ export function construire(f: Formulaire): { saisie: BirthRequest } | { manques:
       altitude_m: null,
       calendar: 'proleptic_gregorian',
       source: 'user_input',
+      optional_points: f.pointsOptionnels,
     },
   }
 }

@@ -1,4 +1,4 @@
-"""Position astrométrique géocentrique du Soleil dans le repère B.
+"""Positions astrométriques géocentriques des dix objets principaux dans le repère B.
 
 Référence : annexe technique § B (observateur, positions, éphéméride, échelles de temps), E
 (cibles) ; règle « Positions astrométriques géocentriques : `.observe()` sans `.apparent()` ».
@@ -10,6 +10,9 @@ Référence : annexe technique § B (observateur, positions, éphéméride, éch
   est indiquée avec chaque instant. Au-delà des tables de temps de Skyfield, l'instant est
   marqué « conditionnel » : les secondes intercalaires à venir ne sont pas connues.
 - Les tables de temps sont celles que Skyfield embarque : aucun téléchargement à l'exécution.
+- Nœud et apogée lunaires osculateurs (FR-20, décision 0016) : ce sont des directions, calculées
+  sur les états géométriques simultanés de la Lune et de la Terre ; ni temps de lumière, ni objet
+  à observer. Chiron n'a pas d'éphéméride lisible : il n'est jamais approché.
 """
 
 from __future__ import annotations
@@ -17,28 +20,64 @@ from __future__ import annotations
 import hashlib
 import os
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 import skyfield
 from skyfield.api import load, load_file
+from skyfield.data.gravitational_parameters import GM_dict
 from skyfield.framelib import itrs
 
-from moteur.coordinates import Matrix, frame_matrix, longitude_latitude_deg
+from moteur.coordinates import Matrix, Vector, frame_matrix, longitude_latitude_deg, wrap
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "donnees" / "sources.toml"
 EPHEMERIS_ID = "de440s"
-SUN, EARTH = 10, 399
-SUN_TARGET_KIND = "center"
+SUN, MOON, EARTH = 10, 301, 399
+SUN_TARGET_KIND: Literal["center"] = "center"
 UTC_ERA_START = datetime(1972, 1, 1, tzinfo=UTC)
 SECONDS_PER_DAY = 86400.0
 
 TimeScale = Literal["utc", "ut1_before_1972"]
+
+
+@dataclass(frozen=True)
+class Body:
+    """Un objet du thème et la cible exacte lue dans DE440s (annexe § E)."""
+
+    name: str
+    identifier: int | str
+    target_kind: Literal["center", "system_barycenter", "osculating_direction"]
+
+
+BODIES = (
+    Body("Sun", SUN, SUN_TARGET_KIND),
+    Body("Moon", MOON, "center"),
+    Body("Mercury", 1, "system_barycenter"),
+    Body("Venus", 2, "system_barycenter"),
+    Body("Mars", 4, "system_barycenter"),
+    Body("Jupiter", 5, "system_barycenter"),
+    Body("Saturn", 6, "system_barycenter"),
+    Body("Uranus", 7, "system_barycenter"),
+    Body("Neptune", 8, "system_barycenter"),
+    Body("Pluto", 9, "system_barycenter"),
+)
+# FR-20, noms de l'annexe § E. Désactivés par défaut.
+LUNAR_NODE = "lunar_ascending_node_osculating_relative_to_B"
+LUNAR_APOGEE = "lunar_apogee_osculating_two_body"
+LUNAR_POINTS = (
+    Body("LunarNode", LUNAR_NODE, "osculating_direction"),
+    Body("LunarApogee", LUNAR_APOGEE, "osculating_direction"),
+)
+OPTIONAL_POINTS = ("Chiron", *(point.name for point in LUNAR_POINTS))
+# Problème à deux corps Terre–Lune : somme des deux constantes que Skyfield livre.
+LUNAR_GM_KM3_S2 = float(GM_dict[EARTH] + GM_dict[MOON])
+LUNAR_GM_SOURCE = "JPL gm_Horizons.pck, via Skyfield"
 
 
 class PositionError(Exception):
@@ -54,6 +93,22 @@ class EphemerisUnavailable(PositionError):
 
 class OutOfEphemerisRange(PositionError):
     """L'instant est hors de la période couverte par l'éphéméride."""
+
+
+def osculating_direction(name: str, position: Vector, velocity: Vector, gm: float) -> Vector:
+    """Direction du nœud ascendant ou de l'apogée osculateurs, repère B (km, km/s ; annexe § E).
+
+    Nœud : là où le plan de l'orbite instantanée coupe le cercle de référence en montant.
+    Apogée : à l'opposé du vecteur excentricité du problème à deux corps.
+    """
+    momentum = np.cross(position, velocity, axis=0)
+    if name == LUNAR_NODE:
+        return np.stack([-momentum[1], momentum[0], np.zeros_like(momentum[0])])
+    if name != LUNAR_APOGEE:
+        raise ValueError("point osculateur inconnu")
+    radius = np.linalg.norm(position, axis=0)
+    apogee: Vector = position / radius - np.cross(velocity, momentum, axis=0) / gm
+    return apogee
 
 
 @dataclass(frozen=True, repr=False)
@@ -92,7 +147,7 @@ def _declared_source() -> tuple[str, str]:
 
 
 class SunEphemeris:
-    """Chaîne de calcul du Soleil : éphéméride contrôlée, tables de temps, matrice R."""
+    """Chaîne de calcul des positions : éphéméride contrôlée, tables de temps, matrice R."""
 
     def __init__(self, path: Path, expected_sha256: str) -> None:
         if not path.is_file():
@@ -111,10 +166,11 @@ class SunEphemeris:
         self.file_name = path.name
         self._timescale = load.timescale(builtin=True)
         kernel = load_file(str(path))
-        self._earth, self._sun = kernel["earth"], kernel["sun"]
+        self._earth = kernel["earth"]
+        self._targets = {body.identifier: kernel[body.identifier] for body in BODIES}
         self._matrix = frame_matrix()
-        # Période commune aux segments utilisés (Terre et Soleil), en jours juliens TDB.
-        used = [s for s in kernel.segments if s.target in (SUN, EARTH, 3)]
+        # Période commune aux segments utilisés (Terre et dix objets), en jours juliens TDB.
+        used = [s for s in kernel.segments if s.target in {EARTH, 3, *self._targets}]
         self.start_tdb_jd = max(float(s.spk_segment.start_jd) for s in used)
         self.end_tdb_jd = min(float(s.spk_segment.end_jd) for s in used)
         # Dernière date des tables de temps : au-delà, ΔT et secondes intercalaires sont prédits.
@@ -175,20 +231,46 @@ class SunEphemeris:
 
     # --- Position --------------------------------------------------------------------------
 
-    def sun_longitude_latitude(self, tt_jd: float) -> tuple[float, float]:
-        """Longitude et latitude astrométriques géocentriques du Soleil, repère B, en degrés."""
-        time = self._timescale.tt_jd(tt_jd)
-        self._check_range(float(time.tdb))
+    def _vectors(self, target: int | str, time: Any) -> Vector:
+        """Vecteurs d'un point dans le repère B : astrométriques, en unités astronomiques, pour un
+        objet ; simple direction pour un point lunaire osculateur."""
+        tdb = np.atleast_1d(np.asarray(time.tdb, dtype=np.float64))
+        self._check_range(float(tdb.min()))
+        self._check_range(float(tdb.max()))
+        if isinstance(target, str):
+            moon = self._targets[MOON].at(time) - self._earth.at(time)
+            return osculating_direction(
+                target,
+                self._matrix @ np.asarray(moon.xyz.km, dtype=np.float64),
+                self._matrix @ np.asarray(moon.velocity.km_per_s, dtype=np.float64),
+                LUNAR_GM_KM3_S2,
+            )
         try:
-            astrometric = self._earth.at(time).observe(self._sun)
+            astrometric = self._earth.at(time).observe(self._targets[target])
         except ValueError as error:
             # Tout au début de la période, la lumière est partie avant le premier instant couvert.
             raise self._out_of_range() from error
-        vector_icrs = np.asarray(astrometric.xyz.au, dtype=np.float64)
-        longitude, latitude = longitude_latitude_deg(self._matrix @ vector_icrs)
+        result: Vector = self._matrix @ np.asarray(astrometric.xyz.au, dtype=np.float64)
+        return result
+
+    def body_longitude_latitude(self, target: int | str, tt_jd: float) -> tuple[float, float]:
+        """Longitude et latitude géocentriques d'un objet ou d'un point, repère B, en degrés."""
+        longitude, latitude = longitude_latitude_deg(
+            self._vectors(target, self._timescale.tt_jd(tt_jd))
+        )
         if longitude is None:
-            raise PositionError("longitude du Soleil indéfinie")
+            raise PositionError("longitude indéfinie : objet au pôle du repère")
         return longitude, latitude
+
+    def body_longitudes(self, target: int | str, tt_jds: Sequence[float]) -> list[float]:
+        """Longitudes d'un objet à plusieurs instants, calculées d'un seul bloc."""
+        vectors = self._vectors(target, self._timescale.tt_jd(np.asarray(tt_jds)))
+        if not np.hypot(vectors[0], vectors[1]).all():
+            raise PositionError("longitude indéfinie : objet au pôle du repère")
+        return [wrap(value) for value in np.degrees(np.arctan2(vectors[1], vectors[0])).tolist()]
+
+    def sun_longitude_latitude(self, tt_jd: float) -> tuple[float, float]:
+        return self.body_longitude_latitude(SUN, tt_jd)
 
     def sun_longitude(self, tt_jd: float) -> float:
         return self.sun_longitude_latitude(tt_jd)[0]

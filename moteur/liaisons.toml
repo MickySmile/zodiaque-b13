@@ -1,0 +1,29 @@
+# Formules de liaison du portrait (FR-19, V2 lot 4 ; décision 0019). Écrites par Claude, validées
+# par Micky le 21/12/2026 : le vérificateur les tient pour sûres, donc une formule fautive passerait partout.
+# Elles relient des textes transcrits du PRD et n'affirment rien sur la personne ni sur un signe.
+# Toute modification change `version`, qui va au manifeste.
+version = "b13_assembly_v1"
+
+# En tête de toute lecture qui dépend de l'heure.
+condition = "Si l'heure exacte de naissance donne bien cette configuration"
+
+# Devant la fonction d'un astre : sans elle, la parenthèse semblerait définir la maison ou le signe.
+function = "fonction examinée"
+
+# Avant chaque texte transcrit d'une proposition, dans l'ordre où ils sont donnés.
+[texts]
+mode = "peut servir à explorer le mode symbolique"
+house = "domaine de la maison"
+aspect = "relation entre ces fonctions"
+resource = "une ressource possible"
+tension = "une tension possible"
+question = "une question à garder ouverte"
+
+# Propositions dont la phrase a sa propre forme.
+[kinds]
+thread = "peuvent se lire ensemble, autour d'un même mode symbolique"
+aspect = "deux fonctions mises en relation"
+house = "la lecture se situe dans cette maison"
+tension = "le référentiel propose entre leurs signes une tension à explorer"
+resource = "le référentiel propose entre leurs signes une articulation à explorer"
+introspection = "peut servir à garder une question ouverte"

@@ -53,13 +53,25 @@ class HealthResponse(Response):
 # --- Frontières : données de la roue ----------------------------------------------------------
 
 
-class WheelSign(Response):
+class WitnessSign(Response):
+    """Un secteur du témoin 12 × 30° (FR-14)."""
+
     sign_id: str
     name: str
     glyph: str
     start_deg: float
     end_deg: float
     width_deg: float
+
+
+class OppositeOverlap(Response):
+    sign_id: str
+    length_deg: float
+
+
+class WheelSign(WitnessSign):
+    # Signes couverts par l'arc situé à 180° ; un seul nom ne suffirait pas toujours (FR-11).
+    opposite: list[OppositeOverlap]
 
 
 class Orientation(Response):
@@ -76,6 +88,7 @@ class WheelResponse(Response):
     interval_policy: str
     orientation: Orientation
     signs: list[WheelSign]
+    witness_signs: Annotated[list[WitnessSign], Field(min_length=12, max_length=12)]
     houses: None
     houses_status: str
     angles: None
@@ -129,6 +142,15 @@ class BirthRequest(Request):
     source: ShortText | None = None
 
 
+OptionalPointName = Literal["Chiron", "LunarNode", "LunarApogee"]
+
+
+class ChartRequest(BirthRequest):
+    """Saisie de naissance, et points à ajouter au thème (FR-20) : aucun par défaut."""
+
+    optional_points: Annotated[list[OptionalPointName], Field(max_length=3)] = []
+
+
 class ModelBlock(Response):
     id: str
     reference_frame: str
@@ -169,11 +191,75 @@ class UncertaintyBlock(Response):
     transitions: list[TransitionBlock]
 
 
-class AnglePoint(Response):
+class WitnessPoint(Response):
+    """Le même point, lu par le témoin 12 × 30°."""
+
+    sign_id: str | None
+    degrees_in_sign: float | None
+    possible_signs: list[str]
+
+
+class AnglePoint(ClassificationBlock):
     longitude_deg: float
+    # Arc parcouru si l'heure est incertaine ; `null` si elle est connue ou si l'angle a sauté.
+    # Début supérieur à la fin : l'arc franchit 0° ; (0, 360) : le cercle entier.
+    longitude_interval_deg: list[float] | None
+    transitions: list[TransitionBlock]
+    witness: WitnessPoint
+
+
+class OppositePoint(Response):
+    longitude_deg: float
+    sign_id: str | None
+    status: Literal["certain", "possible"]
+    possible_signs: list[str]
+
+
+HouseNumber = Annotated[int, Field(ge=1, le=12)]
+
+
+class BodyBlock(AnglePoint):
+    """FR-07 : un objet, sa cible exacte, son mouvement et son point opposé."""
+
+    body: str
+    body_identifier: int | str  # numéro DE440s, ou nom du point lunaire (annexe § E)
+    target_kind: Literal["center", "system_barycenter", "osculating_direction"]
+    latitude_deg: float
+    house: HouseNumber | None
+    possible_houses: list[HouseNumber]
+    speed_deg_per_day: float | None
+    motion: Literal["direct", "retrograde", "stationary_or_undetermined"]
+    opposite: OppositePoint
+
+
+class OptionalPointBlock(Response):
+    """FR-20 : un point demandé. Sans éphéméride, aucune position approchée."""
+
+    point: OptionalPointName
+    status: Literal["computed", "computed_ill_conditioned", "ephemeris_unavailable"]
+    position: BodyBlock | None
+
+
+class AspectBlock(Response):
+    """FR-09 : séparation et écart à l'instant de référence, orbe appliqué."""
+
+    aspect_id: str
+    first: str
+    second: str
+    kind: Literal["conjunction", "sextile", "square", "trine", "opposition"]
+    angle_deg: float
+    separation_deg: float
+    deviation_deg: float
+    orb_deg: float
+    status: Literal["certain", "possible"]
+
+
+class AccentBlock(Response):
     sign_id: str
-    degrees_in_sign: float
-    fraction_in_sign: float
+    score: float
+    share: float
+    width_share: float
+    concentration_per_deg: float
 
 
 class AnglesBlock(Response):
@@ -185,6 +271,7 @@ class AnglesBlock(Response):
     imum_coeli: AnglePoint | None
     ascendant_status: str
     midheaven_status: str
+    discontinuities_utc: list[str]
 
 
 class HouseBlock(Response):
@@ -211,6 +298,11 @@ class ScenarioBlock(Response):
     angles: AnglesBlock
     houses: Annotated[list[HouseBlock], Field(min_length=12, max_length=12)] | None
     houses_status: str
+    bodies: Annotated[list[BodyBlock], Field(min_length=10, max_length=10)]
+    optional_points: list[OptionalPointBlock]
+    aspects: list[AspectBlock]
+    accents: list[AccentBlock] | None
+    accents_status: Literal["computed", "undetermined_signs"]
     interpretation: InterpretationBlock
 
 
@@ -221,6 +313,71 @@ class SunSignResponse(Response):
     data_status: DataStatus
     model: ModelBlock
     scenarios: list[ScenarioBlock]
+    timezone_caveat: str | None
+    manifest: Manifest
+
+
+# --- Portrait -----------------------------------------------------------------------------------
+
+
+class FactorBlock(Response):
+    """FR-12 : un point du thème qui fonde la phrase, à surligner sur la roue."""
+
+    point: str
+    sign_id: str | None  # `null` : signe non établi à cette heure
+    house: HouseNumber | None
+
+
+class PassageBlock(Response):
+    """Une phrase acceptée par le vérificateur, avec les règles et les facteurs qui l'autorisent."""
+
+    passage_id: str
+    claim_id: str
+    text: str
+    placements: Annotated[list[FactorBlock], Field(min_length=1)]
+    aspect_id: str | None
+    rule_refs: Annotated[list[str], Field(min_length=1)]
+    provenance: list[Literal["H", "M", "C"]]
+    input_status: Literal["stable", "conditional"]
+    epistemic_status: Literal["symbolic_proposal"]
+
+
+class SectionBlock(Response):
+    section_id: Literal[
+        "threads",
+        "expression",
+        "emotional_life",
+        "communication",
+        "relationships",
+        "action",
+        "aspirations",
+        "tensions",
+        "introspection",
+    ]
+    passages: list[PassageBlock]
+
+
+class BlockedPassage(Response):
+    """FR-19 : un passage refusé. Son texte n'est jamais rendu, seulement la raison."""
+
+    passage_id: str
+    section_id: str
+    claim_id: str
+    codes: Annotated[list[str], Field(min_length=1)]
+
+
+class PortraitScenario(Response):
+    fold: int
+    sections: list[SectionBlock]
+    blocked: list[BlockedPassage]
+    missing: list[str]  # données et textes du référentiel qui manquent à ce portrait
+    caveats: list[str]
+    conditional: bool
+
+
+class PortraitResponse(Response):
+    data_status: DataStatus
+    scenarios: list[PortraitScenario]
     timezone_caveat: str | None
     manifest: Manifest
 

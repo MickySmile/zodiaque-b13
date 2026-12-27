@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: Le bâtisseur qui répartit la charge
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Endurance, sens des étapes, fiabilité, art de hiérarchiser
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
 tensions:
   status: transcribed
   text: Porter seul, rigidifier, mesurer toute valeur à la performance
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - froideur ou manque d'affection
+  - réussite sociale ou ambition de statut
+  - enfance austère
+  - devoir de tout porter
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -92,6 +107,130 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Donner à un engagement une forme qui tienne dans le temps
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Un cadre clair, dont on connaît les limites et les échéances
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Pouvoir s'appuyer sur quelqu'un, et pas seulement être celui sur qui l'on compte
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Découper l'effort, fixer une échéance, prévoir qui prendra le relais
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Donner du temps à une émotion, même quand elle n'était pas au programme
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Retenir ce que l'expérience confirme sur la durée, et consigner ce qui servira
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Tenir parole, dire ce qu'on ne pourra pas tenir, partager les responsabilités
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: 'Changer d''ouvrage sans renier ses engagements : prévoir la transition et répartir ce qu''elle
+    coûte'
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Échouer devant les autres, céder sous la charge, avoir travaillé pour rien
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Bâtir pour plus tard, au risque de manquer ce qui se vit maintenant
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Charge solitaire : tout porter, puis reprocher aux autres de ne pas aider.'
+  - 'Rigidité : maintenir un plan que la situation a dépassé.'
+  - 'Valeur au résultat : ne s''estimer que les jours de réussite.'
+  - 'Sérieux constant : traiter le jeu ou la tendresse comme une perte de temps.'
+  - 'Ambition empruntée : gravir une pente choisie par quelqu''un d''autre.'
+  - 'Report de la vie : remettre la joie à la fin d''un chantier sans fin.'
+  - 'Froideur de fonction : répondre par une règle à quelqu''un qui demandait une présence.'
+  - 'Pessimisme prudent : prévoir l''échec pour ne pas être déçu.'
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, la fiabilité rassure, mais elle peut devenir un rôle dont on ne sort plus.
+    Qui organise, qui se repose, et depuis quand ? Un engagement peut être tenu à la lettre et ne plus
+    aider personne. Il y faut aussi du temps sans objectif, qui ne prépare rien et ne rapporte rien. Phrase
+    repère : « Je m''engage sur cette part, jusqu''à cette date ; pour le reste, j''ai besoin de toi.
+    »'
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Si je ne le fais pas, personne ne le fera »
+      - « Je peux répartir la charge avant de la porter »
+    - - « Il faut tenir »
+      - « Tenir jusqu'à quand, et dans quel but ? »
+    - - « Je vaux ce que j'accomplis »
+      - « Mon travail compte, il ne me résume pas »
+    - - « Le plan est le plan »
+      - « Un cadre solide prévoit sa révision »
+    - - « Encore un effort, toujours »
+      - « Une étape franchie mérite d'être fêtée »
+    - - « Demander de l'aide, c'est échouer »
+      - « L'aide fait partie de la structure »
+  source: docs/prd/04-fiches-developpees.md § 11
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: Une structure réussit quand elle soutient ceux qui la portent, et pas seulement l'ouvrage.
+- label: Ce que disent les sources
+  status: transcribed
+  text: Le Pseudo-Hygin raconte qu'Aigipan aida les dieux contre les Titans en semant la panique ; ou
+    que Pan, fuyant Typhon, devint mi-chèvre, mi-poisson. Au Iᵉʳ siècle, Manilius associe au signe les
+    arts du feu, la forge, les métaux, et un esprit mobile et changeant. Au IIᵉ siècle, Vettius Valens
+    décrit des natifs laborieux et soucieux, mais aussi moqueurs, dont les grands projets échouent. En
+    1899, Alan Leo retient le sérieux, l'ambition, la persévérance et l'aptitude à bâtir. Le labeur est
+    constant ; la réserve et la persévérance ne se lisent que chez Leo, quand les deux anciens soulignent
+    plutôt l'instabilité. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits anciens
+    visaient des signes de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde l'endurance, l'organisation, l'engagement, la responsabilité et l'ambition. L'ambition
+    y est un ouvrage à soutenir, pas une obligation de statut ; le solstice ne sert plus de justification.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Terre

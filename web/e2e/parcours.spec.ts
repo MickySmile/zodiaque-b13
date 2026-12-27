@@ -81,7 +81,7 @@ async function saisir(page: Page, saisie: Saisie) {
   await page.getByLabel('Ville de naissance').fill('Paris')
   await page.getByRole('button', { name: 'Chercher ce lieu' }).click()
   await page.getByRole('button', { name: /^Paris, Île-de-France \(FR\)/ }).click()
-  await page.getByRole('button', { name: 'Calculer mon signe solaire B13' }).click()
+  await page.getByRole('button', { name: 'Calculer mon thème B13' }).click()
 }
 
 async function sansViolation(page: Page) {
@@ -163,7 +163,7 @@ test.describe('parcours « Mon signe B13 »', () => {
       'Vos signes solaires possibles (B13)',
     )
     await expect(statut(page).getByText('candidat', { exact: true })).toBeVisible()
-    await expect(page.getByRole('img', { name: /^Soleil, longitude/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Soleil.*, longitude/ })).toBeVisible()
     for (const largeur of LARGEURS) {
       await page.setViewportSize({ width: largeur, height: 900 })
       await sansViolation(page)
@@ -195,9 +195,7 @@ test.describe('parcours « Mon signe B13 »', () => {
     await expect(carte.getByRole('heading', { name: new RegExp(`${nom}$`) })).toBeVisible()
     await expect(carte.getByText(/position géométrique, pas une intensité/)).toBeVisible()
     await expect(statut(page).getByText('candidat', { exact: true })).toBeVisible()
-    // Sur cet écran, la roue n'offre aucun bouton sans effet : ses secteurs sont des images.
-    await expect(page.locator('.roue [role="button"]')).toHaveCount(0)
-    await expect(page.locator('.roue [data-sign-id][role="img"]')).toHaveCount(13)
+    await expect(page.locator('.roue [data-sign-id][role="button"]')).toHaveCount(13)
     await sansViolation(page)
     for (const largeur of LARGEURS) {
       await page.setViewportSize({ width: largeur, height: 900 })
@@ -229,6 +227,9 @@ test.describe('parcours « Mon signe B13 »', () => {
       'Signe solaire B13 : deux occurrences à départager',
     )
     await expect(page.getByRole('region', { name: /occurrence/ })).toHaveCount(2)
+    // Deux occurrences : la roue n'offre aucun bouton sans effet, ses secteurs sont des images.
+    await expect(page.locator('.roue [role="button"]')).toHaveCount(0)
+    await expect(page.locator('.roue [data-sign-id][role="img"]')).toHaveCount(13)
     await sansViolation(page)
     await page.getByRole('button', { name: /Garder la seconde occurrence/ }).click()
     await expect(page.getByText(/Cette heure a existé deux fois/)).toHaveCount(0)
@@ -261,6 +262,140 @@ test.describe('parcours « Mon signe B13 »', () => {
       page.getByRole('checkbox', { name: 'Je confirme le fuseau Europe/Paris' }),
     ).toBeVisible()
     await sansViolation(page)
+  })
+})
+
+test.describe('V1 « Mon thème B13 »', () => {
+  test('FR-07 à FR-14 : thème complet, sélection, filtre, comparateur, à deux largeurs', async ({
+    page,
+  }) => {
+    const { date_local, time_local } = F5.cases.ordinary.birth
+    await saisir(page, { date: date_local, heure: time_local.slice(0, 5) })
+    const positions = page.getByRole('table', { name: /^Positions/ })
+    await expect(positions.locator('tbody tr')).toHaveCount(10)
+    await expect(page.locator('.roue [data-astre-id]')).toHaveCount(10)
+    await expect(page.locator('.roue [data-maison]')).toHaveCount(12)
+    // Au clavier : Mercure au tableau, puis sur la roue et dans le panneau.
+    await positions.getByRole('button', { name: 'Mercure' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[data-astre-id="Mercury"]')).toHaveAttribute('aria-pressed', 'true')
+    const detail = page.getByRole('region', { name: 'Détail de la sélection' })
+    await expect(detail.getByRole('heading', { name: 'Mercure' })).toBeVisible()
+    await expect(detail.getByText(/proposition symbolique/)).toBeVisible()
+    for (const largeur of LARGEURS) {
+      await page.setViewportSize({ width: largeur, height: 900 })
+      await sansViolation(page)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        ),
+      ).toBe(false)
+      await page.screenshot({ path: `${CAPTURES}theme-${largeur}-clair.png`, fullPage: true })
+    }
+    const reperes = () =>
+      page.locator('.roue .repere-exact').evaluateAll((points) =>
+        points.map((p) => `${p.getAttribute('cx')} ${p.getAttribute('cy')}`),
+      )
+    const avant = await reperes()
+    await page.getByRole('radio', { name: 'Témoin 12 × 30°' }).check()
+    await expect(page.locator('.roue [data-sign-id]')).toHaveCount(12)
+    expect(await reperes()).toEqual(avant)
+    await page.getByText('Filtres de la roue').click()
+    await page.getByRole('checkbox', { name: 'Neptune' }).uncheck()
+    await expect(page.locator('.roue [data-astre-id]')).toHaveCount(9)
+    await expect(positions.locator('tbody tr')).toHaveCount(10)
+    await passerEnSombre(page)
+    await sansViolation(page)
+    await page.screenshot({ path: `${CAPTURES}theme-1280-sombre.png`, fullPage: true })
+  })
+
+  test('FR-12, FR-19 : portrait — chaque phrase a ses règles et surligne ses facteurs, au clavier', async ({
+    page,
+  }) => {
+    const { date_local, time_local } = F5.cases.ordinary.birth
+    const reponse = page.waitForResponse('**/api/portrait')
+    await saisir(page, { date: date_local, heure: time_local.slice(0, 5) })
+    const [recu] = (await (await reponse).json()).scenarios
+    interface Phrase {
+      text: string
+      rule_refs: string[]
+      placements: { point: string }[]
+    }
+    const phrases: Phrase[] = recu.sections.flatMap((s: { passages: Phrase[] }) => s.passages)
+    const portrait = page.getByRole('region', { name: 'Portrait B13' })
+    const boutons = portrait.locator('button.phrase')
+    await expect(boutons).toHaveCount(phrases.length)
+    expect(phrases.length).toBeGreaterThan(10)
+    await expect(portrait.getByText(/proposition symbolique/)).toBeVisible()
+    for (const [rang, phrase] of phrases.entries()) {
+      await boutons.nth(rang).focus()
+      await page.keyboard.press('Enter')
+      await expect(boutons.nth(rang)).toHaveAttribute('aria-pressed', 'true')
+      await expect(boutons.nth(rang)).toHaveText(phrase.text)
+      await expect(portrait.getByText(phrase.rule_refs.join(', '))).toBeVisible()
+      for (const { point } of phrase.placements) {
+        await expect(
+          page.locator(`.roue [data-astre-id="${point}"], .roue [data-angle="${point}"]`),
+        ).toHaveAttribute('data-lie', 'true')
+      }
+    }
+    // Sur grand écran, la roue reste en vue pendant la lecture de la dernière phrase.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await boutons.last().scrollIntoViewIfNeeded()
+    await expect(page.locator('.carte-roue .roue svg')).toBeInViewport({ ratio: 0.8 })
+    for (const largeur of LARGEURS) {
+      await page.setViewportSize({ width: largeur, height: 900 })
+      await sansViolation(page)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        ),
+      ).toBe(false)
+      await page.screenshot({ path: `${CAPTURES}portrait-${largeur}-clair.png`, fullPage: true })
+    }
+    // Petit écran : la roue est hors de vue, un bouton y mène.
+    await portrait.getByRole('button', { name: 'Voir la roue' }).click()
+    await expect(page.getByRole('region', { name: 'Roue', exact: true })).toBeFocused()
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await passerEnSombre(page)
+    await sansViolation(page)
+    await page.screenshot({ path: `${CAPTURES}portrait-1280-sombre.png`, fullPage: true })
+  })
+
+  test('FR-16, FR-17 : exports SVG, PNG et PDF, puis session enregistrée et rouverte', async ({
+    page,
+  }) => {
+    const { date_local, time_local } = F5.cases.ordinary.birth
+    await saisir(page, { date: date_local, heure: time_local.slice(0, 5) })
+    await page.getByRole('radio', { name: 'Simplifiée' }).check()
+    const recevoir = async (bouton: string) => {
+      const attente = page.waitForEvent('download')
+      await page.getByRole('button', { name: bouton }).click()
+      const fichier = await attente
+      const chemin = `${CAPTURES}${fichier.suggestedFilename()}`
+      await fichier.saveAs(chemin)
+      return { nom: fichier.suggestedFilename(), octets: readFileSync(chemin), chemin }
+    }
+    const svg = await recevoir('Exporter en SVG')
+    expect(svg.nom).toBe('roue-b13.svg')
+    expect(svg.octets.toString('utf-8')).toContain('viewBox="0 0 2000 2140"')
+    const png = await recevoir('Exporter en PNG')
+    // En-tête PNG : largeur et hauteur.
+    expect([png.octets.readUInt32BE(16), png.octets.readUInt32BE(20)]).toEqual([2000, 2140])
+    const pdf = await recevoir('Exporter en PDF')
+    expect(pdf.octets.subarray(0, 5).toString()).toBe('%PDF-')
+    expect(pdf.octets.length).toBeGreaterThan(50_000)
+
+    const session = await recevoir('Enregistrer la session (JSON)')
+    expect(session.nom).toBe('session-b13.json')
+    const titre = await page.getByRole('table', { name: /^Positions/ }).textContent()
+    await page.goto('/#/')
+    await page.reload()
+    await page.getByLabel('Rouvrir un fichier de session (JSON)').setInputFiles(session.chemin)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Votre signe solaire B13')
+    await expect(page.getByRole('radio', { name: 'Simplifiée' })).toBeChecked()
+    expect(await page.getByRole('table', { name: /^Positions/ }).textContent()).toBe(titre)
+    await expect(page.getByText(/diffère de celui du fichier/)).toHaveCount(0)
   })
 })
 

@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: Le voisin qui propose de changer la règle
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Recul critique, invention, sens du collectif, indépendance de jugement
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
 tensions:
   status: transcribed
   text: Abstraire les personnes, opposer innovation et continuité
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - génie ou avance sur son temps
+  - marginalité ou rébellion
+  - détachement affectif
+  - aptitude scientifique ou technique
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -93,6 +108,131 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Rendre une règle commune plus juste ou plus ouverte pour ceux qu'elle concerne
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Appartenir à un groupe sans devoir penser comme tout le monde
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Être accepté dans sa différence, sans que cette différence tienne lieu de portrait
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Essayer une nouvelle règle à petite échelle, regarder qui y gagne et qui y perd
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Reconnaître une émotion partagée par le groupe, sans parler à la place de ceux qui l'éprouvent
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Demander d'où vient une évidence, puis mettre l'explication à la disposition de tous
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Traiter l'autre en égal, et interroger avec lui les habitudes qu'aucun des deux n'a choisies
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Modifier l'organisation plutôt que d'accuser les personnes
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Se fondre dans la masse, voir un groupe se fermer, voir une règle injuste passer pour naturelle
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir transformer le groupe, tout en restant un peu à l'extérieur
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Abstraction : défendre l''humanité et négliger la personne présente.'
+  - 'Nouveauté pour elle-même : remplacer ce qui fonctionnait encore.'
+  - 'Contre-pied : refuser une idée parce qu''elle est partagée.'
+  - 'Distance savante : analyser une dispute au lieu d''y répondre.'
+  - 'Réforme sans consultation : changer la règle au nom de ceux qu''on n''a pas interrogés.'
+  - 'Différence brandie : tenir à son originalité plus qu''à l''échange.'
+  - 'Table rase : mépriser l''expérience de ceux qui étaient là avant.'
+  - 'Clan d''esprits libres : exclure au nom de l''ouverture.'
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, chaque lien a ses règles, souvent tacites : qui appelle, qui décide, ce qui
+    se partage, ce qui reste à soi. On peut demander d''où elles viennent, et qui elles arrangent. Mais
+    un lien n''est pas seulement un système à améliorer : il arrive que l''autre ait besoin de chaleur
+    avant d''avoir besoin d''une meilleure idée. Jusqu''où peut-on être libre ensemble ? Phrase repère
+    : « Nous faisons comme cela parce que tout le monde le fait ; et si nous essayions autrement pendant
+    un mois, pour voir ce que cela change pour chacun ? »'
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « C'est nouveau, donc c'est mieux »
+      - « Mieux pour qui, et à quel prix ? »
+    - - « Le système est mauvais »
+      - « Quelle règle précise pouvons-nous modifier ? »
+    - - « Personne ne pense comme moi »
+      - « Avec qui puis-je construire cette idée ? »
+    - - « Je n'ai besoin d'aucun groupe »
+      - « Je peux appartenir et garder mon jugement »
+    - - « C'est logique, il n'y a rien à ajouter »
+      - « Une solution logique peut encore faire mal »
+    - - « Les anciens n'ont rien compris »
+      - « Que protégeait la règle que je veux changer ? »
+  source: docs/prd/04-fiches-developpees.md § 12
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: Une réforme se juge à ses effets sur des personnes précises, et à la possibilité qu'elles gardent
+    de la discuter.
+- label: Ce que disent les sources
+  status: transcribed
+  text: 'Le Pseudo-Hygin propose trois figures : Ganymède, échanson de Zeus ; Deucalion, survivant du
+    déluge ; Cécrops, qui régnait avant l''invention du vin, quand on offrait de l''eau. Au Iᵉʳ siècle,
+    Manilius associe au signe l''art de trouver les sources et de conduire les eaux, avec un caractère
+    doux et prompt à donner. Au IIᵉ siècle, Vettius Valens est bien plus sévère, mais reconnaît parfois
+    une générosité, à cause de l''eau répandue. En 1899, Alan Leo parle d''indépendance, d''invention
+    et d''idéal humanitaire. L''inventivité relie Manilius et Leo ; l''indépendance et l''idéal humanitaire
+    ne se lisent que chez Leo. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits
+    anciens visaient des signes de 30°.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: 'B13 garde l''indépendance, la coopération, le recul critique et l''invention de règles communes.
+    C''est un héritage moderne, conservé comme choix déclaré : l''innovation ne découle pas de la constellation.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Air

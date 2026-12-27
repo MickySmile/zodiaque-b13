@@ -1,15 +1,34 @@
-import type { AnglePoint, Scenario, SunSignResult, WheelData, WheelSign } from '../api/types.ts'
-import { decalageUtc, degres, degresPresDesBornes, glypheTexte, lireInstant, pourcentage } from '../formats.ts'
+import type { AnglePoint, Scenario, Signs, SunSignResult, WheelData, WheelSign } from '../api/types.ts'
+import {
+  decalageUtc,
+  degres,
+  degresPresDesBornes,
+  enumerer,
+  glypheTexte,
+  instantLisible,
+  pourcentage,
+  majuscule,
+} from '../formats.ts'
 import { RoueB13 } from '../roue/RoueB13.tsx'
-import type { AnglesRoue, AstreRoue } from '../roue/RoueB13.tsx'
+import type { AstreRoue } from '../roue/RoueB13.tsx'
 import { BandeauStatut } from '../statut/BandeauStatut.tsx'
+import type { Affichage } from './affichage.ts'
+import { Explorateur } from './Explorateur.tsx'
+import type { EtatPortrait } from './Portrait.tsx'
 
 interface Props {
   resultat: SunSignResult
   /** Découpage, pour nommer les signes et dessiner la roue ; `null` s'il n'a pas pu être lu. */
   roue: WheelData | null
+  /** Fiches du référentiel ; `null` tant qu'elles ne sont pas lues. */
+  fiches: Signs | null
+  portrait: EtatPortrait
   /** Rappel de la saisie, pour contrôle. */
   resume: string
+  affichage: Affichage
+  onAffichage: (affichage: Affichage) => void
+  /** FR-17 : enregistre la session dans un fichier, sur demande seulement. */
+  onEnregistrer: () => void
   onOccurrence: (fold: number) => void
   occupe: boolean
   glyphesDisponibles?: boolean
@@ -18,40 +37,40 @@ interface Props {
 const SOLEIL = '☉'
 const RANGS = ['première', 'seconde'] as const
 
-function majuscule(texte: string): string {
-  return texte.charAt(0).toUpperCase() + texte.slice(1)
-}
-
-function instantLisible(iso: string): string {
-  const lu = lireInstant(iso)
-  return lu === null ? iso : `${lu.date} à ${lu.heure} ${lu.decalage}`
-}
-
 /** FR-08 : pourquoi un angle ou les maisons manquent, à partir du statut rendu par l'API. */
-function absence(statut: string): { etat: 'absent' | 'non calculé'; raison: string } {
+function absence(
+  statut: string,
+  tableau = true,
+): { etat: 'absent' | 'non calculé'; raison: string } {
   switch (statut) {
     case 'undefined_without_birth_time':
       return { etat: 'absent', raison: 'heure de naissance inconnue' }
-    case 'not_computed_for_uncertain_time':
+    case 'varies_over_uncertain_interval':
       return {
         etat: 'non calculé',
-        raison: 'heure incertaine ; le traitement des angles sur un intervalle n’est pas encore décidé',
+        raison: `heure incertaine : les cuspides changent pendant l’intervalle ; ${
+          tableau
+            ? 'les maisons possibles de chaque objet sont dans le tableau des positions'
+            : 'gardez une occurrence pour voir les maisons possibles de chaque objet'
+        }`,
+      }
+    case 'undefined_within_uncertain_interval':
+      return {
+        etat: 'absent',
+        raison: 'indéfini en ce lieu à certains instants de l’intervalle étudié',
       }
     case 'undefined_at_geographic_pole':
       return { etat: 'absent', raison: 'indéfini au pôle géographique' }
     case 'undefined_horizon_on_ecliptic':
       return { etat: 'absent', raison: 'l’horizon se confond avec l’écliptique en ce lieu, à cet instant' }
+    case 'undefined_meridian_on_ecliptic':
+      return { etat: 'absent', raison: 'le méridien se confond avec l’écliptique en ce lieu, à cet instant' }
     case 'undefined_branch':
       return { etat: 'absent', raison: 'indéterminé en ce lieu, à cet instant' }
     default:
       // Statut que cet écran ne connaît pas encore : on ne l'affiche pas en code brut.
       return { etat: 'absent', raison: 'raison non détaillée par cette version de l’interface' }
   }
-}
-
-function enumerer(noms: string[]): string {
-  if (noms.length <= 1) return noms.join('')
-  return `${noms.slice(0, -1).join(', ')} ou ${noms[noms.length - 1]}`
 }
 
 /**
@@ -61,7 +80,12 @@ function enumerer(noms: string[]): string {
 export function Resultat({
   resultat,
   roue,
+  fiches,
+  portrait,
   resume,
+  affichage,
+  onAffichage,
+  onEnregistrer,
   onOccurrence,
   occupe,
   glyphesDisponibles = true,
@@ -86,22 +110,11 @@ export function Resultat({
         ? undefined
         : `${degres(scenario.classification.degrees_in_sign, 1)} après l’entrée dans le signe`,
   }))
-  // La roue n'est orientée que sur un Ascendant unique : deux occurrences en donnent deux.
   const [seul] = resultat.scenarios
-  const { ascendant, descendant, midheaven, imum_coeli } = seul?.angles ?? {}
-  const anglesRoue: AnglesRoue | null =
-    resultat.scenarios.length === 1 && ascendant && descendant && midheaven && imum_coeli
-      ? {
-          ascendant: ascendant.longitude_deg,
-          descendant: descendant.longitude_deg,
-          midheaven: midheaven.longitude_deg,
-          imum_coeli: imum_coeli.longitude_deg,
-        }
-      : null
-  const maisonsRoue = anglesRoue ? (seul.houses?.map((maison) => maison.cusp_deg) ?? null) : null
+  const lune = seul.bodies.find(({ body }) => body === 'Moon')!
   const avecMaisons = resultat.scenarios.some((scenario) => scenario.houses !== null)
   const mesures = [
-    'longitude du Soleil',
+    ambigu ? 'longitude du Soleil' : 'longitudes des dix objets',
     ...(resultat.scenarios.some(({ angles }) => angles.ascendant) ? ['Ascendant'] : []),
     ...(resultat.scenarios.some(({ angles }) => angles.midheaven) ? ['Milieu du Ciel'] : []),
   ]
@@ -114,12 +127,35 @@ export function Resultat({
     const rang = resultat.scenarios.indexOf(scenario)
     return ` pour la ${RANGS[rang] ?? `${rang + 1}e`} occurrence`
   }
-  const angle = (point: AnglePoint) => (
+  const incertaine = seul.uncertainty.time_interval_utc !== null
+  /** « x° après l'entrée en tel signe », ou les signes possibles, ensemble (décision 0014). */
+  const place = (point: AnglePoint) => (
     <>
-      <span className="valeur">{degres(point.degrees_in_sign)}</span> après l’entrée en{' '}
-      {nom(point.sign_id)} (longitude <span className="valeur">{degres(point.longitude_deg, 4)}</span>
-      )
+      {point.degrees_in_sign === null ? (
+        <>Selon l’heure : {enumerer(point.possible_signs.map(nom))}</>
+      ) : (
+        <>
+          <span className="valeur">{degres(point.degrees_in_sign)}</span> après l’entrée en{' '}
+          {enumerer(point.possible_signs.map(nom))}
+        </>
+      )}{' '}
+      (longitude <span className="valeur">{degres(point.longitude_deg, 4)}</span>
+      {incertaine && ' à l’instant de référence'})
     </>
+  )
+  /** Lune et Ascendant : même gabarit que le Soleil, en plus court (PRD § 8). */
+  const cartePoint = (titre: string, point: AnglePoint, maisons: number[]) => (
+    <section className="carte carte-signe" aria-label={titre}>
+      <p className="surtitre">{titre}</p>
+      <h2 className="signe-nom">{enumerer(point.possible_signs.map(nom))}</h2>
+      <p>{place(point)}</p>
+      {maisons.length > 0 && (
+        <p>
+          {maisons.length > 1 ? 'Maisons possibles' : 'Maison'} :{' '}
+          <span className="valeur">{enumerer(maisons)}</span>
+        </p>
+      )}
+    </section>
   )
 
   const possible = resultat.scenarios.some((scenario) => scenario.classification.status === 'possible')
@@ -138,6 +174,7 @@ export function Resultat({
 
   const carte = (scenario: Scenario, rang: number) => {
     const { classification, position, uncertainty } = scenario
+    const [soleil] = scenario.bodies
     const certain = classification.status === 'certain' && classification.sign_id !== null
     const signe = certain ? signes.get(classification.sign_id!) : undefined
     const titre = ambigu
@@ -213,24 +250,32 @@ export function Resultat({
             <dd>
               <span className="valeur">{instantLisible(scenario.instant_utc)}</span> — décalage du
               fuseau utilisé : <span className="valeur">{decalageUtc(scenario.utc_offset_seconds)}</span>
+              {/* Décision 0011 : la réserve est à côté de la valeur, avec son effet possible. */}
+              {resultat.timezone_caveat && !inconnue && (
+                <span className="etat-ligne">
+                  Décalage à contrôler (fuseau d’avant 1970). Une heure d’écart déplacerait le Milieu
+                  du Ciel d’une quinzaine de degrés en ordre de grandeur, et l’Ascendant parfois bien
+                  plus : leur signe et les maisons pourraient changer.
+                </span>
+              )}
             </dd>
           </div>
-          {scenario.angles.ascendant && (
+          {ambigu && scenario.angles.ascendant && (
             <div>
               <dt>Ascendant B</dt>
-              <dd>{angle(scenario.angles.ascendant)}</dd>
+              <dd>{place(scenario.angles.ascendant)}</dd>
             </div>
           )}
-          {scenario.angles.midheaven && (
+          {ambigu && scenario.angles.midheaven && (
             <div>
               <dt>Milieu du Ciel B</dt>
-              <dd>{angle(scenario.angles.midheaven)}</dd>
+              <dd>{place(scenario.angles.midheaven)}</dd>
             </div>
           )}
-          {position.house !== null && (
+          {soleil.possible_houses.length > 0 && (
             <div>
-              <dt>Maison du Soleil</dt>
-              <dd className="valeur">{position.house}</dd>
+              <dt>{position.house === null ? 'Maisons possibles du Soleil' : 'Maison du Soleil'}</dt>
+              <dd className="valeur">{enumerer(soleil.possible_houses)}</dd>
             </div>
           )}
           {uncertainty.time_interval_utc && (
@@ -243,7 +288,7 @@ export function Resultat({
             </div>
           )}
         </dl>
-        {scenario.houses && (
+        {ambigu && scenario.houses && (
           <div className="defilement" tabIndex={0} role="region" aria-label="Tableau des maisons">
             <table>
               <caption>Douze maisons égales de 30° depuis l’Ascendant B</caption>
@@ -306,6 +351,12 @@ export function Resultat({
           ...(avecMaisons
             ? [{ niveau: 'convention' as const, objet: 'maisons égales de 30° depuis l’Ascendant' }]
             : []),
+          ...(ambigu || roue === null
+            ? []
+            : [
+                { niveau: 'convention' as const, objet: 'aspects, orbes et accents pondérés' },
+                { niveau: 'interpretation' as const, objet: 'portrait et lecture du panneau de détail' },
+              ]),
         ]}
       />
 
@@ -324,45 +375,57 @@ export function Resultat({
       {resultat.timezone_caveat && (
         <p className="avis">
           Réserve : avant 1970, l’histoire de ce fuseau peut être confondue avec celle d’un fuseau
-          voisin dans la base utilisée. Contrôlez le décalage affiché.
+          voisin dans la base utilisée.{' '}
+          {inconnue
+            ? 'Contrôlez le décalage affiché à côté de l’instant de référence : la journée étudiée en dépend.'
+            : 'Contrôlez le décalage affiché à côté de l’instant retenu : l’Ascendant et les maisons en dépendent beaucoup plus que le Soleil.'}
         </p>
       )}
 
-      <div className="grille-resultat">
-        <div className="cartes-signes">{resultat.scenarios.map(carte)}</div>
-        <section className="carte" aria-label="Roue">
-          {roue ? (
-            <>
-              <RoueB13
-                donnees={roue}
-                astres={astres}
-                angles={anglesRoue}
-                maisons={maisonsRoue}
-                glyphesDisponibles={glyphesDisponibles}
-              />
-              <p className="aide">
-                {ambigu
-                  ? 'Les repères montrent le Soleil aux deux instants possibles'
-                  : `Le repère montre le Soleil à l’instant retenu${
-                      inconnue ? ' (midi, heure locale)' : ''
-                    }`}
-                .
-                {possible &&
-                  ' Pendant l’intervalle étudié, il franchit la frontière indiquée : le repère ne désigne donc pas un signe plutôt que l’autre.'}
-                {ambigu &&
-                  avecMaisons &&
-                  ' La roue n’est pas orientée sur l’Ascendant : il diffère d’une occurrence à l’autre.'}
-              </p>
-              <p className="aide">
-                Le nom complet de chaque signe de la roue est dans le{' '}
-                <a href="#/roue">tableau des 13 signes</a>.
-              </p>
-            </>
-          ) : (
-            <p className="avis">La roue n’est pas affichée : le découpage n’a pas pu être lu.</p>
-          )}
-        </section>
-      </div>
+      {ambigu || roue === null ? (
+        <div className="grille-resultat">
+          <div className="cartes-signes">{resultat.scenarios.map(carte)}</div>
+          <section className="carte" aria-label="Roue">
+            {roue ? (
+              <>
+                <RoueB13 donnees={roue} astres={astres} glyphesDisponibles={glyphesDisponibles} />
+                <p className="aide">
+                  Les repères montrent le Soleil aux deux instants possibles.
+                  {avecMaisons &&
+                    ' La roue n’est pas orientée sur l’Ascendant : il diffère d’une occurrence à l’autre.'}{' '}
+                  Gardez une occurrence pour voir le thème complet : dix objets, aspects, maisons et
+                  comparateur.
+                </p>
+                <p className="aide">
+                  Le nom complet de chaque signe de la roue est dans le{' '}
+                  <a href="#/roue">tableau des 13 signes</a>.
+                </p>
+              </>
+            ) : (
+              <p className="avis">La roue n’est pas affichée : le découpage n’a pas pu être lu.</p>
+            )}
+          </section>
+        </div>
+      ) : (
+        <>
+          <div className="cartes-principales">
+            {carte(seul, 0)}
+            {cartePoint('Lune', lune, lune.possible_houses)}
+            {seul.angles.ascendant && cartePoint('Ascendant', seul.angles.ascendant, [])}
+            {seul.angles.midheaven && cartePoint('Milieu du Ciel', seul.angles.midheaven, [])}
+          </div>
+          <Explorateur
+            resultat={resultat}
+            roue={roue}
+            fiches={fiches}
+            portrait={portrait}
+            resume={resume}
+            affichage={affichage}
+            onAffichage={onAffichage}
+            glyphesDisponibles={glyphesDisponibles}
+          />
+        </>
+      )}
 
       <section className="carte" aria-label="Ce qui n’est pas calculé">
         {sansAscendant && (
@@ -381,14 +444,14 @@ export function Resultat({
           <p>
             Maisons :{' '}
             {absence(sansMaisons.houses_status).etat === 'absent' ? 'absentes' : 'non calculées'}
-            {occurrence(sansMaisons)} — {absence(sansMaisons.houses_status).raison}. Aucun autre
+            {occurrence(sansMaisons)} — {absence(sansMaisons.houses_status, !ambigu).raison}. Aucun autre
             système de maisons ne les remplace.
           </p>
         )}
-        <p>Aspects : non calculés dans cette version.</p>
         <p>
-          Ce résultat est un calcul : il ne contient aucun texte interprétatif. La lecture proposée
-          pour un signe est dans sa fiche, à lire comme une proposition symbolique :{' '}
+          Aucune description de votre personnalité : le portrait et les fiches sont des propositions
+          symboliques.{ambigu && ' Gardez une occurrence pour lire le portrait.'} À lire pour chaque
+          signe :{' '}
           {signesCites.map((id, rang) => (
             <span key={id}>
               {rang > 0 && ', '}
@@ -399,10 +462,23 @@ export function Resultat({
         </p>
       </section>
 
+      <section className="carte" aria-label="Garder ce thème">
+        <h2>Garder ce thème</h2>
+        <p>
+          Rien n’est conservé sans vous. Ce fichier JSON contient vos données de naissance en clair :
+          rangez-le comme tel. Il se rouvre depuis l’écran de saisie.
+        </p>
+        <button type="button" className="secondaire" onClick={onEnregistrer}>
+          Enregistrer la session (JSON)
+        </button>
+      </section>
+
       <details className="carte manifeste">
         <summary>Manifeste du calcul</summary>
         <p className="aide">Ce qu’il faut pour régénérer ce résultat à l’identique.</p>
-        <pre>{JSON.stringify(resultat.manifest, null, 2)}</pre>
+        <pre tabIndex={0} role="region" aria-label="Contenu du manifeste">
+          {JSON.stringify(resultat.manifest, null, 2)}
+        </pre>
       </details>
 
       <p>

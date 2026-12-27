@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import { ApiError } from './api/client.ts'
-import { clientEssai, fiches, roue, signeSolaire } from './essais/jeux.ts'
+import { LIEU_FICTIF, clientEssai, fiches, roue, signeSolaire } from './essais/jeux.ts'
+import { AFFICHAGE_INITIAL } from './ecrans/affichage.ts'
+import { FORMULAIRE_VIDE } from './ecrans/formulaire.ts'
+import { ecrireSession } from './session.ts'
 
 const ROUTES = [
   ['#/', 'Entrez vos informations de naissance'],
@@ -71,7 +74,7 @@ describe('FR-18 — le statut est visible sur chaque vue', () => {
     await utilisateur.type(screen.getByLabelText('Ville de naissance'), 'Villefictive')
     await utilisateur.click(screen.getByRole('button', { name: 'Chercher ce lieu' }))
     await utilisateur.click(await screen.findByRole('button', { name: /^Villefictive/ }))
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Votre signe solaire B13' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#/resultat')
     expect(bandeau().getByText('candidat')).toBeInTheDocument()
@@ -162,7 +165,7 @@ describe('coquille de l’application', () => {
     await utilisateur.type(screen.getByLabelText('Ville de naissance'), 'Villefictive')
     await utilisateur.click(screen.getByRole('button', { name: 'Chercher ce lieu' }))
     await utilisateur.click(await screen.findByRole('button', { name: /^Villefictive/ }))
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     await screen.findByRole('heading', { level: 1, name: 'Votre signe solaire B13' })
     expect(window.location.href).not.toMatch(/2000|Villefictive/)
     expect(poser).not.toHaveBeenCalled()
@@ -181,7 +184,7 @@ describe('coquille de l’application', () => {
     await utilisateur.type(screen.getByLabelText('Ville de naissance'), 'Villefictive')
     await utilisateur.click(screen.getByRole('button', { name: 'Chercher ce lieu' }))
     await utilisateur.click(await screen.findByRole('button', { name: /^Villefictive/ }))
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     await screen.findByRole('heading', { level: 1, name: 'Votre signe solaire B13' })
     await utilisateur.click(screen.getByRole('link', { name: 'Calendrier' }))
     await screen.findByRole('table')
@@ -215,12 +218,97 @@ describe('coquille de l’application', () => {
     await utilisateur.type(screen.getByLabelText('Ville de naissance'), 'Villefictive')
     await utilisateur.click(screen.getByRole('button', { name: 'Chercher ce lieu' }))
     await utilisateur.click(await screen.findByRole('button', { name: /^Villefictive/ }))
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     await utilisateur.click(await screen.findByRole('button', { name: /Garder la seconde occurrence/ }))
     await waitFor(() => expect(sunSign).toHaveBeenCalledTimes(2))
     expect(sunSign.mock.calls[1][0]).toMatchObject({ fold: 1, time_local: '02:30:00' })
     await waitFor(() => expect(screen.queryByText(/Cette heure a existé deux fois/)).toBeNull())
     // Le bouton utilisé a disparu : le focus revient au titre, il ne se perd pas.
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+  })
+})
+
+describe('FR-17 — session enregistrée puis rouverte', () => {
+  const FORMULAIRE = {
+    ...FORMULAIRE_VIDE,
+    annee: '2000',
+    mois: '6',
+    jour: '1',
+    heure: '9',
+    minute: '30',
+    lieu: LIEU_FICTIF,
+    latitude: String(LIEU_FICTIF.latitude_deg),
+    longitude: String(LIEU_FICTIF.longitude_deg),
+  }
+  const affichage = {
+    ...AFFICHAGE_INITIAL,
+    decoupage: 'temoin' as const,
+    objetsMasques: ['Neptune'],
+    selection: 'astre:Mars',
+  }
+  const calcul = signeSolaire([{ signe: 'Leo' }])
+  const fichier = (contenu: string) => new File([contenu], 'session-b13.json', { type: 'application/json' })
+  const choisir = (contenu: string) =>
+    userEvent.upload(screen.getByLabelText('Rouvrir un fichier de session (JSON)'), fichier(contenu))
+
+  it('FR-17 : le thème est recalculé et rouvert avec le même affichage', async () => {
+    const sunSign = vi.fn(async () => signeSolaire([{ signe: 'Leo' }]))
+    const { container } = render(<App client={clientEssai({ sunSign })} />)
+    await choisir(ecrireSession(FORMULAIRE, 1, calcul, affichage))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre signe solaire B13' })).toBeInTheDocument()
+    expect(sunSign).toHaveBeenCalledWith(expect.objectContaining({ date_local: '2000-06-01', fold: 1 }))
+    expect(screen.getByRole('radio', { name: 'Témoin 12 × 30°' })).toBeChecked()
+    expect(container.querySelector('[data-astre-id="Neptune"]')).toBeNull()
+    expect(container.querySelector('[data-astre-id="Mars"]')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText(/diffère de celui du fichier/)).toBeNull()
+  })
+
+  it('FR-12, FR-17 : une phrase choisie du portrait est retrouvée à la réouverture', async () => {
+    const portrait = vi.fn(clientEssai().portrait)
+    const { container } = render(
+      <App client={clientEssai({ sunSign: async () => calcul, portrait })} />,
+    )
+    const selection = 'passage:expression.expression.Sun.Leo'
+    await choisir(ecrireSession(FORMULAIRE, null, calcul, { ...AFFICHAGE_INITIAL, selection }))
+    expect(await screen.findByRole('button', { name: /expression\.Sun\.Leo/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(container.querySelector('[data-astre-id="Sun"]')).toHaveAttribute('data-lie')
+    expect(portrait).toHaveBeenCalledTimes(1)
+  })
+
+  it('FR-12 : un portrait en panne laisse le thème lisible et dit pourquoi', async () => {
+    const portrait = async () => {
+      throw new ApiError(500, 'calculation_stopped', 'Le calcul s’est arrêté.')
+    }
+    render(<App client={clientEssai({ sunSign: async () => calcul, portrait })} />)
+    await choisir(ecrireSession(FORMULAIRE, null, calcul, AFFICHAGE_INITIAL))
+    expect(await screen.findByText(/Portrait indisponible/)).toHaveTextContent('Le calcul s’est arrêté.')
+    expect(screen.getByRole('table', { name: /^Positions/ })).toBeInTheDocument()
+  })
+
+  it('FR-20 : une session d’avant les points optionnels se rouvre sans faux écart', async () => {
+    render(<App client={clientEssai({ sunSign: async () => calcul })} />)
+    const ancienne = JSON.parse(ecrireSession(FORMULAIRE, null, calcul, affichage))
+    delete ancienne.theme.formulaire.pointsOptionnels
+    for (const scenario of ancienne.theme.resultat.scenarios) delete scenario.optional_points
+    await choisir(JSON.stringify(ancienne))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Votre signe solaire B13' })).toBeInTheDocument()
+    expect(screen.queryByText(/diffère de celui du fichier/)).toBeNull()
+  })
+
+  it('FR-17 : un résultat différent de celui du fichier est signalé', async () => {
+    render(<App client={clientEssai({ sunSign: async () => signeSolaire([{ signe: 'Vir' }]) })} />)
+    await choisir(ecrireSession(FORMULAIRE, null, calcul, affichage))
+    expect(await screen.findByText(/diffère de celui du fichier/)).toBeInTheDocument()
+  })
+
+  it('FR-17 : un fichier illisible est refusé, sans appel au calcul', async () => {
+    const sunSign = vi.fn(async () => calcul)
+    render(<App client={clientEssai({ sunSign })} />)
+    await choisir('{"format":"autre"}')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Session non rouverte')
+    expect(sunSign).not.toHaveBeenCalled()
   })
 })

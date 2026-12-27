@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: Le plongeur qui remonte avec ce qu'il a vu
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Attention aux non-dits, ténacité, courage de regarder, loyauté dans l'épreuve
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
 tensions:
   status: transcribed
   text: Soupçon, emprise, crise recherchée pour elle-même
@@ -29,7 +36,16 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - crise, deuil ou traumatisme nécessaires
+  - malveillance, jalousie ou manipulation
+  - pouvoir occulte ou supériorité initiatique
+  - vie sexuelle particulière
+  - signe « inférieur » que le Serpentaire viendrait guérir
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -94,6 +110,132 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Regarder ce qui agit en silence, pour pouvoir en faire autre chose
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Pouvoir regarder une vérité difficile sans y être seul
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Une intimité où un secret confié ne devient pas une arme
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Aller au point qui bloque, défaire ce qui ne tient plus, garder ce qui peut vivre
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Laisser à l'intensité sa force, sans lui confier toutes les décisions
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: 'Enquêter : chercher ce qui manque au récit, et reconnaître quand il n''y a rien à trouver'
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Parler du pouvoir, de la jalousie ou de l'argent avant qu'ils ne gouvernent la relation
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Traverser la fin d'un arrangement, puis réorganiser ce qui reste
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Être trahi, être percé à jour, rester lié à ce qui détruit
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir la vérité entière, tout en cachant la partie qui rend vulnérable
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Soupçon : prendre tout silence pour un mensonge.'
+  - 'Emprise : tenir quelqu''un par ce qu''on sait de lui.'
+  - 'Crise entretenue : rallumer le drame parce que le calme paraît faux.'
+  - 'Rupture totale : détruire ce qu''il aurait suffi de modifier.'
+  - 'Silence calculé : laisser l''autre ignorer ce qui le concerne.'
+  - 'Rancune longue : rester attaché à quelqu''un par le tort qu''il a fait.'
+  - 'Épreuve imposée : tester la loyauté de l''autre sans l''en avertir.'
+  - 'Fouille : exiger un aveu de quelqu''un qui a droit à sa réserve.'
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, l''intimité n''exige pas de tout dire : elle demande de repérer le silence
+    qui commence à décider pour les deux. Qui a le pouvoir de blesser ici, et l''autre le sait-il ? Une
+    jalousie peut-elle être dite sans devenir une surveillance ? Ce qui ne tient plus peut finir, ou reprendre
+    sous une autre forme ; aucune des deux issues n''est plus noble. Phrase repère : « Il y a quelque
+    chose dont nous ne parlons pas. Je veux bien commencer, et tu pourras garder ce qui t''appartient.
+    »'
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « On me cache quelque chose »
+      - « Je peux poser la question avant de mener l'enquête »
+    - - « Si je montre ma faille, on s'en servira »
+      - « Je peux choisir à qui et quand la montrer »
+    - - « Tout ou rien »
+      - « Une partie peut finir, une autre continuer »
+    - - « Seule l'intensité est vraie »
+      - « Le calme aussi peut être sincère »
+    - - « Je n'oublierai jamais »
+      - « Je peux me souvenir sans rester attaché au tort »
+    - - « Il faut toucher le fond pour changer »
+      - « Je peux agir avant la rupture »
+  source: docs/prd/04-fiches-developpees.md § 9
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'Traverser n''élève au-dessus de personne : c''est nommer ce qui bloque, en défaire une part,
+    et vivre avec ce qui a changé.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: 'Chez le Pseudo-Hygin, Orion se vante de pouvoir tuer toutes les bêtes, ou offense Artémis : la
+    Terre ou la déesse envoie alors le scorpion qui le tue. Depuis, raconte Aratos, Orion se couche quand
+    le Scorpion se lève. Au Iᵉʳ siècle, Manilius associe au signe une ardeur guerrière, qui cherche le
+    combat jusque dans les jeux. Au IIᵉ siècle, Vettius Valens en donne un portrait entièrement noir (ruse,
+    vol, trahison), cité ici comme document et non comme description. En 1899, Alan Leo parle de volonté,
+    de réserve, de jugement pénétrant, et d''un type « régénéré », dans un sens spirituel. La régénération
+    est absente chez Manilius et Valens. Ces remarques ne valent que pour les auteurs lus pour B13 ; les
+    portraits anciens visaient des signes de 30°.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde l'intensité, l'intimité, l'enquête, les rapports de pouvoir, la transformation et la
+    régénération. Régénérer y signifie réorganiser ce qui peut vivre après la fin d'un arrangement, sans
+    devenir « supérieur ».
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Eau

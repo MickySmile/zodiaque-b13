@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { roue, signeSolaire } from '../essais/jeux.ts'
+import { fiches, portraitEssai, roue, signeSolaire } from '../essais/jeux.ts'
+import { AFFICHAGE_INITIAL } from './affichage.ts'
 import { Resultat } from './Resultat.tsx'
 
 function monter(resultat = signeSolaire([{ signe: 'Leo', fraction: 0.25 }]), onOccurrence = vi.fn()) {
@@ -9,6 +10,11 @@ function monter(resultat = signeSolaire([{ signe: 'Leo', fraction: 0.25 }]), onO
     <Resultat
       resultat={resultat}
       roue={roue()}
+      fiches={fiches()}
+      portrait={{ portrait: portraitEssai(resultat) }}
+      affichage={AFFICHAGE_INITIAL}
+      onAffichage={vi.fn()}
+      onEnregistrer={vi.fn()}
       resume="Saisie d’essai"
       onOccurrence={onOccurrence}
       occupe={false}
@@ -22,7 +28,7 @@ describe('écran du résultat', () => {
     monter()
     expect(screen.getByText('démonstrateur synthétique')).toBeInTheDocument()
     const niveaux = screen.getAllByRole('listitem').map((niveau) => niveau.textContent)
-    expect(niveaux).toContain('01 Mesure / calcul : longitude du Soleil')
+    expect(niveaux).toContain('01 Mesure / calcul : longitudes des dix objets')
     expect(niveaux).toContain('02 Convention : classement dans l’un des 13 signes')
   })
 
@@ -41,7 +47,7 @@ describe('écran du résultat', () => {
     // Forme imposée : « x° après l'entrée », jamais une notation qui suppose 30° par signe.
     expect(within(carte).getByText(/après\s+l’entrée, sur/)).toHaveTextContent('de largeur')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Votre signe solaire B13')
-    expect(screen.getByRole('img', { name: /après l’entrée dans le signe$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Soleil.*, longitude.*après l’entrée dans le signe$/ })).toBeInTheDocument()
   })
 
   it('FR-03 : deux signes possibles, présentés ensemble, sans probabilité', () => {
@@ -58,8 +64,8 @@ describe('écran du résultat', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Vos signes solaires possibles (B13)',
     )
-    expect(screen.getByText(/Le repère montre le Soleil à l’instant retenu/)).toHaveTextContent(
-      'le repère ne désigne donc pas un signe plutôt que l’autre',
+    expect(screen.getByRole('button', { name: /^Soleil.*, longitude/ })).toHaveAccessibleName(
+      /Scorpion ou Serpentaire possibles$/,
     )
     expect(carte.textContent).not.toMatch(/\d\s?% de chances|probable/)
   })
@@ -112,13 +118,13 @@ describe('écran du résultat', () => {
       ]),
     )
     const carte = screen.getByRole('region', { name: 'Signe solaire' })
-    expect(within(carte).getByText('Ascendant B')).toBeInTheDocument()
-    expect(within(carte).getByText('Milieu du Ciel B')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Ascendant' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Milieu du Ciel' })).toBeInTheDocument()
     expect(within(carte).getByText('Maison du Soleil')).toBeInTheDocument()
-    const tableau = within(carte).getByRole('table', { name: /maisons égales/i })
+    const tableau = screen.getByRole('table', { name: /maisons égales/i })
     expect(within(tableau).getAllByRole('row')).toHaveLength(13)
     expect(screen.queryByText(/Ascendant : absent/)).toBeNull()
-    expect(screen.getByRole('img', { name: /^Ascendant B, longitude/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Ascendant B, ASC, longitude/ })).toBeInTheDocument()
     const niveaux = screen.getAllByRole('listitem').map((niveau) => niveau.textContent)
     expect(niveaux.some((niveau) => /maisons égales/.test(niveau ?? ''))).toBe(true)
   })
@@ -128,7 +134,7 @@ describe('écran du résultat', () => {
     expect(screen.getByText(/Ascendant : absent/)).toHaveTextContent('pôle géographique')
     expect(screen.getByText(/Maisons : absentes/)).toHaveTextContent('pôle géographique')
     expect(screen.queryByRole('table', { name: /maisons égales/i })).toBeNull()
-    expect(screen.queryByRole('img', { name: /^Ascendant B, longitude/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Ascendant B, ASC, longitude/ })).toBeNull()
   })
 
   it('FR-18 : Ascendant indéfini, Milieu du Ciel calculé — le bandeau cite ce qui est calculé', () => {
@@ -150,7 +156,7 @@ describe('écran du résultat', () => {
     scenario.houses_status = 'undefined_horizon_on_ecliptic'
     monter(resultat)
     const niveaux = screen.getAllByRole('listitem').map((niveau) => niveau.textContent)
-    expect(niveaux).toContain('01 Mesure / calcul : longitude du Soleil et Milieu du Ciel')
+    expect(niveaux).toContain('01 Mesure / calcul : longitudes des dix objets et Milieu du Ciel')
   })
 
   it('FR-18 : deux badges du même niveau n’ont pas la même clé', () => {
@@ -168,31 +174,78 @@ describe('écran du résultat', () => {
     erreurs.mockRestore()
   })
 
-  it('FR-08 : heure incertaine — angles et maisons non calculés, avec la raison', () => {
-    monter(signeSolaire([{ signe: 'Leo', possibles: ['Leo', 'Vir'] }], { time_status: 'uncertain' }))
-    expect(screen.getByText(/Ascendant : non calculé/)).toHaveTextContent('heure incertaine')
+  it('décision 0014 : heure incertaine — signes possibles de l’Ascendant, maisons non tracées', () => {
+    const resultat = signeSolaire(
+      [
+        {
+          signe: 'Leo',
+          ascendant: { signe: 'Vir', fraction: 0.4 },
+          milieuDuCiel: { signe: 'Gem', fraction: 0.6 },
+        },
+      ],
+      { time_status: 'uncertain' },
+    )
+    const [scenario] = resultat.scenarios
+    scenario.angles.ascendant = {
+      ...scenario.angles.ascendant!,
+      sign_id: null,
+      degrees_in_sign: null,
+      fraction_in_sign: null,
+      status: 'possible',
+      possible_signs: ['Vir', 'Lib'],
+      longitude_interval_deg: [170, 200],
+    }
+    scenario.uncertainty.time_interval_utc = ['2000-01-01T10:50:00+00:00', '2000-01-01T11:10:00+00:00']
+    scenario.houses = null
+    scenario.houses_status = 'varies_over_uncertain_interval'
+    monter(resultat)
+    const carte = screen.getByRole('region', { name: 'Ascendant' })
+    expect(within(carte).getByRole('heading', { name: 'Vierge ou Balance' })).toBeInTheDocument()
+    expect(carte).toHaveTextContent('à l’instant de référence')
+    expect(screen.getByText(/Maisons : non calculées/)).toHaveTextContent('maisons possibles')
   })
 
-  it('FR-10 : la roue montre le Soleil à sa longitude, avec un équivalent textuel', () => {
+  it('PRD § 8 : cartes Soleil, Lune et Ascendant d’un thème complet', () => {
+    monter(
+      signeSolaire([
+        {
+          signe: 'Leo',
+          ascendant: { signe: 'Vir', fraction: 0.4 },
+          milieuDuCiel: { signe: 'Gem', fraction: 0.6 },
+        },
+      ]),
+    )
+    for (const name of ['Signe solaire', 'Lune', 'Ascendant']) {
+      expect(within(screen.getByRole('region', { name })).getByRole('heading')).toBeInTheDocument()
+    }
+  })
+
+  it('FR-10 : la roue montre le Soleil à sa longitude, et chaque secteur se choisit', () => {
     monter()
-    expect(screen.getByRole('img', { name: /^Soleil, longitude/ })).toBeInTheDocument()
-    // Sur cet écran, les secteurs sont des images nommées : aucun bouton sans effet.
+    expect(screen.getByRole('button', { name: /^Soleil.*, longitude/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /largeur/ })).toHaveLength(13)
+  })
+
+  it('FR-04 : avec deux occurrences, aucun thème complet, et des secteurs sans bouton', () => {
+    monter(
+      signeSolaire(
+        [
+          { signe: 'Lib', fold: 0 },
+          { signe: 'Lib', fold: 1 },
+        ],
+        { local_time_kind: 'ambiguous' },
+      ),
+    )
+    expect(screen.queryByRole('table', { name: /Positions/ })).toBeNull()
     expect(screen.getAllByRole('img', { name: /largeur/ })).toHaveLength(13)
     expect(screen.queryAllByRole('button', { name: /largeur/ })).toHaveLength(0)
+    expect(screen.getByRole('link', { name: 'tableau des 13 signes' })).toHaveAttribute('href', '#/roue')
   })
 
-  it('le nom complet des signes reste accessible : lien vers le tableau des 13 signes', () => {
+  it('aucune description de la personne : le résultat renvoie à la fiche, proposition symbolique', () => {
     monter()
-    expect(screen.getByRole('link', { name: 'tableau des 13 signes' })).toHaveAttribute(
-      'href',
-      '#/roue',
-    )
-  })
-
-  it('aucun texte interprétatif dans le résultat : il renvoie à la fiche, proposition symbolique', () => {
-    monter()
-    const phrase = screen.getByText(/il ne contient aucun texte interprétatif/)
-    expect(phrase).toHaveTextContent('proposition symbolique')
+    const phrase = screen.getByText(/Aucune description de votre personnalité/)
+    expect(phrase).toHaveTextContent('propositions symboliques')
     expect(screen.getByRole('link', { name: 'fiche Lion' })).toHaveAttribute('href', '#/fiches/Leo')
   })
 
@@ -216,7 +269,9 @@ describe('écran du résultat', () => {
       }),
     )
     expect(screen.getByText(/Résultat conditionnel/)).toBeInTheDocument()
-    expect(screen.getByText(/avant 1970/)).toBeInTheDocument()
+    // Décision 0011 : la réserve est aussi à côté du décalage, avec son effet possible.
+    expect(screen.getByText(/Décalage à contrôler/)).toHaveTextContent(/l’Ascendant.*maisons/)
+    expect(screen.getByText(/Réserve : avant 1970/)).toBeInTheDocument()
   })
 
   it('le manifeste du calcul est consultable', () => {

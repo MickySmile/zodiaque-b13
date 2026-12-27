@@ -351,6 +351,12 @@ label.pastille {
   min-height: 2.75rem;
 }
 
+/* Cases en colonne : une par ligne, pour garder des cibles séparées. */
+.cases {
+  display: grid;
+  justify-items: start;
+}
+
 label.case > span:first-child,
 label.pastille > span:first-child {
   display: inline;
@@ -498,6 +504,18 @@ button.lien {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;
   }
+}
+
+/* Soleil, Lune, Ascendant : côte à côte quand la place le permet. */
+.cartes-principales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1.25rem;
+  align-items: start;
+}
+
+.cartes-principales > * {
+  min-width: 0;
 }
 
 .chaine {

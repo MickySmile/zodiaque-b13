@@ -23,7 +23,7 @@ async function remplir(options: { heure?: boolean } = {}) {
 }
 
 function monter(client = clientEssai(), onResultat = vi.fn()) {
-  render(<Saisie client={client} statut="candidate" onResultat={onResultat} />)
+  render(<Saisie client={client} statut="candidate" onResultat={onResultat} onSession={async () => null} />)
   return onResultat
 }
 
@@ -47,7 +47,7 @@ describe('écran de saisie (planche 6)', () => {
     const sunSign = vi.fn<Api['sunSign']>(async () => signeSolaire([{ signe: 'Leo' }]))
     const onResultat = monter(clientEssai({ sunSign }))
     const utilisateur = await remplir()
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(sunSign).toHaveBeenCalledWith({
       date_local: '2000-06-01',
       time_local: '09:05:00',
@@ -60,8 +60,22 @@ describe('écran de saisie (planche 6)', () => {
       altitude_m: null,
       calendar: 'proleptic_gregorian',
       source: 'user_input',
+      optional_points: [],
     })
     expect(onResultat).toHaveBeenCalledTimes(1)
+  })
+
+  it('FR-20 : aucun point par défaut ; seuls les points cochés sont demandés', async () => {
+    const sunSign = vi.fn<Api['sunSign']>(async () => signeSolaire([{ signe: 'Leo' }]))
+    monter(clientEssai({ sunSign }))
+    const groupe = screen.getByRole('group', { name: 'Points optionnels' })
+    const cases = within(groupe).getAllByRole('checkbox')
+    expect(cases).toHaveLength(3)
+    cases.forEach((une) => expect(une).not.toBeChecked())
+    const utilisateur = await remplir()
+    await utilisateur.click(within(groupe).getByRole('checkbox', { name: 'Chiron' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
+    expect(sunSign.mock.calls[0][0].optional_points).toEqual(['Chiron'])
   })
 
   it('FR-01 : heure inexistante — message bloquant, aucun résultat', async () => {
@@ -71,7 +85,7 @@ describe('écran de saisie (planche 6)', () => {
     })
     const onResultat = monter(clientEssai({ sunSign }))
     const utilisateur = await remplir()
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     const alerte = await screen.findByRole('alert')
     expect(within(alerte).getByText('Calcul impossible')).toBeInTheDocument()
     expect(within(alerte).getByText(message)).toBeInTheDocument()
@@ -83,7 +97,7 @@ describe('écran de saisie (planche 6)', () => {
     monter(clientEssai({ sunSign }))
     const utilisateur = await remplir()
     await utilisateur.click(screen.getByRole('radio', { name: '± 15 min' }))
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(sunSign.mock.calls[0][0]).toMatchObject({
       time_status: 'uncertain',
       time_uncertainty_seconds: 900,
@@ -96,7 +110,7 @@ describe('écran de saisie (planche 6)', () => {
     const utilisateur = await remplir({ heure: false })
     await utilisateur.click(screen.getByRole('checkbox', { name: 'Heure inconnue' }))
     expect(screen.getByLabelText('Heure (0-23)')).toBeDisabled()
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(sunSign.mock.calls[0][0]).toMatchObject({
       time_status: 'unknown',
       time_local: null,
@@ -107,7 +121,7 @@ describe('écran de saisie (planche 6)', () => {
   it('champs manquants : la demande ne part pas, la liste des manques est annoncée', async () => {
     const sunSign = vi.fn()
     monter(clientEssai({ sunSign }))
-    await userEvent.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     const alerte = await screen.findByRole('alert')
     expect(within(alerte).getByText(/la date de naissance/)).toBeInTheDocument()
     expect(within(alerte).getByText(/le lieu de naissance/)).toBeInTheDocument()
@@ -170,7 +184,7 @@ describe('écran de saisie (planche 6)', () => {
     await utilisateur.type(latitude, '11')
     expect(screen.getByText(/Coordonnées/)).toHaveTextContent('saisies à la main')
     expect(screen.getByRole('button', { name: /^Villefictive/ })).toHaveAttribute('aria-pressed', 'false')
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(sunSign).not.toHaveBeenCalled()
     expect(await screen.findByRole('alert')).toHaveTextContent('le fuseau, à déduire des coordonnées')
   })
@@ -225,11 +239,11 @@ describe('écran de saisie (planche 6)', () => {
     const confirmation = await screen.findByRole('checkbox', {
       name: 'Je confirme le fuseau Europe/Paris',
     })
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(sunSign).not.toHaveBeenCalled()
     expect(await screen.findByRole('alert')).toHaveTextContent('la confirmation du fuseau')
     await utilisateur.click(confirmation)
-    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon signe solaire B13' }))
+    await utilisateur.click(screen.getByRole('button', { name: 'Calculer mon thème B13' }))
     expect(sunSign.mock.calls[0][0]).toMatchObject({
       timezone: 'Europe/Paris',
       latitude_deg: 10.5,
@@ -275,7 +289,7 @@ describe('écran de saisie (planche 6)', () => {
   it('le rôle du lieu est dit exactement : il fixe le fuseau, donc l’instant', () => {
     monter()
     expect(screen.getByText(/Le lieu sert à trouver le fuseau, donc l’instant/)).toHaveTextContent(
-      'Pour un même instant, la position du Soleil est la même partout',
+      'Pour un même instant, les positions des dix objets sont les mêmes partout',
     )
   })
 

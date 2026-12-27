@@ -30,6 +30,7 @@ export const ANNEAUX = {
   graduationInterieur: 0.81,
   chiffres: 0.765,
   repereExact: 0.715,
+  aspects: 0.46,
   etiquettesExterieur: 0.69,
   etiquettes: 0.6,
   maisonsInterieur: 0.72,
@@ -98,7 +99,8 @@ export function placerEtiquettes(longitudes: readonly number[], ecartMinDeg: num
       let deplace = false
       for (let rang = 0; rang < places.length; rang += 1) {
         const suivant = (rang + 1) % places.length
-        const ecart = wrap(places[suivant] - places[rang])
+        // Écart signé, sans repli : une étiquette poussée au-delà de sa voisine revient à son rang.
+        const ecart = places[suivant] - places[rang] + (suivant === 0 ? 360 : 0)
         if (ecart < ecartMinDeg - 1e-9) {
           const moitie = (ecartMinDeg - ecart) / 2
           places[rang] -= moitie

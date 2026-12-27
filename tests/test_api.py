@@ -17,12 +17,15 @@ import csv
 import json
 import logging
 import math
+import shutil
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from api import main
@@ -102,6 +105,19 @@ def test_fr_10_boundaries_are_the_generated_file_unrounded() -> None:
     assert abs(sum(sign["width_deg"] for sign in signs) - 360.0) <= 1e-9
 
 
+def test_fr_14_boundaries_carry_the_witness_as_a_second_partition() -> None:
+    witness = client.get("/api/boundaries").json()["witness_signs"]
+    assert [sign["start_deg"] for sign in witness] == [30.0 * rank for rank in range(12)]
+    assert {sign["width_deg"] for sign in witness} == {30.0}
+    assert "Oph" not in {sign["sign_id"] for sign in witness}
+
+
+def test_fr_11_opposite_arc_overlaps_add_up_to_the_width_of_the_sign() -> None:
+    for sign in client.get("/api/boundaries").json()["signs"]:
+        covered = sum(item["length_deg"] for item in sign["opposite"])
+        assert covered == pytest.approx(sign["width_deg"], abs=1e-9)
+
+
 def test_api_thirteen_signs_share_one_shape() -> None:
     signs = client.get("/api/boundaries").json()["signs"]
     assert {sign["sign_id"] for sign in signs} == set(EXPECTED_ORDER)
@@ -169,10 +185,25 @@ def test_fr_15_sheets_are_the_referentiel_unchanged_and_share_one_shape() -> Non
     assert serpentaire["missing"] == []
 
 
-def test_fr_15_a_rubric_the_prd_leaves_empty_stays_null_with_its_status() -> None:
+def test_fr_15_every_sheet_has_its_common_rubrics() -> None:
+    """Depuis le PRD 0.5, aucune rubrique commune ne manque, pour aucun des 13 signes."""
+    assert [sheet["missing"] for sheet in client.get("/api/signs").json()["signs"]] == [[]] * 13
+
+
+def test_fr_15_a_rubric_the_prd_leaves_empty_stays_null_with_its_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "referentiel"
+    shutil.copytree(Path(referentiel.__file__).parents[1] / "referentiel", folder)
+    path = folder / "signes" / "tau.yaml"
+    data = {**yaml.safe_load(path.read_text("utf-8")), "archetype": {"status": "missing"}}
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8")
+    version = (folder / "VERSION").read_text(encoding="utf-8").strip()
+    (folder / "EMPREINTE").write_text(f"{version} {referentiel.digest(folder)}\n", "utf-8")
+    monkeypatch.setattr(referentiel, "load_canonical", lambda: referentiel.load(folder))
     body = client.get("/api/signs").json()
     taurus = next(sheet for sheet in body["signs"] if sheet["sign_id"] == "Tau")
-    assert taurus["missing"] == ["archetype", "resources", "forbidden_inferences"]
+    assert taurus["missing"] == ["archetype"]
     for name in taurus["missing"]:
         entry = taurus["sheet"][name]
         assert entry["status"] == "missing"
@@ -199,6 +230,7 @@ def test_api_schema_is_generated_and_lists_the_routes() -> None:
         "/api/boundaries",
         "/api/signs",
         "/api/sun-sign",
+        "/api/portrait",
         "/api/calendar/{year}",
         "/api/places/search",
         "/api/places/timezone",
@@ -208,7 +240,9 @@ def test_api_schema_is_generated_and_lists_the_routes() -> None:
 # --- Confidentialité -----------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("path", ["/api/sun-sign", "/api/places/search", "/api/places/timezone"])
+@pytest.mark.parametrize(
+    "path", ["/api/sun-sign", "/api/portrait", "/api/places/search", "/api/places/timezone"]
+)
 def test_api_personal_input_never_travels_in_the_url(path: str) -> None:
     operations = client.get("/openapi.json").json()["paths"][path]
     assert set(operations) == {"post"}
@@ -444,6 +478,13 @@ class SyntheticChain:
     def sun_longitude_latitude(self, tt_jd: float) -> tuple[float, float]:
         return self.sun_longitude(tt_jd), 0.0
 
+    def body_longitude_latitude(self, target: int, tt_jd: float) -> tuple[float, float]:
+        """Les dix objets fictifs suivent l'astre, chacun décalé d'un angle arbitraire."""
+        return (self.sun_longitude(tt_jd) + 37.0 * (target % 10)) % 360.0, 0.0
+
+    def body_longitudes(self, target: int, tt_jds: Sequence[float]) -> list[float]:
+        return [self.body_longitude_latitude(target, tt_jd)[0] for tt_jd in tt_jds]
+
     def is_conditional(self, tt_jd: float) -> bool:
         return False
 
@@ -495,6 +536,57 @@ def test_api_sun_sign_response_fits_its_declared_contract(changes: dict[str, Any
     assert response.status_code == 200
     expected = natal.as_record(natal.sun_sign_chart(BirthInput.from_record(record)))
     assert response.json() == json.loads(json.dumps(expected))
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {},
+        {"time_status": "uncertain", "time_uncertainty_seconds": 3600},
+        {"time_status": "unknown", "time_local": None},
+        {"date_local": "2026-10-25", "time_local": "02:30:00"},
+    ],
+    ids=["connue", "incertaine", "inconnue", "ambiguë"],
+)
+def test_fr_12_portrait_response_fits_its_contract_and_traces_every_passage(
+    changes: dict[str, Any],
+) -> None:
+    record = birth("ordinary", **changes)
+    response = client.post("/api/portrait", json=record)
+    assert response.status_code == 200
+    body = response.json()
+    chart = client.post("/api/sun-sign", json=record).json()
+    assert [item["fold"] for item in body["scenarios"]] == [s["fold"] for s in chart["scenarios"]]
+    for item, scenario in zip(body["scenarios"], chart["scenarios"], strict=True):
+        points = {point["body"] for point in scenario["bodies"]} | {"ascendant"}
+        aspects = {aspect["aspect_id"] for aspect in scenario["aspects"]} | {None}
+        passages_ = [passage for part in item["sections"] for passage in part["passages"]]
+        assert len(passages_) > 5
+        for passage in passages_:
+            assert passage["rule_refs"] and passage["placements"]
+            assert {placed["point"] for placed in passage["placements"]} <= points
+            assert passage["aspect_id"] in aspects
+        assert "text" not in str(item["blocked"])
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+def test_fr_18_portrait_carries_status_and_versions_without_echoing_the_input() -> None:
+    response = client.post("/api/portrait", json=birth("ordinary", source=WITNESS))
+    body = response.json()
+    assert body["data_status"] == body["manifest"]["data_status"]
+    for key in ("text_generator_version", "symbolic_ruleset_version", "synthesis_ruleset_version"):
+        assert body["manifest"][key]
+    assert WITNESS not in response.text
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+def test_fr_20_optional_points_do_not_enter_the_portrait() -> None:
+    plain = client.post("/api/portrait", json=birth("ordinary")).json()
+    asked = client.post(
+        "/api/portrait", json=birth("ordinary", optional_points=["LunarNode"])
+    ).json()
+    assert asked == plain
 
 
 @pytest.mark.usefixtures("synthetic_chain")
@@ -673,6 +765,14 @@ def test_fr_08_known_time_answers_with_angles_and_twelve_houses() -> None:
         assert scenario["houses_status"] == "computed"
         assert len(scenario["houses"]) == 12 and scenario["position"]["house"] in range(1, 13)
     assert body["manifest"]["natal_model_id"] == "natal_b_j2000_equal12_v1"
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+def test_fr_07_ten_bodies_arrive_with_their_witness_and_no_favoured_sign() -> None:
+    (scenario,) = client.post("/api/sun-sign", json=birth("ordinary")).json()["scenarios"]
+    assert len(scenario["bodies"]) == 10
+    assert len({tuple(sorted(item)) for item in scenario["bodies"]}) == 1
+    assert scenario["accents_status"] == "computed" and len(scenario["accents"]) == 13
 
 
 @pytest.mark.donnees

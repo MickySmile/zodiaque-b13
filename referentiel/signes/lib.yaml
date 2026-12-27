@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: Le partenaire qui peut entendre non
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Sens des proportions, écoute des deux versions, tact, goût de la composition
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
 tensions:
   status: transcribed
   text: Obtenir la paix en rendant le désaccord inexprimable
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - incapacité à décider
+  - besoin d'être en couple
+  - beauté ou élégance physiques
+  - don pour le droit ou la diplomatie
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -93,6 +108,129 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Trouver un accord où chacun garde une place et une voix
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Des relations où l'on peut parler des conditions, pas seulement des sentiments
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Être choisi librement, et pouvoir décevoir sans être quitté
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Peser les effets sur chacun, puis trancher, quitte à rouvrir la discussion plus tard
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Reconnaître une contrariété avant qu'elle ne se cache sous la politesse
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Comparer, chercher ce qui manque à chaque point de vue, puis prendre position
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Rendre visibles les termes de l'échange, et vérifier qu'ils peuvent être refusés
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Renégocier ce qui penchait trop d'un côté, plutôt que rétablir les apparences
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Être injuste, déplaire, se retrouver seul après un désaccord
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir un accord sincère, tout en évitant la dispute qui le rendrait possible
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Paix de surface : éviter un sujet et appeler cela de l''harmonie.'
+  - 'Accord arraché : obtenir un oui que l''autre n''osait pas refuser.'
+  - 'Pesée interminable : comparer encore quand il est temps de choisir.'
+  - 'Paix aux frais d''un seul : calmer tout le monde en demandant toujours au même de céder.'
+  - 'Comptabilité du lien : noter chaque geste pour que tout soit rendu à égalité.'
+  - 'Beau décor : soigner l''apparence d''une relation qui va mal.'
+  - 'Fausse symétrie : traiter à égalité deux situations qui ne le sont pas.'
+  - 'Équité de façade : consulter chacun quand la décision est déjà prise.'
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, un accord n''a de valeur que si chacun aurait pu dire non. Cela demande de
+    parler de choses peu romantiques : le temps, l''argent, les tâches, ce que l''on n''aime pas. L''égalité
+    ne consiste pas toujours à couper en deux ; il arrive que l''un porte davantage, si c''est dit, provisoire
+    et discutable. La beauté compte aussi : une table bien mise peut dire du respect. Phrase repère :
+    « Cet arrangement me convient ; s''il ne te convient plus, je préfère le savoir et en reparler. »'
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « S'il n'y a pas de dispute, tout va bien »
+      - « Le désaccord a-t-il une place où se dire ? »
+    - - « Je dois être juste envers tout le monde »
+      - « Je peux prendre parti et expliquer pourquoi »
+    - - « Il a dit oui »
+      - « Aurait-il pu dire non ? »
+    - - « Chacun la moitié, c'est équitable »
+      - « Une part juste dépend aussi de ce que chacun porte »
+    - - « Si je dis ce que je veux, je romps l'équilibre »
+      - « Mon avis fait partie de l'équilibre »
+    - - « L'accord est signé, n'en parlons plus »
+      - « Un accord vivant peut se renégocier »
+  source: docs/prd/04-fiches-developpees.md § 8
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'L''équilibre se travaille : il se dit, se discute, se dérègle et se refait.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: 'La Balance n''a pas de mythe propre chez le Pseudo-Hygin ni chez Aratos : ses étoiles sont les
+    Pinces du Scorpion, dont une partie prend le nom de Balance. Au Iᵉʳ siècle, Manilius lui associe les
+    poids, les mesures, les lois et l''arbitrage des litiges. Au IIᵉ siècle, Vettius Valens décrit des
+    natifs nobles et justes, mais envieux des biens d''autrui, à la fortune changeante. En 1899, Alan
+    Leo parle de justice, d''harmonie, de courtoisie et de goût des arts. La mesure et la justice sont
+    constantes ; l''harmonie et l''esthétique ne se lisent que chez Leo. L''hésitation, si souvent citée,
+    n''apparaît chez aucun d''eux. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits
+    anciens visaient des signes de 30°.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde la proportion, le sens esthétique, la comparaison, la négociation et la justice. L'équilibre
+    devient un travail de mise en relation, pas un état ; l'équinoxe ne sert plus de justification.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Air

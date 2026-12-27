@@ -88,4 +88,14 @@ Même gabarit pour les 13 signes ; la mention « Proposition contemporaine · cl
 | `--suisse-fond` | `#FFFFFF` |
 | `--suisse-texte` | `#111111` |
 | `--suisse-accent` | `#E4502A` (marque une différence, jamais un signe) |
+| `--suisse-accent-texte` | `#B8371A` (ajout V1 : l'accent, assombri pour le contraste d'un texte) |
 | `--suisse-filet` | 3 px `#111111` |
+
+## Aspects (ajout V1, annexe § H et planche 7)
+| Jeton | Clair | Sombre |
+| --- | --- | --- |
+| `--aspect-conjonction` | `#7A4FB0` | `#C3A3EA` |
+| `--aspect-bleu` (sextile, trigone) | `#2F6FC4` | `#8FB8F0` |
+| `--aspect-terre` (carré, opposition) | `#B5532F` | `#E89A78` |
+
+Chaque famille a aussi son trait (plein, pointillé, tirets) : jamais la couleur seule.
