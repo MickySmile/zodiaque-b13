@@ -156,7 +156,10 @@ def test_fr_19_the_thirteen_signs_get_the_same_sentence() -> None:
         core = BOOK.sheet(sign_id).core()
         for value in (
             FRENCH[sign_id],
-            *(core[name].text for name in ("operation", "tensions", "introspection_question")),
+            *(
+                core[name].text
+                for name in ("operation", "resources", "tensions", "introspection_question")
+            ),
         ):
             assert value is not None and value.strip("« ».") in text
             text = text.replace(value.strip("« »."), "…")

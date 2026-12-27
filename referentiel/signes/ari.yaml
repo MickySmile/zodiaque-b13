@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: L'éclaireur qui ose un premier pas
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Sens du moment, décision avec peu d'éléments, franchise, capacité de recommencer
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
 tensions:
   status: transcribed
   text: Confondre capacité de décider et nécessité d'affronter
@@ -29,7 +36,16 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - agressivité ou goût du conflit
+  - aptitude à commander
+  - prise de risque ou imprudence
+  - égoïsme
+  - immaturité, ou rang particulier parce que le signe est placé en premier
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -93,6 +109,130 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Faire passer une intention à l'existence, même sous une forme imparfaite
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Pouvoir essayer sans prouver d'abord que l'essai réussira
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Être rejoint dans son élan, et rester estimé quand l'élan retombe
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Choisir un premier geste assez petit pour être tenté, puis regarder ce qu'il change
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Écouter l'élan ou la colère comme un signal, avant d'en faire un ordre
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Apprendre en essayant, et accepter que l'essai contredise l'idée de départ
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Dire franchement ce qu'on veut, et laisser à l'autre le temps de se décider
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Rompre l'inertie par un geste, sans devoir tout brûler derrière soi
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Rester immobile, arriver trop tard, dépendre d'une permission
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Ouvrir la voie pour d'autres, et mal supporter de les attendre
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Affrontement réflexe : chercher un adversaire là où il suffisait de décider.'
+  - 'Précipitation : agir parce que l''attente est pénible.'
+  - 'Départs en série : aimer commencer et laisser la suite aux autres.'
+  - 'Passage en force : commencer sans prévenir ceux que cela engage.'
+  - 'Compétition : faire de chaque échange une épreuve à gagner.'
+  - 'Bravade : cacher une hésitation derrière un risque de trop.'
+  - 'Répétition : relancer à l''identique ce qui vient d''échouer.'
+  - 'Verdict hâtif : condamner un essai avant qu''il ait pu donner quelque chose.'
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, la question est celle du rythme : qui propose, qui suit, qui a le temps de
+    répondre ? Une invitation franche peut ouvrir une relation ; répétée trop vite, elle ressemble à une
+    pression. Le désaccord n''y est pas forcément un combat : il peut servir à savoir ce que chacun veut
+    vraiment. Phrase repère : « Voilà ce dont j''ai envie. Prends le temps qu''il te faut, ta réponse
+    compte autant que ma proposition. »'
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Il faut être sûr avant de commencer »
+      - « Un essai limité m'apprendra ce que l'attente ne dit pas »
+    - - « Si je ralentis, je renonce »
+      - « Une pause peut protéger ce que j'ai commencé »
+    - - « On est avec moi ou contre moi »
+      - « On peut hésiter sans s'opposer »
+    - - « J'ai échoué, il faut passer à autre chose »
+      - « Je peux recommencer autrement »
+    - - « Le plus dur est de se lancer »
+      - « Dire qui prendra la suite fait partie du départ »
+    - - « Ma colère prouve que j'ai raison »
+      - « Ma colère montre que quelque chose compte »
+  source: docs/prd/04-fiches-developpees.md § 2
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'Le courage gagne ici en précision : choisir son départ, annoncer ce qu''on engage, et savoir
+    recommencer.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: Chez le Pseudo-Hygin, le bélier à la toison d'or porte Phrixos et Hellé, puis offre sa toison
+    avant de rejoindre les astres, ce qui expliquerait sa faible lumière. Dans une autre version, un bélier
+    guide Dionysos vers l'eau, en plein désert. Au Iᵉʳ siècle, Manilius parle d'espoirs toujours renouvelés,
+    de pertes et de gains soudains. Au IIᵉ siècle, Vettius Valens décrit des natifs audacieux, libres,
+    autoritaires et instables. En 1899, Alan Leo met en avant l'esprit pionnier et l'enthousiasme. L'audace
+    relie Valens et Leo ; l'instabilité, Manilius et Valens. Le guide qui trouve l'eau ne se retrouve
+    pas chez Leo. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits anciens visaient
+    des signes de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde l'initiative, la décision, l'affirmation et le courage d'essayer. L'équinoxe ne sert
+    plus de justification, et la combativité n'est pas une obligation.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Feu

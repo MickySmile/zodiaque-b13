@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: L'hôte qui laisse repartir
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Savoir quand ouvrir et quand fermer, constance du lien, mémoire partagée, art d'aménager un milieu
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
 tensions:
   status: transcribed
   text: Faire de la protection une clôture, de la mémoire une dette
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - obligation maternelle, instinct maternel ou désir d'enfant
+  - obligation familiale
+  - fragilité émotionnelle
+  - enfance difficile
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -93,6 +108,131 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Rendre un lieu ou un lien assez sûr pour qu'on puisse y grandir, en repartir et en emporter quelque
+    chose
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Une appartenance qui ne se paie pas de sa liberté
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Compter pour quelqu'un dans la durée, même à distance
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Préparer les conditions, laisser la possibilité de revenir, reconnaître quand un abri a fini de
+    servir
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Dire ce qui a touché, sans le garder comme un reproche
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Distinguer le souvenir, le récit qu'on en fait et ce qu'on choisit d'en transmettre
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Dire clairement qui est attendu, qui peut rester et comment on se quitte
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: 'Changer la forme de l''abri sans rompre le lien : l''agrandir, le déplacer, le confier, parfois
+    le fermer'
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Être laissé dehors, être oublié, voir disparaître ce qu'on a protégé
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir que chacun puisse partir, tout en espérant que rien n'ait changé au retour
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Clôture : protéger si bien que plus personne n''entre.'
+  - 'Dette : rappeler ce qu''on a donné pour obtenir une présence.'
+  - 'Surprotection : garder l''autre à l''abri quand il est prêt à sortir.'
+  - 'Loyauté exigée : demander sans cesse des preuves d''appartenance.'
+  - 'Nostalgie : juger le présent d''après ce qui a été perdu.'
+  - 'Repli muet : se fermer sans dire ce qui a blessé.'
+  - 'Mémoire imposée : exiger que chacun garde le même souvenir que soi.'
+  - 'Hospitalité à sens unique : toujours recevoir, ne jamais accepter d''être reçu.'
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, tout se joue au seuil : qui entre, qui reste, qui peut partir ? On peut fermer
+    une porte sans rejeter quelqu''un, à condition de dire pourquoi. On peut aussi partager un souvenir
+    sans en garder la même version. Reste la question du départ : le lien tient-il quand l''un des deux
+    change de vie, de lieu ou d''habitudes ? Phrase repère : « Tu as ta place ici, même quand tu n''y
+    es pas ; et je peux m''éloigner sans perdre la mienne. »'
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Si je ferme bien, rien ne sera perdu »
+      - « Un abri dont on ne peut pas sortir n'en est plus un »
+    - - « Après tout ce que j'ai donné, on me doit une présence »
+      - « Ce que je donne n'achète pas la fidélité »
+    - - « Se souvenir, c'est tout garder intact »
+      - « Se souvenir, c'est aussi choisir ce que je transmets »
+    - - « Partir, c'est rompre »
+      - « Un lien peut changer de distance et continuer »
+    - - « Si je me retire, on comprendra »
+      - « Fermer la porte ne dit pas pourquoi je la ferme »
+    - - « Chez moi, c'est moi qui accueille »
+      - « Je peux aussi être reçu ailleurs »
+  source: docs/prd/04-fiches-developpees.md § 5
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'Mûrir, ici, ce n''est pas se détacher : c''est savoir ouvrir l''abri, le déplacer, et le quitter
+    quand il ne sert plus.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: Chez le Pseudo-Hygin, le crabe mord Héraclès pendant son combat contre l'Hydre, et Héra le place
+    au ciel. Ce récit ne parle pas de maternité. Au Iᵉʳ siècle, le poète Manilius associe au signe un
+    esprit tenace, habile au commerce lointain. Au IIᵉ siècle, Vettius Valens évoque des voyageurs changeants,
+    amis des fêtes. Parmi les auteurs lus pour B13, seul Alan Leo, en 1899, met en avant la mémoire et
+    la famille. La ténacité et le souci des biens relient pourtant ces portraits, écrits pour des signes
+    de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde la protection, l'attachement, la mémoire et l'accueil, sans en déduire d'obligation
+    maternelle ou familiale.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Eau

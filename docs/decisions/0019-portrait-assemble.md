@@ -42,7 +42,7 @@ Exemple assemblé : *Mars en Bélier en maison X (fonction examinée : la maniè
 
 ## Conséquences
 - `assembly` rejoint les modules d'interprétation que le calcul ne lit jamais (test `test_calculation_never_reads_the_symbolic_referentiel`).
-- Le portrait est **partiel** : ni tension ni ressource d'articulation (réserve de 0017), ni ressource de signe, ni domaine de maison, ni sens d'aspect. Dès qu'un texte entre au référentiel, il apparaît sans changer le code ; un test le vérifie.
+- Le portrait est **partiel** : ni tension ni ressource d'articulation (réserve de 0017), ni domaine de maison, ni sens d'aspect. Les ressources des 13 signes y sont depuis le 27/12/2026 (onglet des fiches développées, PRD 0.5). Dès qu'un texte entre au référentiel, il apparaît sans changer le code ; un test le vérifie.
 - Le texte est uniforme : c'est le prix d'un contrôle sans ambiguïté (0018).
 - **Règles de l'onglet Serpentaire § 11 non suivies** : la règle 5 (un exemple concret) n'a aucun texte dans le PRD ; rien n'est écrit à la place.
 - Les maisons sont en chiffres romains dans les phrases, forme exigée par le vérificateur, et en chiffres arabes ailleurs à l'écran.

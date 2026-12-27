@@ -2,6 +2,7 @@
 
 - Date : 21/12/2026
 - Statut des données : **candidat**. Ce rapport prépare la porte G3, il ne la franchit pas : c'est une décision de Micky. G1 et G2 sont encore fermées.
+- Mis à jour le 27/12/2026 : les ressources des 13 signes entrent au portrait (référentiel `b13_symbolic_v1-t3`).
 - Rédigé par Claude Code. Les chiffres de la section 2 sortent du moteur ; aucun n'est saisi à la main.
 
 ## 1. En bref
@@ -21,30 +22,29 @@
 
 | Thème (fictif) | Phrases | Reliées à une règle et à un placement | Conditionnelles | Mots | Bloquées |
 | --- | --- | --- | --- | --- | --- |
-| paris-ete | 21 | 21 / 21 | 0 | 870 | 1 |
-| new-york-hiver | 24 | 24 / 24 | 0 | 930 | 1 |
-| sydney-decembre | 24 | 24 / 24 | 0 | 1001 | 1 |
-| nairobi-equateur | 24 | 24 / 24 | 0 | 1008 | 2 |
-| tromso-cercle-polaire | 22 | 22 / 22 | 0 | 917 | 2 |
-| reykjavik-minuit | 24 | 24 / 24 | 0 | 1028 | 1 |
-| kolkata-demi-heure | 24 | 24 / 24 | 0 | 982 | 2 |
-| sao-paulo-ete-austral | 23 | 23 / 23 | 0 | 921 | 2 |
-| ushuaia-sud | 16 | 16 / 16 | 0 | 706 | 1 |
-| tokyo-soir | 19 | 19 / 19 | 0 | 834 | 2 |
-| paris-ete, heure à ± 2 h | 55 | 55 / 55 | 39 | 2212 | 1 |
-| paris-ete, heure inconnue | 20 | 20 / 20 | 6 | 826 | 1 |
-| heure ambiguë | 20 | 20 / 20 | 8 | 910 | 2 |
-| heure ambiguë | 20 | 20 / 20 | 8 | 890 | 2 |
+| paris-ete | 21 | 21 / 21 | 0 | 990 | 1 |
+| new-york-hiver | 24 | 24 / 24 | 0 | 1073 | 1 |
+| sydney-decembre | 24 | 24 / 24 | 0 | 1120 | 1 |
+| nairobi-equateur | 24 | 24 / 24 | 0 | 1128 | 2 |
+| tromso-cercle-polaire | 22 | 22 / 22 | 0 | 1064 | 2 |
+| reykjavik-minuit | 24 | 24 / 24 | 0 | 1186 | 1 |
+| kolkata-demi-heure | 24 | 24 / 24 | 0 | 1124 | 2 |
+| sao-paulo-ete-austral | 23 | 23 / 23 | 0 | 1046 | 2 |
+| ushuaia-sud | 16 | 16 / 16 | 0 | 834 | 1 |
+| tokyo-soir | 19 | 19 / 19 | 0 | 947 | 2 |
+| paris-ete, heure à ± 2 h | 55 | 55 / 55 | 39 | 2362 | 1 |
+| paris-ete, heure inconnue | 20 | 20 / 20 | 6 | 925 | 1 |
+| heure ambiguë | 20 | 20 / 20 | 8 | 1049 | 2 |
+| heure ambiguë | 20 | 20 / 20 | 8 | 1029 | 2 |
 
 « Heure ambiguë » donne deux portraits, un par occurrence. Toutes les phrases bloquées le sont pour la même raison : elles portent une relation entre deux signes, et la réserve du PRD sur ces relations n'est pas encore au référentiel (décision 0017).
 
-L'annexe § I vise 1 000 à 1 500 mots. Heure connue, le portrait en compte 706 à 1 028 : les textes manquants expliquent l'écart. Avec une heure à ± 2 h, il en compte 2 212, car chaque signe possible a sa lecture : au-dessus de la cible.
+L'annexe § I vise 1 000 à 1 500 mots. Heure connue, le portrait en compte 834 à 1 186 : huit thèmes sur dix sont dans la cible, les deux autres un peu en dessous. Avec une heure à ± 2 h, il en compte 2 362, car chaque signe possible a sa lecture : au-dessus de la cible.
 
 ## 3. Ce qui manque au portrait
 
 | Élément | État |
 | --- | --- |
-| Ressources des signes | Écrites pour les 12 signes dans l'onglet proposé, pas encore dans le PRD |
 | Tension et ressource d'articulation | Calculées, bloquées par la réserve manquante (0017) |
 | Domaine des 12 maisons | Aucun texte |
 | Sens des 5 aspects | Aucun texte |

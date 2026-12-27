@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: La voix qui signe ce qu'elle dit
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Sens de la forme, générosité, chaleur, capacité d'assumer une signature
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
 tensions:
   status: transcribed
   text: Dépendre de la réception publique ; confondre création et représentation de soi
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - droit ou talent naturel pour diriger
+  - besoin maladif d'admiration
+  - talent artistique
+  - orgueil
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -92,6 +107,130 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Donner une forme visible à ce qui compte, et en répondre en son nom
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Pouvoir se montrer sans devoir être le centre
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Être vu pour ce qu'on apporte, y compris les jours sans éclat
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Rendre une contribution perceptible, puis laisser les autres s'en saisir
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Exprimer sa joie, sa fierté ou sa peine sans en faire un spectacle obligatoire
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: 'Apprendre en montrant : une forme exposée reçoit des réponses qu''une idée gardée n''aura pas'
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Encourager sans rivaliser, et accepter qu'un autre occupe la scène
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Changer de forme sans perdre sa voix, et laisser derrière soi un rôle trop bien connu
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Passer inaperçu, être tourné en ridicule, n'exister que par son image
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Chercher une expression libre, et guetter la réaction du public
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Centre occupé : prendre toute la lumière dans une histoire partagée.'
+  - 'Applaudissement requis : ne plus savoir ce que vaut un geste que personne n''a salué.'
+  - 'Rôle permanent : jouer un personnage jusque dans l''intimité.'
+  - 'Fierté blessée : entendre une remarque sur l''œuvre comme un jugement sur soi.'
+  - 'Largesse intéressée : donner beaucoup, à condition que cela se sache.'
+  - 'Prestige : croire que la visibilité donne le droit de décider.'
+  - 'Forme sans objet : soigner l''effet quand il n''y a plus rien à dire.'
+  - 'Retrait vexé : cacher ce qu''on fait dès que l''accueil est tiède.'
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, se montrer à quelqu''un, c''est lui laisser le droit de ne pas être conquis.
+    Entre l''admiration et l''attention, il y a une différence : la première regarde une image, la seconde
+    remarque aussi la fatigue. Qui, dans la relation, a le droit de briller, et qui applaudit toujours
+    ? Peut-on célébrer la réussite de l''autre sans la comparer à la sienne ? Phrase repère : « Regarde
+    ce que j''ai fait, dis-moi ce que tu en penses, et montre-moi ce que tu prépares. »'
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Si personne ne le voit, cela n'a pas de valeur »
+      - « Je peux tenir à une œuvre avant qu'elle soit reconnue »
+    - - « On critique ce que je fais, donc on me rejette »
+      - « Mon œuvre peut être discutée sans que je sois en cause »
+    - - « Je dois être à la hauteur de mon image »
+      - « Mon image peut changer, je n'ai pas à la servir »
+    - - « Il n'y a qu'une première place »
+      - « Une scène peut se partager »
+    - - « J'attends d'être prêt pour me montrer »
+      - « Une forme inachevée peut déjà être signée »
+    - - « J'ai fait grand, donc j'ai bien fait »
+      - « Une forme discrète peut porter autant »
+  source: docs/prd/04-fiches-developpees.md § 6
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: Rayonner consiste alors à rendre quelque chose perceptible, à le signer, puis à supporter que
+    chacun en fasse sa propre lecture.
+- label: Ce que disent les sources
+  status: transcribed
+  text: 'Le Pseudo-Hygin en fait le roi des bêtes, ou le lion de Némée, premier des travaux d''Héraclès.
+    Au Iᵉʳ siècle, Manilius évoque la chasse, les trophées exposés et un cœur sans détour. Au IIᵉ siècle,
+    Vettius Valens décrit des natifs nobles, constants, indépendants, bienfaisants et ennemis de la flatterie.
+    En 1899, Alan Leo retient la chaleur, la générosité, la loyauté et le goût de diriger, avec l''orgueil
+    pour excès. La noblesse et la générosité relient Valens et Leo. La créativité, si courante dans les
+    portraits actuels, n''est nommée dans aucun de ces textes : Leo cite seulement des aptitudes de musicien
+    et de poète. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits anciens visaient
+    des signes de 30°.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde la créativité, l'expression, la générosité et la reconnaissance. Rayonner y signifie
+    rendre une contribution perceptible, ce qui ne donne aucun droit à gouverner.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Feu

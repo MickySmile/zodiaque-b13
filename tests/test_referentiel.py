@@ -52,6 +52,7 @@ DECLARED_ROWS = {
     "resources": "Ressources",
     "tensions": "Tension distinctive",
     "introspection_question": "Question d'introspection",
+    "forbidden_inferences": "Inférences interdites",
 }
 SIGN_COLUMN = "Signe"
 
@@ -256,6 +257,7 @@ def test_fr_15_every_text_comes_from_its_own_cell_of_the_cited_section(sign_id: 
         source = cited(entry.source)
         where = f"{sign_id} · {name} ({entry.source})"
         label = normalise(entry.label) if isinstance(entry, Section) else None
+        title = label or DECLARED_ROWS.get(name)
         if entry.text is not None:
             assert normalise(entry.text) in allowed_texts(sheet, name, entry, source), where
             checked += 1
@@ -263,8 +265,8 @@ def test_fr_15_every_text_comes_from_its_own_cell_of_the_cited_section(sign_id: 
             listed = [normalise(item) for item in entry.items]
             under_title = [
                 bullets
-                for title, bullets in source.bullet_lists
-                if label is not None and title.startswith(label)
+                for heading, bullets in source.bullet_lists
+                if title is not None and heading.startswith(title)
             ]
             # La liste à puces entière placée sous le titre de la rubrique, sans puce en moins ;
             # ou la liste telle qu'elle est écrite dans une phrase, close par un point.
@@ -298,8 +300,10 @@ def test_fr_15_caveats_and_closing_sentences_are_kept_whole_with_their_rubric(si
             continue
         source = cited(entry.source)
         if entry.caveat is not None:
-            # La ligne du titre, entière : « Titre — réserve : ». Une réserve tronquée ne passe pas.
-            assert f"{normalise(name)} — {normalise(entry.caveat)} :" in source.lines, name
+            # La ligne du titre, entière : « Titre — réserve : », ou la ligne de réserve qui ouvre
+            # la section (§ 14 de l'onglet 04). Une réserve tronquée ne passe pas.
+            caveat = normalise(entry.caveat)
+            assert f"{normalise(name)} — {caveat} :" in source.lines or caveat in source.lines, name
         if entry.closing is not None:
             assert normalise(entry.closing) in source.lines, name
 
@@ -350,16 +354,11 @@ def test_fr_15_the_operations_are_the_thirteen_of_the_circle_sequence() -> None:
 
 
 def test_fr_15_missing_rubrics_are_listed_never_filled() -> None:
-    """Décision 0013 : le PRD ne donne ni archétype, ni ressources, ni inférences interdites
-    aux douze signes révisés. Ces rubriques restent vides ; la liste va au rédacteur."""
-    missing = loaded().missing()
-    assert set(missing) == set(EXPECTED_ORDER) - {"Oph"}
-    for fields in missing.values():
-        assert fields == ("archetype", "resources", "forbidden_inferences")
+    """Depuis l'onglet des fiches développées (PRD 0.5), les 13 fiches ont toutes leurs rubriques
+    communes ; la liste au rédacteur le dit, à la version du référentiel."""
+    assert loaded().missing() == {}
     listing = (ROOT / "docs" / "referentiel" / "champs-manquants.md").read_text(encoding="utf-8")
-    for sign_id in missing:
-        assert f"| {SIGN_LABELS[sign_id].name} | manquant | manquant | manquant |" in listing
-    assert f"**{sum(len(fields) for fields in missing.values())} rubriques**" in listing
+    assert "## Fiches de signe : **aucune rubrique manquante**" in listing
     assert loaded().version in listing
 
 

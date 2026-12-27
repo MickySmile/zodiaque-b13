@@ -1,7 +1,7 @@
 # 0016 · Préalables de la V2 « Mon portrait »
 
 - Date : 21/12/2026
-- Statut : **en partie tranchée**. Micky a demandé les lots 1 et 2 le 21/12/2026 : les points 1, 4 et 5 suivent la proposition. Le point 6 est réglé pour la constante, pas pour le seuil. Le point 2 est tranché par la demande du lot 4 : assemblage sans modèle de langage (décision 0019). Point 3 : les 12 fiches développées sont rédigées et leurs archétypes validés par Micky ; elles attendent d'entrer au PRD (`docs/referentiel/onglet-fiches-developpees.md`), et il manque encore 12 domaines de maison et 5 sens d'aspect. Le point 7 reste ouvert.
+- Statut : **en partie tranchée**. Micky a demandé les lots 1 et 2 le 21/12/2026 : les points 1, 4 et 5 suivent la proposition. Le point 6 est réglé pour la constante, pas pour le seuil. Le point 2 est tranché par la demande du lot 4 : assemblage sans modèle de langage (décision 0019). Point 3 : les 12 fiches développées sont rédigées et leurs archétypes validés par Micky ; elles sont au PRD (0.5, `docs/prd/04-fiches-developpees.md`) et au référentiel depuis le 27/12/2026. Il manque encore 12 domaines de maison et 5 sens d'aspect. Le point 7 reste ouvert.
 
 ## Contexte
 La V2 réunit FR-12 (phrase reliée à la roue), FR-19 (portrait vérifié) et FR-20 (Chiron, nœud, apogée), jusqu'à la porte G3 : portrait 100 % traçable, 5 tests de mutation sur 5. Le découpage en lots est dans `docs/PLAN.md`. Sept points ne se déduisent pas du PRD.

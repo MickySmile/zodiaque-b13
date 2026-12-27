@@ -1,5 +1,5 @@
 # Matière de la future synthèse (V2, lot 2), transcrite mot pour mot du PRD ; décision 0017.
-# Rien ne la lit encore pour produire un texte. Chaque bloc cite sa section.
+# Le portrait la lit (moteur/portrait.py, moteur/assembly.py ; décision 0019). Chaque bloc cite sa section.
 # Les réserves du PRD (`introduction`, `caveat`, `closing`) font partie du bloc : elles en règlent la portée.
 # Une case `missing` attend un texte du rédacteur ; `null` : le texte existe dans le PRD, mais le
 # contrôle de vocabulaire du dépôt le refuse. Les deux listes sont dans docs/referentiel/champs-manquants.md.

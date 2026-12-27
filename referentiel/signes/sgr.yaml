@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: Le voyageur qui redessine sa carte
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Vue d'ensemble, confiance, goût de la découverte, art de transmettre un élan
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
 tensions:
   status: transcribed
   text: Simplification, dogmatisme, promesse qui dépasse les moyens
@@ -30,7 +37,16 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - sagesse ou supériorité morale
+  - vocation d'enseignant ou de guide spirituel
+  - chance ou réussite assurée
+  - infidélité ou incapacité à s'engager
+  - goût des voyages
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -94,6 +110,131 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Trouver une direction qui donne du sens à l'expérience
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: De l'espace pour chercher, et une raison d'avancer
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Partager un horizon avec quelqu'un, sans devoir regarder exactement le même
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Viser loin, puis vérifier que l'étape suivante est à portée
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Chercher ce qu'une émotion raconte, sans la dissoudre aussitôt dans une leçon
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: Relier les faits en une vision, et la réviser quand l'expérience la contredit
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Inviter à découvrir, sans vouloir convertir
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Changer de cap sans tenir le chemin parcouru pour une erreur
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Tourner en rond, vivre sans perspective, découvrir que la promesse était creuse
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Chercher une vérité assez grande pour guider, tout en voulant rester libre de la quitter
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Dogme : défendre la carte contre le paysage.'
+  - 'Généralisation : tirer une loi d''une seule aventure.'
+  - 'Promesse trop large : annoncer une arrivée sans avoir compté les étapes.'
+  - 'Ailleurs : partir quand la situation demandait de rester un peu.'
+  - 'Sermon : donner une leçon à quelqu''un qui racontait sa journée.'
+  - 'Enthousiasme imposé : interdire le doute au nom de l''élan.'
+  - 'Franchise sans égard : blesser, puis invoquer la vérité.'
+  - 'Horizon toujours reculé : mépriser ce qui est atteint parce qu''il y a plus loin.'
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, deux personnes peuvent marcher ensemble sans croire aux mêmes choses. La
+    difficulté commence quand l''une prend sa direction pour celle du couple, de l''équipe ou des amis.
+    Que devient la liberté de l''un quand l''autre a besoin de savoir à quoi s''en tenir ? Une conviction
+    peut-elle se partager sans demander qu''on l''adopte ? Rire ensemble d''une erreur de route compte
+    autant que l''arrivée. Phrase repère : « Voilà où j''aimerais aller ; dis-moi ce que tu vois depuis
+    ta place, et quel bout de chemin te tente. »'
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « J'ai compris le sens de tout cela »
+      - « J'ai une lecture, elle peut encore bouger »
+    - - « Il y a forcément mieux ailleurs »
+      - « Qu'est-ce que je n'ai pas encore regardé ici ? »
+    - - « Ceux qui doutent me freinent »
+      - « Un doute peut améliorer l'itinéraire »
+    - - « J'ai promis, on verra bien »
+      - « Je peux dire ce que je sais tenir »
+    - - « La route n'est pas celle que j'avais prévue »
+      - « C'est le moment de redessiner la carte »
+    - - « Je dois transmettre ce que je crois »
+      - « Je peux raconter mon chemin sans en faire un modèle »
+  source: docs/prd/04-fiches-developpees.md § 10
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: L'horizon reste précieux s'il éclaire le chemin réel, et si l'on accepte d'en changer quand
+    le terrain le demande.
+- label: Ce que disent les sources
+  status: transcribed
+  text: Le Pseudo-Hygin discute déjà l'idée d'un centaure et retient Crotos, qui vivait auprès des Muses
+    et fut placé au ciel avec des flancs de cheval, une queue de satyre et des flèches. Dans cette version,
+    l'archer n'est pas Chiron. Au Iᵉʳ siècle, Manilius évoque l'art de conduire les chars et de dresser
+    les fauves, avec force et endurance. Au IIᵉ siècle, Vettius Valens décrit des natifs nobles, justes,
+    généreux, attachés à leurs amis. En 1899, Alan Leo met en avant la liberté, l'optimisme, la philosophie
+    et l'enseignement. Le mouvement relie Manilius et Leo ; la générosité se lit chez Valens ; la quête
+    de sens ne se lit que chez Leo. Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits
+    anciens visaient des signes de 30°.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: B13 garde l'exploration, la connaissance, la quête de sens, l'enseignement et l'ouverture. La
+    vision y est une carte révisable, pas une vérité supérieure.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Feu

@@ -183,6 +183,32 @@ additional_sections:
   caveat: des passages possibles, ni des âges ni des étapes obligatoires
   closing: Le critère de maturation n'est pas une puissance grandissante, mais une relation plus souple
     à l'action, à la limite et à la réciprocité.
+- label: Ce que disent les sources
+  status: transcribed
+  text: 'Le Pseudo-Hygin propose cinq identités : Asclépios, qui ranime les morts et que Zeus foudroie
+    ; Carnabon, roi traître à son hôte ; Héraclès, vainqueur d''un serpent en Lydie ; Triopas, puni par
+    Déméter ; Phorbas, qui délivra Rhodes de ses serpents. Aratos décrit un homme tenant un serpent autour
+    de la taille, les pieds sur le Scorpion. Au Iᵉʳ siècle, Manilius y voit une lutte sans fin, à forces
+    égales ; il écrit aussi que les serpents ne sont pas hostiles à ceux qui naissent à son lever. Le
+    Serpentaire ne compte pas parmi les douze signes : Vettius Valens (I, 2) et Alan Leo n''en donnent
+    aucun portrait. Ces remarques ne valent que pour les auteurs lus pour B13.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: Son portrait est une construction contemporaine, « la maîtrise révisable ». Asclépios est une
+    version parmi cinq ; aucune ne fonde une aptitude à soigner.
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: null

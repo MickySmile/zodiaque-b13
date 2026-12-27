@@ -1,7 +1,7 @@
 # 0013 · Schéma commun des 13 fiches de signe
 
 - Date : 15/11/2026
-- Statut : acceptée (Micky, 15/11/2026) ; à revoir quand le rédacteur du référentiel aura complété les rubriques manquantes
+- Statut : acceptée (Micky, 15/11/2026). **Complétée par la décision 0020** (27/12/2026) : l'onglet des fiches développées remplit l'archétype, les ressources et les inférences interdites des 12 signes
 
 ## Contexte
 FR-15 demande, pour chaque signe : archétype, ressources, tensions, question d'introspection et provenance de chaque règle (H, M ou C). La règle du référentiel impose un seul schéma pour les 13 fiches et interdit de rédiger ou de compléter un texte.

@@ -13,9 +13,16 @@ operation:
   provenance:
   - C
 archetype:
-  status: missing
+  status: transcribed
+  text: La main qui entretient
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: &id001
+  - C
 resources:
-  status: missing
+  status: transcribed
+  text: Patience, attention aux matières, sens de ce qui suffit, régularité
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
 tensions:
   status: transcribed
   text: Confondre valeur et possession, continuité et immobilité
@@ -29,7 +36,15 @@ introspection_question:
   provenance:
   - C
 forbidden_inferences:
-  status: missing
+  status: transcribed
+  items:
+  - richesse, avarice ou don pour l'argent
+  - entêtement ou lenteur d'esprit
+  - sensualité ou gourmandise obligées
+  - refus du changement
+  - trait de personnalité garanti
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
 additional_sections:
 - label: Interprétation héritée ou courante
   status: transcribed
@@ -93,6 +108,131 @@ additional_sections:
   source: docs/prd/03-consequences.md § 3
   provenance:
   - C
+- label: Motivation
+  status: transcribed
+  text: Garder vivante une chose qui a de la valeur, par des gestes répétés
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Besoin fondamental
+  status: transcribed
+  text: Une base concrète sur laquelle compter, sans devoir la figer
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Besoin affectif
+  status: transcribed
+  text: Une présence régulière, faite d'attentions que l'on peut sentir et reconnaître
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Rapport à l'action
+  status: transcribed
+  text: Avancer à une allure tenable, réparer avant de remplacer
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Rapport aux émotions
+  status: transcribed
+  text: Laisser une émotion se déposer dans le corps, le silence ou un geste, avant de la commenter
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Rapport au savoir
+  status: transcribed
+  text: 'Connaître par l''usage : toucher, goûter, refaire, comparer avec le temps'
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Rapport aux relations
+  status: transcribed
+  text: Montrer son attachement par la constance, et demander aussi ce qui fait plaisir à l'autre
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Rapport à la transformation
+  status: transcribed
+  text: Changer par petites reprises, en gardant ce qui sert encore
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Peur symbolique
+  status: transcribed
+  text: Manquer, voir s'user ce qu'on n'a pas su entretenir, perdre ses repères
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Contradiction centrale
+  status: transcribed
+  text: Vouloir que les choses durent, alors qu'elles ne durent qu'en changeant
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Excès possibles
+  status: transcribed
+  items:
+  - 'Possession : traiter ce qu''on aime comme ce qui nous appartient.'
+  - 'Immobilité : appeler stabilité une situation qui n''avance plus.'
+  - 'Entêtement : défendre une position parce qu''on y est déjà installé.'
+  - 'Confort refermé : renoncer à une expérience pour ne pas déranger ses habitudes.'
+  - 'Conservation machinale : entretenir une chose dont plus personne ne se sert.'
+  - 'Prix pris pour valeur : mesurer l''importance d''une chose à son prix.'
+  - 'Frein silencieux : ralentir tout le monde au lieu de dire non.'
+  - 'Endurance muette : supporter trop longtemps, puis se fâcher d''un coup.'
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+  caveat: des impasses narratives à explorer, jamais des diagnostics
+- label: Dans les relations
+  status: transcribed
+  text: 'Dans les relations, l''attachement se lit dans ce qui revient : un repas, une attention, une
+    promesse tenue. Reste à savoir si l''habitude nourrit encore le lien ou si elle le remplace. Peut-on
+    changer de rythme sans inquiéter l''autre ? Peut-on profiter ensemble d''une chose sans décider à
+    qui elle est ? Phrase repère : « J''aime ce que nous avons construit ; dis-moi ce qui te fait encore
+    du bien, et ce que nous gardons par habitude. »'
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+- label: Trajectoires de maturation
+  status: transcribed
+  table:
+    columns:
+    - Point de départ
+    - Déplacement proposé
+    rows:
+    - - « Ce que j'ai, je dois le garder »
+      - « Ce qui a de la valeur, je peux l'entretenir, le prêter ou le laisser »
+    - - « Si rien ne bouge, tout va bien »
+      - « Ce qui dure demande des réparations »
+    - - « Je tiens bon, donc j'ai raison »
+      - « Je peux changer d'avis sans perdre pied »
+    - - « J'ai trop investi pour arrêter »
+      - « Le temps passé ne décide pas de la suite »
+    - - « Ce qui coûte cher vaut plus »
+      - « La valeur se voit à l'usage qu'on en fait »
+    - - « Cela a toujours servi »
+      - « À qui cela sert-il encore ? »
+  source: docs/prd/04-fiches-developpees.md § 3
+  provenance: *id001
+  caveat: des passages possibles, ni des âges ni des étapes obligatoires
+  closing: 'La stabilité devient une activité : choisir ce qu''on entretient, réparer ce qui sert, laisser
+    aller le reste.'
+- label: Ce que disent les sources
+  status: transcribed
+  text: 'Le Pseudo-Hygin rapporte deux récits : le taureau qui porte Europe jusqu''en Crète, et Io changée
+    en génisse. Les Hyades, nourrices de Dionysos, forment le visage du taureau ; les Pléiades, elles,
+    fuient Orion. Au Iᵉʳ siècle, Manilius décrit un travail paisible de la terre, sans recherche de gloire.
+    Au IIᵉ siècle, Vettius Valens parle de gens laborieux, bons gardiens de leurs biens, amis des plaisirs
+    et de la musique. En 1899, Alan Leo retient la patience, la fidélité et l''obstination. Les portraits
+    se ressemblent d''une époque à l''autre ; les mythes, eux, parlent de déplacement et de métamorphose.
+    Ces remarques ne valent que pour les auteurs lus pour B13 ; les portraits anciens visaient des signes
+    de 30°.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - H
+  - M
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
+- label: Ce que B13 en fait
+  status: transcribed
+  text: 'B13 garde la patience, la constance, le goût des sensations et l''entretien des ressources, mais
+    distingue la continuité de l''immobilité. La sensorialité est un motif choisi : le dessin du taureau
+    ne la démontre pas.'
+  source: docs/prd/04-fiches-developpees.md § 14
+  provenance:
+  - C
+  caveat: 'Niveau : sources historiques et mythologiques (H, M) dans la colonne « Ce que disent les sources
+    » ; choix contemporain (C), proposition symbolique, dans la colonne « Ce que B13 en fait ». La première
+    rapporte des sources et ne décrit personne ; les comparaisons entre auteurs sont faites pour B13.'
 historical_correspondences:
   active: false
   element: Terre

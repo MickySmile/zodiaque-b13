@@ -17,6 +17,7 @@ import csv
 import json
 import logging
 import math
+import shutil
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -24,6 +25,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from api import main
@@ -183,10 +185,25 @@ def test_fr_15_sheets_are_the_referentiel_unchanged_and_share_one_shape() -> Non
     assert serpentaire["missing"] == []
 
 
-def test_fr_15_a_rubric_the_prd_leaves_empty_stays_null_with_its_status() -> None:
+def test_fr_15_every_sheet_has_its_common_rubrics() -> None:
+    """Depuis le PRD 0.5, aucune rubrique commune ne manque, pour aucun des 13 signes."""
+    assert [sheet["missing"] for sheet in client.get("/api/signs").json()["signs"]] == [[]] * 13
+
+
+def test_fr_15_a_rubric_the_prd_leaves_empty_stays_null_with_its_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "referentiel"
+    shutil.copytree(Path(referentiel.__file__).parents[1] / "referentiel", folder)
+    path = folder / "signes" / "tau.yaml"
+    data = {**yaml.safe_load(path.read_text("utf-8")), "archetype": {"status": "missing"}}
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8")
+    version = (folder / "VERSION").read_text(encoding="utf-8").strip()
+    (folder / "EMPREINTE").write_text(f"{version} {referentiel.digest(folder)}\n", "utf-8")
+    monkeypatch.setattr(referentiel, "load_canonical", lambda: referentiel.load(folder))
     body = client.get("/api/signs").json()
     taurus = next(sheet for sheet in body["signs"] if sheet["sign_id"] == "Tau")
-    assert taurus["missing"] == ["archetype", "resources", "forbidden_inferences"]
+    assert taurus["missing"] == ["archetype"]
     for name in taurus["missing"]:
         entry = taurus["sheet"][name]
         assert entry["status"] == "missing"

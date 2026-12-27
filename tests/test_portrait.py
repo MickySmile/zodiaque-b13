@@ -198,7 +198,7 @@ def test_fr_19_every_text_comes_from_the_referentiel_and_every_gap_is_listed() -
     house = next(body["house"] for body in scenario()["bodies"] if body["body"] == "Mercury")
     mercury = portrait.claim("communication.Mercury.Vir")
     assert mercury is not None
-    assert set(mercury.missing) == {"sign.Vir.resources", f"house.{house}.domain"}
+    assert set(mercury.missing) == {f"house.{house}.domain"}
 
 
 @pytest.mark.parametrize("sign_id", EXPECTED_ORDER)
@@ -214,7 +214,8 @@ def test_fr_19_the_thirteen_signs_give_the_same_claim(sign_id: str) -> None:
     assert claim.mode == (core["operation"].text,)
     assert claim.tension == (core["tensions"].text,)
     assert claim.question == (core["introspection_question"].text,)
-    assert claim.resource == () and f"sign.{sign_id}.resources" in claim.missing
+    assert claim.resource == (core["resources"].text,)
+    assert f"sign.{sign_id}.resources" not in claim.missing
     # Deux objets dans le même signe, quel qu'il soit : aucun passage n'est refusé pour autant.
     both = scenario({**SKY, "Mercury": at(sign_id, 0.5), "Sun": at(sign_id, 0.4)})
     assert reread(draft(plan(both)), both).findings == ()
