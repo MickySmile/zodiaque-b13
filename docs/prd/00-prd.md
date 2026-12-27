@@ -4,7 +4,7 @@
 
 2026-11-15 · Micky
 
-**Statut** : Brouillon · **Version** : 0.4 · **Propriétaire** : Micky
+**Statut** : Brouillon · **Version** : 0.5 · **Propriétaire** : Micky
 
 ## 1. Résumé
 
@@ -353,6 +353,7 @@ Effets du 13e signe sur les douze autres (géométrie, catégories, fiches révi
 
 | Version | Date       | Auteur                               | Changement                                                                  |
 |---------|------------|--------------------------------------|-----------------------------------------------------------------------------|
+| 0.5     | 27/12/2026 | Micky (brouillon rédigé avec Claude) | Ajout de l'onglet « Fiches développées des 12 signes »                      |
 | 0.4     | 15/11/2026 | Micky (brouillon rédigé avec Claude) | Ajout de l'onglet « Conséquences sur les autres signes »                    |
 | 0.3     | 15/11/2026 | Micky (brouillon rédigé avec Claude) | Ajout de l'onglet « Le Serpentaire » : tout ce que l'étude dit du 13e signe |
 | 0.2     | 15/11/2026 | Micky (brouillon rédigé avec Claude) | Ajout de l'annexe technique extraite de l'étude (onglet séparé)             |
