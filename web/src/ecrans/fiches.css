@@ -146,7 +146,8 @@
   color: var(--carte-texte-discret);
 }
 
-.carte-signe-b13 .rubrique-manquante {
+.carte-signe-b13 .rubrique-manquante,
+.carte-signe-b13 .aide {
   color: var(--carte-texte-secondaire);
 }
 
