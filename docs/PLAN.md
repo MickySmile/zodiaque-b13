@@ -98,7 +98,7 @@ Lis le journal en bas de docs/PLAN.md et git log -5. Résume où on en est en tr
 - **V2 « Mon portrait »**, après G2 (décision 0004) : FR-12, FR-19 (portrait vérifié), FR-20 (Chiron, nœud, apogée). Porte G3.
 
 ### V2 en lots (proposition du 21/12/2026 ; préalables dans la décision 0016)
-État : lots 1 et 2 construits, validés par Micky et commités le 21/12/2026 ; lot 3 construit le 21/12/2026, conventions validées par Micky ; lot 4 construit le 21/12/2026, validé par Micky le 27/12/2026, point 8 de la décision 0019 tranché par la décision 0021 ; lot 5 non commencé.
+État : lots 1 et 2 construits, validés par Micky et commités le 21/12/2026 ; lot 3 construit le 21/12/2026, conventions validées par Micky ; lot 4 construit le 21/12/2026, validé par Micky le 27/12/2026, point 8 de la décision 0019 tranché par la décision 0021 ; lot 5 non commencé, décision 0022 proposée le 27/12/2026.
 
 Un lot à la fois, tests d'abord, arrêt pour validation à la fin de chacun.
 
@@ -108,7 +108,7 @@ Un lot à la fois, tests d'abord, arrêt pour validation à la fin de chacun.
 | 2 · Référentiel | Transcription des fonctions des objets, des 12 relations entre signes, des lectures en Serpentaire et des règles d'écriture ; cases vides pour les textes à écrire ; nouvelle version du référentiel | Points 1 et 4 | Chaque texte retrouvé mot pour mot dans le PRD ; manques listés ; relecture `gardien-contenus` |
 | 3 · Propositions et vérificateur (FR-19) | Moteur de règles : propositions au format de l'annexe § F, plan en 8 chapitres, au plus 3 fils, 1 tension et 1 ressource ; vérificateur qui bloque tout placement, règle ou événement non autorisé | Lot 2 | 5 tests de mutation sur 5, et le cas « Mercure entre en Serpentaire » ; phrases interdites du PRD toutes bloquées ; heure incertaine : lectures conditionnelles distinctes |
 | 4 · Portrait à l'écran (FR-12, FR-19) | Texte assemblé sans modèle de langage ; un clic ou une touche sur une phrase surligne ses facteurs sur la roue ; « proposition symbolique » partout ; rapport G3 | Lot 3, point 2, et les 29 textes pour un portrait complet | 100 % des phrases reliées à une règle et à un placement ; axe-core et clavier sans violation ; rapport G3 remis à Micky |
-| 5 · Modèle de langage (option) | Reformulation des seules propositions autorisées, contrôlée par le même vérificateur | Lot 4, nouvelle décision, avis juridique | À définir avec cette décision |
+| 5 · Modèle de langage (option) | Reformulation des seules propositions autorisées, contrôlée par le même vérificateur | Lot 4, décision 0022 (proposée), avis juridique selon l'option | Selon l'option retenue (décision 0022) |
 
 Les lots 1 et 2 sont indépendants. Les lots 1 à 3 n'attendent aucun texte du rédacteur.
 
