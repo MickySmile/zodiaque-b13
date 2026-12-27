@@ -184,6 +184,10 @@ function Carte({
                 <span className="hors-capitales"> — {sheet[champ].caveat}</span>
               )}
             </h3>
+            {/* Une liste de mots nus (« égoïsme ») pourrait se lire comme des traits du signe. */}
+            {champ === 'forbidden_inferences' && sheet[champ].status === 'transcribed' && (
+              <p className="aide">À ne pas conclure de ce signe.</p>
+            )}
             <Contenu entree={sheet[champ]} reserveAuTitre />
           </div>
         ))}

@@ -71,12 +71,20 @@ describe('FR-15 — fiches de signe (piste Carte)', () => {
     expect(formes.size).toBe(1)
   })
 
+  it('FR-15 : les inférences interdites sont annoncées comme ce qu’il ne faut pas conclure, jamais comme des traits', async () => {
+    monter('Oph')
+    const bloc = within((await carte()).getByRole('group', { name: 'Inférences interdites' }))
+    expect(bloc.getByText('À ne pas conclure de ce signe.')).toBeInTheDocument()
+  })
+
   it('une rubrique que le PRD ne remplit pas est dite manquante, jamais comblée', async () => {
     monter('Tau')
     const fiche = await carte()
     for (const rubrique of ['Archétype', 'Ressources', 'Inférences interdites']) {
       expect(within(fiche.getByRole('group', { name: rubrique })).getByText('non rédigé à ce jour')).toBeInTheDocument()
     }
+    // Sans liste, pas d'annonce de liste.
+    expect(fiche.queryByText('À ne pas conclure de ce signe.')).not.toBeInTheDocument()
     expect(within(fiche.getByRole('group', { name: 'Tensions' })).getByText('Tensions d’essai de Tau')).toBeInTheDocument()
     const avis = screen.getByText(/Rubriques à écrire pour ce signe/)
     expect(avis).toHaveTextContent('archétype, ressources, inférences interdites')
