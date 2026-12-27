@@ -1,7 +1,7 @@
 # 0022 · Un modèle de langage pour le portrait (lot 5)
 
 - Date : 27/12/2026
-- Statut : **proposée**, à trancher par Micky ; l'avis du juriste (à nommer, PRD § 4) est requis pour les options A et B, et utile pour C.
+- Statut : **retenue, option C**, par Micky le 27/12/2026 (« Je retiens l'option variantes préparées à l'avance »). Les questions 2 à 4 restent ouvertes. L'avis du juriste (à nommer, PRD § 4) reste utile pour C, sur les questions qui la concernent.
 - Portée : V2, lot 5 (`docs/PLAN.md`) ; répond en partie à la question Q6 du PRD, que seul Micky consigne au PRD.
 
 ## Contexte
@@ -34,7 +34,7 @@ Trois obstacles viennent des décisions en place :
 A est écartée à ce stade : elle contredit trois règles et la reproductibilité, et elle demande un second vérificateur. B pourra être réexaminée une fois l'hébergement décidé (question Q4). Il faudrait alors une décision qui accepte un vérificateur plus faible, avec ses propres tests de mutation.
 
 ## Questions à Micky
-1. Laquelle des options A, B, C ou D retiens-tu ?
+1. ~~Laquelle des options A, B, C ou D retiens-tu ?~~ **C**, le 27/12/2026.
 2. Avec C : combien de variantes par texte, et quelle règle de choix ? Soit toujours la même, soit une variante tirée de l'empreinte de la saisie, ce qui reste reproductible.
 3. Avec C : les variantes portent-elles une provenance à part (« reformulation relue »), en plus de H, M ou C ?
 4. Faut-il consigner au PRD la réponse à Q6 (« pas en V1 ; en V2, sous la forme retenue ici ») ?
@@ -48,11 +48,13 @@ Ces questions sont posées, pas tranchées : la présente décision n'affirme ri
 - **C.** Qui détient les droits sur les variantes produites par un modèle ? Les conditions d'utilisation du fournisseur permettent-elles de les publier dans l'application ?
 
 ## Critère de passage du lot 5, selon l'option
+L'option C est retenue : son critère est celui du lot 5. Les autres sont gardés pour mémoire.
+
 - **C.** Chaque variante est retrouvée mot pour mot dans le PRD, avec une relecture `gardien-contenus`. Les 5 tests de mutation et le cas « Mercure entre en Serpentaire » restent bloquants. 100 % des phrases sont reliées à une règle et à un placement. Les dix thèmes de référence sont rejoués et identiques d'un passage à l'autre.
 - **B.** Le second vérificateur a ses propres tests de mutation, dont une paraphrase qui ajoute un placement, un aspect ou un événement, et une phrase interdite reformulée : tous bloqués. Aucun appel sortant. Le manifeste porte le modèle, l'empreinte des poids et les réglages de décodage.
 - **A.** Comme B, avec en plus l'avis favorable du juriste et un consentement recueilli avant tout envoi.
 - **D.** Aucun : la ligne du lot 5 passe au backlog.
 
 ## Conséquences
-- Tant que cette décision n'est pas tranchée, rien ne change : aucun code, aucune dépendance, aucun appel à un modèle.
+- Avec C : aucune dépendance et aucun appel à un modèle, ni dans l'application ni dans le dépôt. Aucun code avant que les questions 2 et 3 soient tranchées et qu'un premier onglet de variantes soit au PRD. Ensuite, comme toujours, les tests d'abord : un test refuse toute variante absente du PRD, et les tests de mutation restent bloquants avec les variantes.
 - Avec A ou B, l'ajout d'une dépendance demande l'accord de Micky (CLAUDE.md), et `verify` refuse toujours les bibliothèques d'astrologie.
