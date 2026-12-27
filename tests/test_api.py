@@ -213,6 +213,7 @@ def test_api_schema_is_generated_and_lists_the_routes() -> None:
         "/api/boundaries",
         "/api/signs",
         "/api/sun-sign",
+        "/api/portrait",
         "/api/calendar/{year}",
         "/api/places/search",
         "/api/places/timezone",
@@ -222,7 +223,9 @@ def test_api_schema_is_generated_and_lists_the_routes() -> None:
 # --- Confidentialité -----------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("path", ["/api/sun-sign", "/api/places/search", "/api/places/timezone"])
+@pytest.mark.parametrize(
+    "path", ["/api/sun-sign", "/api/portrait", "/api/places/search", "/api/places/timezone"]
+)
 def test_api_personal_input_never_travels_in_the_url(path: str) -> None:
     operations = client.get("/openapi.json").json()["paths"][path]
     assert set(operations) == {"post"}
@@ -516,6 +519,57 @@ def test_api_sun_sign_response_fits_its_declared_contract(changes: dict[str, Any
     assert response.status_code == 200
     expected = natal.as_record(natal.sun_sign_chart(BirthInput.from_record(record)))
     assert response.json() == json.loads(json.dumps(expected))
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {},
+        {"time_status": "uncertain", "time_uncertainty_seconds": 3600},
+        {"time_status": "unknown", "time_local": None},
+        {"date_local": "2026-10-25", "time_local": "02:30:00"},
+    ],
+    ids=["connue", "incertaine", "inconnue", "ambiguë"],
+)
+def test_fr_12_portrait_response_fits_its_contract_and_traces_every_passage(
+    changes: dict[str, Any],
+) -> None:
+    record = birth("ordinary", **changes)
+    response = client.post("/api/portrait", json=record)
+    assert response.status_code == 200
+    body = response.json()
+    chart = client.post("/api/sun-sign", json=record).json()
+    assert [item["fold"] for item in body["scenarios"]] == [s["fold"] for s in chart["scenarios"]]
+    for item, scenario in zip(body["scenarios"], chart["scenarios"], strict=True):
+        points = {point["body"] for point in scenario["bodies"]} | {"ascendant"}
+        aspects = {aspect["aspect_id"] for aspect in scenario["aspects"]} | {None}
+        passages_ = [passage for part in item["sections"] for passage in part["passages"]]
+        assert len(passages_) > 5
+        for passage in passages_:
+            assert passage["rule_refs"] and passage["placements"]
+            assert {placed["point"] for placed in passage["placements"]} <= points
+            assert passage["aspect_id"] in aspects
+        assert "text" not in str(item["blocked"])
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+def test_fr_18_portrait_carries_status_and_versions_without_echoing_the_input() -> None:
+    response = client.post("/api/portrait", json=birth("ordinary", source=WITNESS))
+    body = response.json()
+    assert body["data_status"] == body["manifest"]["data_status"]
+    for key in ("text_generator_version", "symbolic_ruleset_version", "synthesis_ruleset_version"):
+        assert body["manifest"][key]
+    assert WITNESS not in response.text
+
+
+@pytest.mark.usefixtures("synthetic_chain")
+def test_fr_20_optional_points_do_not_enter_the_portrait() -> None:
+    plain = client.post("/api/portrait", json=birth("ordinary")).json()
+    asked = client.post(
+        "/api/portrait", json=birth("ordinary", optional_points=["LunarNode"])
+    ).json()
+    assert asked == plain
 
 
 @pytest.mark.usefixtures("synthetic_chain")

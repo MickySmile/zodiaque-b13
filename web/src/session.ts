@@ -70,7 +70,7 @@ function lireAffichage(valeur: unknown): Affichage | null {
   if (!parmi([decoupage], ['b13', 'temoin']) || !parmi([vue], ['detaillee', 'simplifiee'])) return null
   if (!parmi(objetsMasques, Object.keys(ASTRES))) return null
   if (!parmi(famillesMasquees, FAMILLES.map(({ famille }) => famille))) return null
-  const cle = /^(signe|astre|angle|maison|aspect):[\w-]+$/
+  const cle = /^((signe|astre|angle|maison|aspect):[\w-]+|passage:[\w.-]+)$/
   if (selection !== null && !(typeof selection === 'string' && cle.test(selection))) return null
   return valeur as unknown as Affichage
 }

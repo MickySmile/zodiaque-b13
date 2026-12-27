@@ -4,9 +4,10 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { SunSignResult } from '../api/types.ts'
 import { degres } from '../formats.ts'
-import { fiches, roue, signeSolaire, signesGeneres } from '../essais/jeux.ts'
+import { fiches, portraitEssai, roue, signeSolaire, signesGeneres } from '../essais/jeux.ts'
 import { AFFICHAGE_INITIAL } from './affichage.ts'
 import { Explorateur } from './Explorateur.tsx'
+import type { EtatPortrait } from './Portrait.tsx'
 
 const COMPLET = () =>
   signeSolaire([
@@ -18,13 +19,20 @@ const COMPLET = () =>
     },
   ])
 
-function Montage({ resultat }: { resultat: SunSignResult }) {
+function Montage({
+  resultat,
+  portrait = { portrait: portraitEssai(resultat) },
+}: {
+  resultat: SunSignResult
+  portrait?: EtatPortrait
+}) {
   const [affichage, setAffichage] = useState(AFFICHAGE_INITIAL)
   return (
     <Explorateur
       resultat={resultat}
       roue={roue()}
       fiches={fiches()}
+      portrait={portrait}
       resume="Saisie d’essai"
       affichage={affichage}
       onAffichage={setAffichage}
@@ -323,5 +331,89 @@ describe('explorateur — points optionnels', () => {
   it('FR-20 : sans point demandé, rien n’en parle', () => {
     monter()
     expect(screen.queryByText(/osculat|Chiron|éphéméride indisponible/)).toBeNull()
+  })
+})
+
+describe('explorateur — portrait', () => {
+  const portrait = () => screen.getByRole('region', { name: 'Portrait B13' })
+  const phrase = (texte: RegExp) => within(portrait()).getByRole('button', { name: texte })
+  const lies = (container: HTMLElement) =>
+    [...container.querySelectorAll('.roue [data-lie]')].map((element) =>
+      ['data-astre-id', 'data-sign-id', 'data-maison', 'data-angle', 'data-aspect-id']
+        .map((nom) => element.getAttribute(nom))
+        .find((valeur) => valeur !== null),
+    )
+
+  it('FR-12 : une phrase choisie surligne ses facteurs sur la roue, et eux seuls', async () => {
+    const { container, utilisateur, scenario } = monter()
+    const soleil = scenario.bodies[0]
+    await utilisateur.click(phrase(/expression\.Sun\.Leo/))
+    expect(phrase(/expression\.Sun\.Leo/)).toHaveAttribute('aria-pressed', 'true')
+    expect(lies(container).sort()).toEqual(['Sun', soleil.sign_id, String(soleil.house)].sort())
+    // Dit en toutes lettres, avec les règles, pour qui ne voit pas la roue.
+    expect(portrait()).toHaveTextContent(`Surligné sur la roue : Soleil, Lion et maison ${soleil.house}.`)
+    expect(portrait()).toHaveTextContent('sign.Leo.operation, point.Sun.function')
+    expect(within(detail()).getByRole('heading', { name: 'Phrase du portrait' })).toBeInTheDocument()
+    await utilisateur.click(phrase(/expression\.Sun\.Leo/))
+    expect(lies(container)).toEqual([])
+  })
+
+  it('FR-12 : au clavier, une phrase d’aspect surligne ses deux points et sa corde', async () => {
+    const { container, utilisateur, scenario } = monter()
+    const [aspect] = scenario.aspects
+    phrase(new RegExp(aspect.aspect_id)).focus()
+    await utilisateur.keyboard('{Enter}')
+    expect(lies(container)).toEqual(
+      expect.arrayContaining([aspect.first, aspect.second, aspect.aspect_id]),
+    )
+  })
+
+  it('FR-12 : un facteur masqué est dit « non dessiné », et le filtre ne change pas', async () => {
+    const { container, utilisateur } = monter()
+    await utilisateur.click(screen.getByText('Filtres de la roue'))
+    await utilisateur.click(screen.getByRole('checkbox', { name: 'Soleil' }))
+    await utilisateur.click(phrase(/expression\.Sun\.Leo/))
+    expect(portrait()).toHaveTextContent('Non dessiné dans cet affichage : Soleil.')
+    expect(container.querySelector('[data-astre-id="Sun"]')).toBeNull()
+  })
+
+  it('FR-12 : sans heure, ni maison ni angle surligné', async () => {
+    const { container, utilisateur } = monter(
+      signeSolaire([{ signe: 'Leo' }], { time_status: 'unknown', local_time_kind: 'unknown' }),
+    )
+    await utilisateur.click(phrase(/expression\.Sun\.Leo/))
+    expect(lies(container).sort()).toEqual(['Leo', 'Sun'])
+  })
+
+  it('FR-12, FR-14 : une phrase ramène la roue aux 13 signes ; le témoin efface la phrase', async () => {
+    const { container, utilisateur } = monter()
+    await choisirTemoin(utilisateur)
+    await utilisateur.click(phrase(/expression\.Sun\.Leo/))
+    expect(container.querySelectorAll('.roue [data-sign-id]')).toHaveLength(13)
+    await choisirTemoin(utilisateur)
+    expect(lies(container)).toEqual([])
+    expect(phrase(/expression\.Sun\.Leo/)).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('FR-19 : une phrase bloquée est comptée avec sa raison ; ce qui manque est dit', () => {
+    monter()
+    const tensions = within(portrait()).getByRole('region', { name: 'Tensions' })
+    expect(tensions).toHaveTextContent(/Une phrase bloquée par le contrôle, non affichée : la réserve/)
+    expect(within(tensions).queryByRole('button')).toBeNull()
+    expect(portrait()).toHaveTextContent(
+      'Absent ou incomplet à ce jour dans le référentiel : le sens des aspects et le domaine des maisons.',
+    )
+    expect(portrait()).toHaveTextContent('Non établi avec cette saisie : Ascendant B et le signe (Lune).')
+    expect(portrait()).toHaveTextContent('assembleur-d-essai')
+  })
+
+  it('FR-18 : le portrait porte « proposition symbolique », même en attente ou en panne', () => {
+    for (const etat of [null, { erreur: 'Panne d’essai.' }]) {
+      const { unmount } = render(<Montage resultat={COMPLET()} portrait={etat} />)
+      expect(portrait()).toHaveTextContent('proposition symbolique')
+      expect(within(portrait()).queryByRole('button')).toBeNull()
+      expect(tableau(/Positions/)).toBeInTheDocument()
+      unmount()
+    }
   })
 })

@@ -64,3 +64,4 @@ La forme du passage est fixe elle aussi : la condition en tête s'il en faut une
 ## Conséquences
 - Rien n'est servi ni affiché : l'API et l'interface ne changent pas.
 - Les relations entre signes portent la mention `sign_relations.caveat` parmi leurs manques, et leur passage est bloqué tant que la réserve du PRD n'est pas reprise (0017). Un portrait n'aura donc ni tension ni ressource avant cela.
+- **Complété par la décision 0019 (lot 4)** : le portrait est servi et affiché ; le vérificateur admet l'étiquette « fonction examinée » devant la fonction d'un astre.

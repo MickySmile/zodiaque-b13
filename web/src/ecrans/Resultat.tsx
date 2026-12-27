@@ -14,6 +14,7 @@ import type { AstreRoue } from '../roue/RoueB13.tsx'
 import { BandeauStatut } from '../statut/BandeauStatut.tsx'
 import type { Affichage } from './affichage.ts'
 import { Explorateur } from './Explorateur.tsx'
+import type { EtatPortrait } from './Portrait.tsx'
 
 interface Props {
   resultat: SunSignResult
@@ -21,6 +22,7 @@ interface Props {
   roue: WheelData | null
   /** Fiches du référentiel ; `null` tant qu'elles ne sont pas lues. */
   fiches: Signs | null
+  portrait: EtatPortrait
   /** Rappel de la saisie, pour contrôle. */
   resume: string
   affichage: Affichage
@@ -79,6 +81,7 @@ export function Resultat({
   resultat,
   roue,
   fiches,
+  portrait,
   resume,
   affichage,
   onAffichage,
@@ -352,7 +355,7 @@ export function Resultat({
             ? []
             : [
                 { niveau: 'convention' as const, objet: 'aspects, orbes et accents pondérés' },
-                { niveau: 'interpretation' as const, objet: 'lecture du panneau de détail' },
+                { niveau: 'interpretation' as const, objet: 'portrait et lecture du panneau de détail' },
               ]),
         ]}
       />
@@ -415,6 +418,7 @@ export function Resultat({
             resultat={resultat}
             roue={roue}
             fiches={fiches}
+            portrait={portrait}
             resume={resume}
             affichage={affichage}
             onAffichage={onAffichage}
@@ -445,8 +449,9 @@ export function Resultat({
           </p>
         )}
         <p>
-          Aucune synthèse de personnalité n’est rédigée. La lecture proposée pour un signe est dans sa
-          fiche, à lire comme une proposition symbolique :{' '}
+          Aucune description de votre personnalité : le portrait et les fiches sont des propositions
+          symboliques.{ambigu && ' Gardez une occurrence pour lire le portrait.'} À lire pour chaque
+          signe :{' '}
           {signesCites.map((id, rang) => (
             <span key={id}>
               {rang > 0 && ', '}

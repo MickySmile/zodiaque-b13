@@ -204,6 +204,47 @@ export interface SunSignResult {
   manifest: Manifest
 }
 
+/** FR-12 : une phrase vérifiée du portrait, avec ses règles et les facteurs à surligner. */
+export interface PortraitPassage {
+  passage_id: string
+  claim_id: string
+  text: string
+  placements: { point: string; sign_id: string | null; house: number | null }[]
+  aspect_id: string | null
+  rule_refs: string[]
+  provenance: Provenance[]
+  input_status: 'stable' | 'conditional'
+  epistemic_status: 'symbolic_proposal'
+}
+
+export type PortraitSectionId =
+  | 'threads'
+  | 'expression'
+  | 'emotional_life'
+  | 'communication'
+  | 'relationships'
+  | 'action'
+  | 'aspirations'
+  | 'tensions'
+  | 'introspection'
+
+export interface PortraitScenario {
+  fold: number
+  sections: { section_id: PortraitSectionId; passages: PortraitPassage[] }[]
+  /** FR-19 : passages refusés par le vérificateur ; leur texte n'est jamais rendu. */
+  blocked: { passage_id: string; section_id: string; claim_id: string; codes: string[] }[]
+  missing: string[]
+  caveats: string[]
+  conditional: boolean
+}
+
+export interface PortraitResult {
+  data_status: DataStatus
+  scenarios: PortraitScenario[]
+  timezone_caveat: string | null
+  manifest: Manifest
+}
+
 export interface CalendarEntry {
   sign_id: string
   boundary_deg: number

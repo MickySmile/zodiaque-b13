@@ -92,6 +92,60 @@
   text-align: left;
 }
 
+/* Portrait (FR-12) : la roue reste en vue pendant la lecture, quand la largeur le permet. */
+.colonne-lecture {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  .carte-roue {
+    position: sticky;
+    top: 0;
+  }
+}
+
+.portrait h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.phrases {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phrase {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--badge-rayon);
+  background: var(--badge-3-fond);
+  color: var(--badge-3-texte);
+  text-align: left;
+}
+
+.phrase:hover {
+  border-color: var(--badge-3-texte);
+}
+
+.phrase[aria-pressed="true"] {
+  border: 1px solid var(--accent-selection);
+  border-left-width: 0.5rem;
+}
+
+.phrase-sources {
+  padding: 0.5rem 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.phrase-sources p {
+  margin: 0 0 0.25rem;
+}
+
 /* Piste Suisse : fond blanc, noir, filet épais, dans les deux thèmes. L'accent marque une
    différence, jamais un signe, et ne la porte jamais seul : le texte la dit. */
 .comparateur {

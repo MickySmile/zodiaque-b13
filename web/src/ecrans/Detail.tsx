@@ -4,6 +4,7 @@ import type { CleAngle } from '../astres.ts'
 import { degres, degresPresDesBornes, enumerer, instantLisible } from '../formats.ts'
 import { wrap } from '../roue/geometrie.ts'
 import type { Affichage } from './affichage.ts'
+import type { Facteur } from './Portrait.tsx'
 
 interface Props {
   resultat: SunSignResult
@@ -12,6 +13,8 @@ interface Props {
   /** Fiches du référentiel ; `null` tant qu'elles ne sont pas lues. */
   fiches: Signs | null
   affichage: Affichage
+  /** Facteurs de la phrase choisie dans le portrait (FR-12). */
+  phrase?: Facteur[]
   onSelection: (cle: string | null) => void
 }
 
@@ -26,7 +29,7 @@ const ANGLE_OPPOSE: Record<CleAngle, CleAngle> = {
  * FR-11 : tout ce qui se rapporte à l'élément choisi. Trois blocs séparés : les valeurs, la
  * raison du classement avec les identifiants des règles, puis la lecture symbolique.
  */
-export function Detail({ resultat, scenario, roue, fiches, affichage, onSelection }: Props) {
+export function Detail({ resultat, scenario, roue, fiches, affichage, phrase, onSelection }: Props) {
   const { selection, decoupage, objetsMasques } = affichage
   const temoin = decoupage === 'temoin'
   const secteurs: Sector[] = temoin ? roue.witness_signs : roue.signs
@@ -341,6 +344,17 @@ export function Detail({ resultat, scenario, roue, fiches, affichage, onSelectio
           '',
         )}
         {regles('aspect_ruleset_version')}
+      </>
+    )
+  } else if (phrase) {
+    contenu = (
+      <>
+        <h3>Phrase du portrait</h3>
+        <p>
+          Ses facteurs : {new Intl.ListFormat('fr').format([...new Set(phrase.map(({ texte }) => texte))])}.
+          Les règles qui l’autorisent sont sous la phrase.
+        </p>
+        <p className="aide">Référentiel B13 — proposition symbolique, pas une mesure.</p>
       </>
     )
   } else {

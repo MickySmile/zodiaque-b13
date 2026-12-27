@@ -7,6 +7,7 @@ import type {
   BirthRequest,
   Calendar,
   PlaceSearch,
+  PortraitResult,
   Signs,
   SunSignResult,
   TimezoneLookup,
@@ -70,6 +71,7 @@ export const api = {
   boundaries: () => call<WheelData>('/api/boundaries'),
   signs: () => call<Signs>('/api/signs'),
   sunSign: (birth: BirthRequest) => call<SunSignResult>('/api/sun-sign', birth),
+  portrait: (birth: BirthRequest) => call<PortraitResult>('/api/portrait', birth),
   /** L'année consultée n'est pas une donnée de naissance : elle peut figurer dans l'adresse. */
   calendar: (year: number) => call<Calendar>(`/api/calendar/${year}`),
   searchPlaces: (query: string) => call<PlaceSearch>('/api/places/search', { query }),

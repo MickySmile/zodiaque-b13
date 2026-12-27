@@ -144,8 +144,9 @@ def test_v2_missing_boxes_are_listed_never_filled() -> None:
         assert f"{FRENCH[row.points[0]]}, « Ce qu'on ne doit pas conclure »" in LISTING
 
 
-def test_v2_the_material_is_not_served_nor_displayed_yet() -> None:
-    """Lot 2 : transcription seule. La synthèse (lot 3) attend la relecture du rédacteur."""
+def test_v2_the_material_reaches_the_screen_only_through_the_verifier() -> None:
+    """Lot 4 : l'API et l'interface ne lisent pas cette matière ; elles reçoivent les phrases que
+    `assembly` a fait vérifier (0019)."""
     for folder, pattern in (("api", "*.py"), ("web/src", "*.ts*")):
         for path in (ROOT / folder).rglob(pattern):
             text = path.read_text(encoding="utf-8")

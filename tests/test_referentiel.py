@@ -226,8 +226,8 @@ def test_referentiel_reader_has_no_sign_specific_branch() -> None:
 def test_calculation_never_reads_the_symbolic_referentiel() -> None:
     """Le calcul alimente l'interprétation, jamais l'inverse (PRD § 5).
 
-    Depuis la V2, l'interprétation a trois modules ; aucun autre ne les nomme (0018)."""
-    symbolic = {"referentiel", "portrait", "verifier"}
+    Depuis la V2, l'interprétation a quatre modules ; aucun autre ne les nomme (0018, 0019)."""
+    symbolic = {"referentiel", "portrait", "verifier", "assembly"}
     modules = [m for m in (ROOT / "moteur").glob("*.py") if m.stem not in symbolic]
     assert len(modules) > 10
     for module in modules:

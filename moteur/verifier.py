@@ -35,6 +35,7 @@ class Links:
 
     neutral: Collection[str]
     conditional: Collection[str]  # exigées par une lecture conditionnelle
+    function: str = ""  # étiquette admise devant la fonction d'un astre, et là seulement
 
 
 @dataclass(frozen=True)
@@ -96,7 +97,9 @@ def _any(phrases: Iterable[str]) -> str:
     return "(?i:" + ("|".join(map(re.escape, ordered)) or "(?!)") + ")"
 
 
-def _factor(placed: PlacedPoint, claim: Claim, referentiel: Referentiel) -> tuple[str, str]:
+def _factor(
+    placed: PlacedPoint, claim: Claim, referentiel: Referentiel, links: Links
+) -> tuple[str, str]:
     """L'astre avec tout son placement, dans sa casse ; puis sa fonction, juste après lui.
 
     « Soleil et Mars en Sagittaire » ne dit pas où est le Soleil : l'astre seul n'est pas admis.
@@ -108,7 +111,8 @@ def _factor(placed: PlacedPoint, claim: Claim, referentiel: Referentiel) -> tupl
         name += f" en maison {ROMAN[placed.house - 1]}"
     rows = referentiel.interpretation.point_functions.rows
     own = [r.reread for r in rows if placed.point in r.points and r.reread in claim.function]
-    return rf"{re.escape(name)}(?!\w)", rf"[\s:,(«]*{_any(own)}(?!\w)"
+    label = rf"(?:{_any([links.function])}[\s:«]*)?" if links.function else ""
+    return rf"{re.escape(name)}(?!\w)", rf"[\s:,(«]*{label}{_any(own)}(?!\w)"
 
 
 def _form(claim: Claim, factors: Sequence[tuple[str, str]], kind: str, links: Links) -> str:
@@ -144,7 +148,7 @@ def _check(
     if RELATION_CAVEAT in claim.missing:
         yield "reserve_absente", RELATION_CAVEAT  # condition posée par la décision 0017
 
-    factors = [_factor(placed, claim, referentiel) for placed in claim.placements]
+    factors = [_factor(placed, claim, referentiel, links) for placed in claim.placements]
     expected = {
         placed.point: f"{name}(?:{function})?"
         for placed, (name, function) in zip(claim.placements, factors, strict=True)

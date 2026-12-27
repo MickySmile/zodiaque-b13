@@ -17,6 +17,7 @@ import type {
   DataStatus,
   OptionalPointName,
   Place,
+  PortraitResult,
   Scenario,
   Sector,
   SheetEntry,
@@ -419,6 +420,68 @@ export function signeSolaire(
   }
 }
 
+/**
+ * Portrait d'essai : des phrases de remplissage, reliées aux facteurs du premier scénario. Le
+ * Soleil avec sa maison, le premier aspect, et une relation bloquée comme la rend l'API.
+ */
+export function portraitEssai(resultat: SunSignResult = signeSolaire([{ signe: 'Leo' }])): PortraitResult {
+  const [theme] = resultat.scenarios
+  const facteur = (point: string) => {
+    const corps = theme.bodies.find(({ body }) => body === point)
+    const { sign_id } = corps ?? theme.angles.ascendant!
+    return { point, sign_id, house: corps?.house ?? null }
+  }
+  const phrase = (section: string, nom: string, points: string[], aspect_id: string | null) => ({
+    passage_id: `${section}.${nom}`,
+    claim_id: nom,
+    text: `Phrase d’essai ${nom}.`,
+    placements: points.map(facteur),
+    aspect_id,
+    rule_refs: ['sign.Leo.operation', 'point.Sun.function'],
+    provenance: ['C' as const],
+    input_status: 'stable' as const,
+    epistemic_status: 'symbolic_proposal' as const,
+  })
+  const [aspect] = theme.aspects
+  return {
+    data_status: resultat.data_status,
+    scenarios: [
+      {
+        fold: theme.fold,
+        sections: [
+          { section_id: 'threads', passages: [] },
+          {
+            section_id: 'expression',
+            passages: [
+              phrase('expression', 'expression.Sun.Leo', ['Sun'], null),
+              phrase(
+                'expression',
+                `expression.${aspect.aspect_id}`,
+                [aspect.first, aspect.second],
+                aspect.aspect_id,
+              ),
+            ],
+          },
+          { section_id: 'tensions', passages: [] },
+        ],
+        blocked: [
+          {
+            passage_id: 'tensions.synthesis.resource.Leo-Vir',
+            section_id: 'tensions',
+            claim_id: 'synthesis.resource.Leo-Vir',
+            codes: ['reserve_absente'],
+          },
+        ],
+        missing: ['aspect.square.meaning', 'house.3.domain', 'natal.ascendant', 'natal.Moon.sign_id'],
+        caveats: ['Réserve d’essai.'],
+        conditional: false,
+      },
+    ],
+    timezone_caveat: null,
+    manifest: { ...resultat.manifest, text_generator_version: 'assembleur-d-essai' },
+  }
+}
+
 /** Calendrier d'essai : 13 entrées espacées de 28 jours, sans rapport avec le ciel. */
 export function calendrier(annee = 2000, statut: DataStatus = 'synthetic'): Calendar {
   const depart = Date.UTC(annee, 0, 10, 2, 3, 4)
@@ -555,6 +618,7 @@ export function clientEssai(remplacements: Partial<Api> = {}): Api {
     boundaries: async () => roue(),
     signs: async () => fiches(),
     sunSign: async () => signeSolaire([{ signe: 'Leo' }]),
+    portrait: async () => portraitEssai(),
     calendar: async (annee) => calendrier(annee),
     searchPlaces: async () => ({
       places: [LIEU_FICTIF],

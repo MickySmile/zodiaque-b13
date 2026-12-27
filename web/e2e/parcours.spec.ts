@@ -309,6 +309,59 @@ test.describe('V1 « Mon thème B13 »', () => {
     await page.screenshot({ path: `${CAPTURES}theme-1280-sombre.png`, fullPage: true })
   })
 
+  test('FR-12, FR-19 : portrait — chaque phrase a ses règles et surligne ses facteurs, au clavier', async ({
+    page,
+  }) => {
+    const { date_local, time_local } = F5.cases.ordinary.birth
+    const reponse = page.waitForResponse('**/api/portrait')
+    await saisir(page, { date: date_local, heure: time_local.slice(0, 5) })
+    const [recu] = (await (await reponse).json()).scenarios
+    interface Phrase {
+      text: string
+      rule_refs: string[]
+      placements: { point: string }[]
+    }
+    const phrases: Phrase[] = recu.sections.flatMap((s: { passages: Phrase[] }) => s.passages)
+    const portrait = page.getByRole('region', { name: 'Portrait B13' })
+    const boutons = portrait.locator('button.phrase')
+    await expect(boutons).toHaveCount(phrases.length)
+    expect(phrases.length).toBeGreaterThan(10)
+    await expect(portrait.getByText(/proposition symbolique/)).toBeVisible()
+    for (const [rang, phrase] of phrases.entries()) {
+      await boutons.nth(rang).focus()
+      await page.keyboard.press('Enter')
+      await expect(boutons.nth(rang)).toHaveAttribute('aria-pressed', 'true')
+      await expect(boutons.nth(rang)).toHaveText(phrase.text)
+      await expect(portrait.getByText(phrase.rule_refs.join(', '))).toBeVisible()
+      for (const { point } of phrase.placements) {
+        await expect(
+          page.locator(`.roue [data-astre-id="${point}"], .roue [data-angle="${point}"]`),
+        ).toHaveAttribute('data-lie', 'true')
+      }
+    }
+    // Sur grand écran, la roue reste en vue pendant la lecture de la dernière phrase.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await boutons.last().scrollIntoViewIfNeeded()
+    await expect(page.locator('.carte-roue .roue svg')).toBeInViewport({ ratio: 0.8 })
+    for (const largeur of LARGEURS) {
+      await page.setViewportSize({ width: largeur, height: 900 })
+      await sansViolation(page)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        ),
+      ).toBe(false)
+      await page.screenshot({ path: `${CAPTURES}portrait-${largeur}-clair.png`, fullPage: true })
+    }
+    // Petit écran : la roue est hors de vue, un bouton y mène.
+    await portrait.getByRole('button', { name: 'Voir la roue' }).click()
+    await expect(page.getByRole('region', { name: 'Roue', exact: true })).toBeFocused()
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await passerEnSombre(page)
+    await sansViolation(page)
+    await page.screenshot({ path: `${CAPTURES}portrait-1280-sombre.png`, fullPage: true })
+  })
+
   test('FR-16, FR-17 : exports SVG, PNG et PDF, puis session enregistrée et rouverte', async ({
     page,
   }) => {

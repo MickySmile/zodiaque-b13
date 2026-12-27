@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
-import type { AnglePoint, Signs, SunSignResult, WheelData } from '../api/types.ts'
+import type { AnglePoint, PortraitPassage, Signs, SunSignResult, WheelData } from '../api/types.ts'
 import {
   ANGLES,
   ASTRES,
@@ -21,6 +21,8 @@ import type { Affichage } from './affichage.ts'
 import { basculer } from './affichage.ts'
 import { Comparateur } from './Comparateur.tsx'
 import { Detail } from './Detail.tsx'
+import { Portrait } from './Portrait.tsx'
+import type { EtatPortrait, Facteur } from './Portrait.tsx'
 import './explorateur.css'
 
 const CIBLES = {
@@ -37,6 +39,7 @@ interface Props {
   resultat: SunSignResult
   roue: WheelData
   fiches: Signs | null
+  portrait: EtatPortrait
   /** Rappel de la saisie, repris dans les exports. */
   resume: string
   affichage: Affichage
@@ -53,12 +56,14 @@ export function Explorateur({
   resultat,
   roue,
   fiches,
+  portrait,
   resume,
   affichage,
   onAffichage,
   glyphesDisponibles = true,
 }: Props) {
   const dessin = useRef<HTMLDivElement>(null)
+  const carteRoue = useRef<HTMLElement>(null)
   const [scenario] = resultat.scenarios
   const corpsDuTheme = corpsDe(scenario)
   const indisponibles = scenario.optional_points.filter(({ position }) => position === null)
@@ -150,6 +155,35 @@ export function Explorateur({
       famille: aspect.kind,
       extremites: [bout(aspect.first), bout(aspect.second)],
     }))
+
+  /** FR-12 : les facteurs d'une phrase, et si l'affichage courant les dessine. */
+  const facteursDe = (passage: PortraitPassage): Facteur[] => {
+    const aspect = scenario.aspects.find(({ aspect_id }) => aspect_id === passage.aspect_id)
+    return [
+      ...passage.placements.flatMap(({ point, sign_id, house }) => [
+        { cle: bout(point).cle, texte: nomPoint(point), dessine: surLaRoue(point) },
+        ...(sign_id ? [{ cle: `signe:${sign_id}`, texte: nom(sign_id), dessine: !temoin }] : []),
+        ...(house
+          ? [{ cle: `maison:${house}`, texte: `maison ${house}`, dessine: angles !== null }]
+          : []),
+      ]),
+      ...(aspect
+        ? [
+            {
+              cle: `aspect:${aspect.aspect_id}`,
+              texte: `l’aspect ${relation(aspect)}`,
+              dessine: cordes.some(({ id }) => id === aspect.aspect_id),
+            },
+          ]
+        : []),
+    ]
+  }
+  const phrase =
+    portrait !== null && 'portrait' in portrait
+      ? portrait.portrait.scenarios[0].sections
+          .flatMap(({ passages }) => passages)
+          .find(({ passage_id }) => selection === `passage:${passage_id}`)
+      : undefined
 
   const signeDe = (point: AnglePoint) => {
     const { signes, interne } = lire(point)
@@ -249,11 +283,11 @@ export function Explorateur({
                 type="radio"
                 name="decoupage"
                 checked={decoupage === valeur}
-                // Le signe choisi appartient à un découpage : la sélection ne passe pas à l'autre.
+                // Un signe ou une phrase appartient à un découpage : la sélection ne passe pas à l'autre.
                 onChange={() =>
                   changer({
                     decoupage: valeur,
-                    selection: selection?.startsWith('signe:') ? null : selection,
+                    selection: /^(signe|passage):/.test(selection ?? '') ? null : selection,
                   })
                 }
               />
@@ -319,7 +353,7 @@ export function Explorateur({
       </div>
 
       <div className="grille-roue">
-        <section className="carte" aria-label="Roue">
+        <section ref={carteRoue} className="carte carte-roue" aria-label="Roue" tabIndex={-1}>
           <div ref={dessin}>
             <RoueB13
               donnees={roue}
@@ -330,6 +364,7 @@ export function Explorateur({
               angles={angles}
               maisons={angles ? (scenario.houses?.map((maison) => maison.cusp_deg) ?? null) : null}
               selection={selection}
+              surlignes={phrase && facteursDe(phrase).map(({ cle }) => cle)}
               onSelection={choisir}
               glyphesDisponibles={glyphesDisponibles}
             />
@@ -357,32 +392,51 @@ export function Explorateur({
               l’intervalle le sont.
             </p>
           )}
-          <Exports
-            dessin={dessin}
-            nomFichier={temoin ? 'roue-temoin-12x30' : 'roue-b13'}
-            titre={[
-              ...(resultat.title ? [majuscule(resultat.title)] : []),
-              temoin ? 'Témoin 12 × 30°, mêmes positions' : 'Thème B13, 13 signes',
-            ].join(' — ')}
-            temoin={temoin}
-            maisons={angles !== null}
-            reserve={reserve}
-            naissance={`Naissance : ${resume}`}
-            statut={resultat.data_status}
-            secteurs={secteurs}
-            astres={astres}
-            familles={cordes.length > 0 ? FAMILLES.filter(({ famille }) => familleVisible(famille)) : []}
-          />
         </section>
-        <Detail
-          resultat={resultat}
-          scenario={scenario}
-          roue={roue}
-          fiches={fiches}
-          affichage={affichage}
-          onSelection={choisir}
-        />
+        <div className="colonne-lecture">
+          <Detail
+            resultat={resultat}
+            scenario={scenario}
+            roue={roue}
+            fiches={fiches}
+            affichage={affichage}
+            phrase={phrase && facteursDe(phrase)}
+            onSelection={choisir}
+          />
+          <Portrait
+            etat={portrait}
+            facteursDe={facteursDe}
+            selection={selection}
+            // Le portrait se lit dans les 13 signes : une phrase choisie y ramène la roue.
+            onSelection={(cle) =>
+              changer(cle === null ? { selection: null } : { selection: cle, decoupage: 'b13' })
+            }
+            onVoirRoue={() => {
+              carteRoue.current?.scrollIntoView?.()
+              carteRoue.current?.focus({ preventScroll: true })
+            }}
+          />
+        </div>
       </div>
+
+      <section className="carte" aria-label="Exporter la roue">
+        <Exports
+          dessin={dessin}
+          nomFichier={temoin ? 'roue-temoin-12x30' : 'roue-b13'}
+          titre={[
+            ...(resultat.title ? [majuscule(resultat.title)] : []),
+            temoin ? 'Témoin 12 × 30°, mêmes positions' : 'Thème B13, 13 signes',
+          ].join(' — ')}
+          temoin={temoin}
+          maisons={angles !== null}
+          reserve={reserve}
+          naissance={`Naissance : ${resume}`}
+          statut={resultat.data_status}
+          secteurs={secteurs}
+          astres={astres}
+          familles={cordes.length > 0 ? FAMILLES.filter(({ famille }) => familleVisible(famille)) : []}
+        />
+      </section>
 
       {zone(
         `Positions, découpage ${nomDecoupage}`,

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { fiches, roue, signeSolaire } from '../essais/jeux.ts'
+import { fiches, portraitEssai, roue, signeSolaire } from '../essais/jeux.ts'
 import { AFFICHAGE_INITIAL } from './affichage.ts'
 import { Resultat } from './Resultat.tsx'
 
@@ -11,6 +11,7 @@ function monter(resultat = signeSolaire([{ signe: 'Leo', fraction: 0.25 }]), onO
       resultat={resultat}
       roue={roue()}
       fiches={fiches()}
+      portrait={{ portrait: portraitEssai(resultat) }}
       affichage={AFFICHAGE_INITIAL}
       onAffichage={vi.fn()}
       onEnregistrer={vi.fn()}
@@ -241,10 +242,10 @@ describe('écran du résultat', () => {
     expect(screen.getByRole('link', { name: 'tableau des 13 signes' })).toHaveAttribute('href', '#/roue')
   })
 
-  it('aucune synthèse rédigée : le résultat renvoie à la fiche, proposition symbolique', () => {
+  it('aucune description de la personne : le résultat renvoie à la fiche, proposition symbolique', () => {
     monter()
-    const phrase = screen.getByText(/Aucune synthèse de personnalité/)
-    expect(phrase).toHaveTextContent('proposition symbolique')
+    const phrase = screen.getByText(/Aucune description de votre personnalité/)
+    expect(phrase).toHaveTextContent('propositions symboliques')
     expect(screen.getByRole('link', { name: 'fiche Lion' })).toHaveAttribute('href', '#/fiches/Leo')
   })
 

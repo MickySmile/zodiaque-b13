@@ -2,7 +2,8 @@ import type { AspectKind } from '../api/types.ts'
 
 /**
  * Sélection : une seule clé pour toutes les vues (FR-11). « signe:Leo », « astre:Sun »,
- * « angle:ascendant », « maison:3 » ou « aspect:Sun-square-Mars ».
+ * « angle:ascendant », « maison:3 », « aspect:Sun-square-Mars » ou, pour une phrase du portrait
+ * (FR-12), « passage:expression.expression.Sun.Leo ».
  */
 export type Selection = string | null
 

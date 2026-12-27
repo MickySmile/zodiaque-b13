@@ -27,7 +27,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import moteur
 from api import schemas
 from api.catalogue import SIGN_LABELS
-from moteur import natal, passages, places, referentiel
+from moteur import assembly, natal, passages, places, referentiel
 from moteur.boundaries import INTERVAL_POLICY, BoundaryError
 from moteur.civil_time import BirthInput, InputError, NonexistentLocalTime, load_zone
 from moteur.classification import (
@@ -306,6 +306,18 @@ def sun_sign(chart: schemas.ChartRequest) -> dict[str, object]:
     """Thème B13 d'une saisie de naissance : dix objets, angles, maisons, aspects, accents."""
     birth = BirthInput.from_record(chart.model_dump(exclude={"optional_points"}))
     return natal.as_record(natal.sun_sign_chart(birth, optional_points=chart.optional_points))
+
+
+@app.post("/api/portrait", response_model=schemas.PortraitResponse, responses=ERRORS)
+def portrait(chart: schemas.ChartRequest) -> dict[str, Any]:
+    """Portrait B13 (FR-12, FR-19) : phrases assemblées et vérifiées, reliées à leurs facteurs.
+
+    Même saisie que le thème. Les points optionnels n'entrent pas dans le portrait (FR-20).
+    """
+    symbolic = referentiel.load_canonical()
+    birth = BirthInput.from_record(chart.model_dump(exclude={"optional_points"}))
+    record = natal.as_record(natal.sun_sign_chart(birth))
+    return {**assembly.compose(record, symbolic), "data_status": record["data_status"]}
 
 
 @app.get("/api/calendar/{year}", response_model=schemas.CalendarResponse, responses=ERRORS)

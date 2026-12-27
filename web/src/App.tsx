@@ -11,6 +11,7 @@ import { AFFICHAGE_INITIAL } from './ecrans/affichage.ts'
 import type { Affichage } from './ecrans/affichage.ts'
 import { FORMULAIRE_VIDE, resumer } from './ecrans/formulaire.ts'
 import type { Formulaire } from './ecrans/formulaire.ts'
+import type { EtatPortrait } from './ecrans/Portrait.tsx'
 import { telecharger } from './export/fichier.ts'
 import { useGlyphesDisponibles } from './glyphes.ts'
 import { ecrireSession, lireSession } from './session.ts'
@@ -73,6 +74,7 @@ export default function App({ client = api }: { client?: Api }) {
   const [statut, setStatut] = useState<StatutAffiche>('chargement')
   const [session, setSession] = useState<Session | null>(null)
   const [fiches, setFiches] = useState<Signs | null>(null)
+  const [lu, setLu] = useState<{ saisie: BirthRequest; etat: EtatPortrait } | null>(null)
   const [occupe, setOccupe] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
   const glyphes = useGlyphesDisponibles()
@@ -116,6 +118,24 @@ export default function App({ client = api }: { client?: Api }) {
       actif = false
     }
   }, [client, avecResultat])
+
+  // Portrait d'un thème à un seul scénario (FR-12). Sa panne n'empêche pas de lire le thème ; la
+  // saisie dont il vient est gardée avec lui, pour ne jamais le montrer sous un autre thème.
+  const aLire = session?.resultat.scenarios.length === 1 ? session.saisie : null
+  useEffect(() => {
+    if (aLire === null) return
+    let actif = true
+    client.portrait(aLire).then(
+      (portrait) => actif && setLu({ saisie: aLire, etat: { portrait } }),
+      (cause) => {
+        const erreur = cause instanceof ApiError ? cause.message : 'Erreur interne.'
+        if (actif) setLu({ saisie: aLire, etat: { erreur } })
+      },
+    )
+    return () => {
+      actif = false
+    }
+  }, [client, aLire])
 
   // À chaque changement de vue, on revient en haut et le titre reçoit le focus : les lecteurs
   // d'écran l'annoncent. Pas au premier affichage : le focus reste en haut du document.
@@ -217,6 +237,7 @@ export default function App({ client = api }: { client?: Api }) {
           resultat={session.resultat}
           roue={roue}
           fiches={fiches}
+          portrait={lu !== null && lu.saisie === session.saisie ? lu.etat : null}
           affichage={session.affichage}
           onAffichage={(affichage) => setSession({ ...session, affichage })}
           onEnregistrer={() => {

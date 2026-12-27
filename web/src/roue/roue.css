@@ -95,6 +95,11 @@
   pointer-events: none;
 }
 
+.roue .signe[data-lie] .secteur {
+  stroke: var(--accent-selection);
+  stroke-width: 5;
+}
+
 .roue .signe[aria-pressed="true"] .secteur {
   stroke: var(--accent-selection);
   stroke-width: 8;
@@ -286,6 +291,7 @@
 }
 
 .roue .astre[data-lie] .halo,
+.roue .maison[data-lie] .halo,
 .roue .angle[data-lie] .halo {
   stroke: var(--accent-selection);
   stroke-width: 2;
@@ -329,6 +335,16 @@
 
   .roue .nom-angle {
     font-size: 30px;
+  }
+
+  .roue .signe[data-lie] .secteur {
+    stroke-width: 9;
+  }
+
+  .roue .astre[data-lie] .halo,
+  .roue .maison[data-lie] .halo,
+  .roue .angle[data-lie] .halo {
+    stroke-width: 5;
   }
 
   .roue .signe[aria-pressed="true"] .secteur {

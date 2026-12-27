@@ -263,6 +263,31 @@ describe('FR-17 — session enregistrée puis rouverte', () => {
     expect(screen.queryByText(/diffère de celui du fichier/)).toBeNull()
   })
 
+  it('FR-12, FR-17 : une phrase choisie du portrait est retrouvée à la réouverture', async () => {
+    const portrait = vi.fn(clientEssai().portrait)
+    const { container } = render(
+      <App client={clientEssai({ sunSign: async () => calcul, portrait })} />,
+    )
+    const selection = 'passage:expression.expression.Sun.Leo'
+    await choisir(ecrireSession(FORMULAIRE, null, calcul, { ...AFFICHAGE_INITIAL, selection }))
+    expect(await screen.findByRole('button', { name: /expression\.Sun\.Leo/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(container.querySelector('[data-astre-id="Sun"]')).toHaveAttribute('data-lie')
+    expect(portrait).toHaveBeenCalledTimes(1)
+  })
+
+  it('FR-12 : un portrait en panne laisse le thème lisible et dit pourquoi', async () => {
+    const portrait = async () => {
+      throw new ApiError(500, 'calculation_stopped', 'Le calcul s’est arrêté.')
+    }
+    render(<App client={clientEssai({ sunSign: async () => calcul, portrait })} />)
+    await choisir(ecrireSession(FORMULAIRE, null, calcul, AFFICHAGE_INITIAL))
+    expect(await screen.findByText(/Portrait indisponible/)).toHaveTextContent('Le calcul s’est arrêté.')
+    expect(screen.getByRole('table', { name: /^Positions/ })).toBeInTheDocument()
+  })
+
   it('FR-20 : une session d’avant les points optionnels se rouvre sans faux écart', async () => {
     render(<App client={clientEssai({ sunSign: async () => calcul })} />)
     const ancienne = JSON.parse(ecrireSession(FORMULAIRE, null, calcul, affichage))

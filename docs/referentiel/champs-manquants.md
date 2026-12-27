@@ -40,6 +40,9 @@ Deux textes existent dans le PRD, mais le contrôle de vocabulaire du dépôt le
 - **Ressources** : les 12 fiches révisées ont un « noyau conservé » (par exemple, pour le Bélier : « Initiative, décision, affirmation, courage d'essayer »). Micky a décidé qu'il ne tient pas lieu de ressources ; au rédacteur de dire s'il faut les écrire à part.
 - **Inférences interdites** : le PRD en liste cinq pour le Serpentaire. Pour les 12 autres, seule existe la « politique générale » du § 3 de l'onglet Conséquences, transcrite dans `referentiel/regles.yaml`. Deux passages peuvent aider : « Ce qu'il ne faut pas faire » (onglet Conséquences § 6, trois signes) et « Ce qu'on ne doit pas conclure » (§ 8).
 
+## Hors du PRD
+`docs/referentiel/dossier-signes.md` rassemble des sources antiques et modernes sur les 13 signes. C'est une matière première sans autorité, à ne pas transcrire telle quelle.
+
 ## Points à trancher par le rédacteur
 1. **Coquille probable** : onglet Conséquences § 5, Taureau, « appéciation sensorielle ». Elle est transcrite telle quelle et s'affiche ainsi.
 2. **Deux « besoins affectifs » pour le Serpentaire** : « Pouvoir être apprécié sans devoir être indispensable » (§ 1) et « Être apprécié sans devoir réparer, expliquer ou soutenir continuellement » (§ 6). La fiche reprend le § 6 ; la règle structurée du § 12 suit le § 1.

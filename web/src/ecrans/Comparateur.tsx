@@ -4,8 +4,8 @@ import { degres, enumerer } from '../formats.ts'
 
 const CAUSES = [
   ['D', 'découpage', 'l’intervalle change ; c’est la seule cause des différences de ce tableau'],
-  ['S', 'symbolique', 'la définition du signe ; elle s’ajoute dès qu’on lit une fiche B13'],
-  ['Y', 'synthèse', 'l’articulation des facteurs ; aucune synthèse n’est rédigée dans cette version'],
+  ['S', 'symbolique', 'la définition du signe ; elle s’ajoute dès qu’on lit une fiche B13 ou le portrait'],
+  ['Y', 'synthèse', 'l’articulation des facteurs ; le portrait n’est assemblé que dans les 13 signes, il n’est pas comparé ici'],
   ['C', 'conventions de calcul', 'aucune ici : même repère, mêmes positions, mêmes angles'],
 ] as const
 

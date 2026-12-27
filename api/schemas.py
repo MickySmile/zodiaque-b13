@@ -317,6 +317,71 @@ class SunSignResponse(Response):
     manifest: Manifest
 
 
+# --- Portrait -----------------------------------------------------------------------------------
+
+
+class FactorBlock(Response):
+    """FR-12 : un point du thème qui fonde la phrase, à surligner sur la roue."""
+
+    point: str
+    sign_id: str | None  # `null` : signe non établi à cette heure
+    house: HouseNumber | None
+
+
+class PassageBlock(Response):
+    """Une phrase acceptée par le vérificateur, avec les règles et les facteurs qui l'autorisent."""
+
+    passage_id: str
+    claim_id: str
+    text: str
+    placements: Annotated[list[FactorBlock], Field(min_length=1)]
+    aspect_id: str | None
+    rule_refs: Annotated[list[str], Field(min_length=1)]
+    provenance: list[Literal["H", "M", "C"]]
+    input_status: Literal["stable", "conditional"]
+    epistemic_status: Literal["symbolic_proposal"]
+
+
+class SectionBlock(Response):
+    section_id: Literal[
+        "threads",
+        "expression",
+        "emotional_life",
+        "communication",
+        "relationships",
+        "action",
+        "aspirations",
+        "tensions",
+        "introspection",
+    ]
+    passages: list[PassageBlock]
+
+
+class BlockedPassage(Response):
+    """FR-19 : un passage refusé. Son texte n'est jamais rendu, seulement la raison."""
+
+    passage_id: str
+    section_id: str
+    claim_id: str
+    codes: Annotated[list[str], Field(min_length=1)]
+
+
+class PortraitScenario(Response):
+    fold: int
+    sections: list[SectionBlock]
+    blocked: list[BlockedPassage]
+    missing: list[str]  # données et textes du référentiel qui manquent à ce portrait
+    caveats: list[str]
+    conditional: bool
+
+
+class PortraitResponse(Response):
+    data_status: DataStatus
+    scenarios: list[PortraitScenario]
+    timezone_caveat: str | None
+    manifest: Manifest
+
+
 # --- Calendrier ---------------------------------------------------------------------------------
 
 

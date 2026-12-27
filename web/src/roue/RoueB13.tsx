@@ -61,6 +61,8 @@ interface Props {
   maisons?: readonly number[] | null
   /** Clé « signe:… », « astre:… », « angle:… », « maison:… » ou « aspect:… ». */
   selection?: string | null
+  /** FR-12 : facteurs d'une phrase du portrait, à surligner ensemble ; mêmes clés. */
+  surlignes?: readonly string[]
   /** Sans cette fonction, les éléments sont des images nommées, pas des boutons. */
   onSelection?: (cle: string | null) => void
   /** Faux si la police des glyphes n'a pas pu être chargée : repli sur les identifiants. */
@@ -133,6 +135,7 @@ export function RoueB13({
   angles = null,
   maisons = null,
   selection = null,
+  surlignes = [],
   onSelection,
   glyphesDisponibles = true,
 }: Props) {
@@ -169,7 +172,8 @@ export function RoueB13({
   const repere = (cle: string) => ({ tabIndex: 0, ...interactif(cle) })
   // Un aspect choisi met en évidence ses deux points ; un point choisi, ses aspects (FR-11).
   const choisi = aspects.find(({ id }) => selection === `aspect:${id}`)
-  const lie = (cle: string) => choisi?.extremites.some((bout) => bout.cle === cle) || undefined
+  const lie = (cle: string) =>
+    choisi?.extremites.some((bout) => bout.cle === cle) || surlignes.includes(cle) || undefined
 
   return (
     <figure className="roue">
@@ -223,6 +227,7 @@ export function RoueB13({
               key={signe.sign_id}
               className="signe"
               data-sign-id={signe.sign_id}
+              data-lie={lie(`signe:${signe.sign_id}`)}
               aria-label={nom}
               {...interactif(`signe:${signe.sign_id}`)}
             >
@@ -253,7 +258,7 @@ export function RoueB13({
                 key={signe.sign_id}
                 className="nom"
                 data-nom-de={signe.sign_id}
-                data-choisi={selection === `signe:${signe.sign_id}`}
+                data-choisi={selection === `signe:${signe.sign_id}` || lie(`signe:${signe.sign_id}`) === true}
               >
                 <text className="glyphe" x={place.glyphe.x.toFixed(3)} y={place.glyphe.y.toFixed(3)}>
                   {glyphe}
@@ -305,6 +310,7 @@ export function RoueB13({
                   key={rang}
                   className="maison"
                   data-maison={rang + 1}
+                  data-lie={lie(`maison:${rang + 1}`)}
                   {...repere(`maison:${rang + 1}`)}
                   aria-label={`Maison ${rang + 1} : de ${degres(cuspide)} à ${degres(suivante)}`}
                 >
@@ -341,7 +347,7 @@ export function RoueB13({
                   key={id}
                   className={`aspect ${famille}`}
                   data-aspect-id={id}
-                  data-lie={extremites.some((bout) => bout.cle === selection) || undefined}
+                  data-lie={extremites.some((bout) => bout.cle === selection) || lie(`aspect:${id}`)}
                   aria-label={nom}
                   {...repere(`aspect:${id}`)}
                 >
