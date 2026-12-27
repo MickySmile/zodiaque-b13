@@ -32,14 +32,14 @@
 | sao-paulo-ete-austral | 23 | 23 / 23 | 0 | 1046 | 2 |
 | ushuaia-sud | 16 | 16 / 16 | 0 | 834 | 1 |
 | tokyo-soir | 19 | 19 / 19 | 0 | 947 | 2 |
-| paris-ete, heure à ± 2 h | 55 | 55 / 55 | 39 | 2362 | 1 |
+| paris-ete, heure à ± 2 h | 52 | 52 / 52 | 36 | 2227 | 1 |
 | paris-ete, heure inconnue | 20 | 20 / 20 | 6 | 925 | 1 |
 | heure ambiguë | 20 | 20 / 20 | 8 | 1049 | 2 |
 | heure ambiguë | 20 | 20 / 20 | 8 | 1029 | 2 |
 
 « Heure ambiguë » donne deux portraits, un par occurrence. Toutes les phrases bloquées le sont pour la même raison : elles portent une relation entre deux signes, et la réserve du PRD sur ces relations n'est pas encore au référentiel (décision 0017).
 
-L'annexe § I vise 1 000 à 1 500 mots. Heure connue, le portrait en compte 834 à 1 186 : huit thèmes sur dix sont dans la cible, les deux autres un peu en dessous. Avec une heure à ± 2 h, il en compte 2 362, car chaque signe possible a sa lecture : au-dessus de la cible.
+L'annexe § I vise 1 000 à 1 500 mots. Heure connue, le portrait en compte 834 à 1 186 : huit thèmes sur dix sont dans la cible, les deux autres un peu en dessous. Avec une heure à ± 2 h, il en compte 2 227, car chaque signe possible a sa lecture : au-dessus de la cible. Ce cas comptait 55 phrases et 2 362 mots avant la décision 0021 (27/12/2026), qui ne lit plus une planète lente en aspect avec un signe incertain.
 
 ## 3. Ce qui manque au portrait
 

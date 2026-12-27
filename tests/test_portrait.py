@@ -277,8 +277,33 @@ def test_fr_19_slow_planets_never_speak_alone() -> None:
     assert "natal.Jupiter-opposition-Pluto" in plan().set_aside
 
 
-def test_fr_19_uncertain_sign_or_house_gives_distinct_conditional_claims() -> None:
+def test_fr_19_a_slow_planet_is_not_read_with_an_uncertain_sign() -> None:
+    """Décision 0021, option B : l'aspect est écarté, et dit écarté."""
+    claim_id, aspect_id = "emotional_life.Moon-sextile-Uranus", "natal.Moon-sextile-Uranus"
     theme = scenario()
+    assert claim_id in {claim.claim_id for claim in plan(theme).claims}
+    assert aspect_id not in plan(theme).set_aside
+    theme["bodies"][1]["possible_signs"] = ["Ari", "Tau"]
+    portrait = plan(theme)
+    assert claim_id not in {claim.claim_id for claim in portrait.claims}
+    assert aspect_id in portrait.set_aside
+    assert any(c.claim_id.startswith("emotional_life.Moon.") for c in portrait.claims)
+    # Ascendant incertain face à Uranus : le cas de l'heure à ± 2 h.
+    theme = scenario(ascendant=wrap(SKY["Uranus"] + 120))
+    assert "expression.Uranus-trine-ascendant" in {c.claim_id for c in plan(theme).claims}
+    theme["angles"]["ascendant"]["possible_signs"] = ["Leo", "Vir"]
+    portrait = plan(theme)
+    assert "natal.Uranus-trine-ascendant" in portrait.set_aside
+    assert not any(
+        c.aspect and "ascendant" in c.claim_id
+        for c in portrait.claims
+        if {p.point for p in c.placements} & set(CONTEXT)
+    )
+
+
+def test_fr_19_uncertain_sign_or_house_gives_distinct_conditional_claims() -> None:
+    # La Lune en trigone à Vénus : un aspect entre objets rapides reste lu (0021).
+    theme = scenario({**SKY, "Moon": wrap(SKY["Venus"] - 120)})
     moon = theme["bodies"][1]
     moon.update(possible_signs=["Ari", "Tau"], house=None, possible_houses=[8, 9])
     portrait = plan(theme)
@@ -293,6 +318,7 @@ def test_fr_19_uncertain_sign_or_house_gives_distinct_conditional_claims() -> No
     # Aucun signe n'est retenu en silence pour une maison ou un aspect.
     signless = [c for c in portrait.claims if c.kind in ("house", "aspect")]
     moons = [p for c in signless for p in c.placements if p.point == "Moon"]
+    assert "emotional_life.Moon-trine-Venus" in {c.claim_id for c in signless}
     assert len(moons) > 2 and all(placed.sign_id is None for placed in moons)
     # La synthèse ne s'appuie que sur le certain.
     for claim in portrait.claims:

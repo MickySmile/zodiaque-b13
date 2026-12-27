@@ -339,7 +339,7 @@ def _aspect_claims(
     claims = []
     for aspect in scenario["aspects"]:
         ends = (aspect["first"], aspect["second"])
-        if not _significant(ends):
+        if not _significant(ends, points):
             continue
         ends = tuple(sorted(ends, key=_ORDER.__getitem__))
         draft = _Draft()
@@ -365,10 +365,15 @@ def _aspect_claims(
     return claims
 
 
-def _significant(ends: tuple[str, str]) -> bool:
-    """Deux fonctions définies ; une planète lente seulement avec un objet rapide ou l'Ascendant."""
-    slow = any(end in CONTEXT for end in ends)
-    return all(end in _ORDER for end in ends) and (not slow or any(end in FAST for end in ends))
+def _significant(ends: tuple[str, str], points: Mapping[str, Mapping[str, Any]]) -> bool:
+    """Deux fonctions définies ; une planète lente seulement avec un objet rapide ou l'Ascendant,
+    et jamais si un signe est incertain : sa fonction, commune aux trois, serait prêtée à une (0021)."""
+    if not all(end in _ORDER for end in ends):
+        return False
+    if not any(end in CONTEXT for end in ends):
+        return True
+    certain = all(len(points[end]["possible_signs"]) == 1 for end in ends)
+    return certain and any(end in FAST for end in ends)
 
 
 def _weight(claims: Iterable[Claim]) -> float:
@@ -520,7 +525,7 @@ def _plan(
         + tuple(
             f"natal.{aspect['aspect_id']}"
             for aspect in scenario["aspects"]
-            if not _significant((aspect["first"], aspect["second"]))
+            if not _significant((aspect["first"], aspect["second"]), points)
         ),
         missing=tuple(sorted({ref for claim in claims for ref in claim.missing} | absent)),
         conditional=scenario["conditional"],

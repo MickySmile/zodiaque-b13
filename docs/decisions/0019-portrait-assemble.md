@@ -1,7 +1,7 @@
 # 0019 · Un portrait assemblé, sans modèle de langage
 
 - Date : 21/12/2026
-- Statut : **principe retenu**, à la demande de Micky (« Je veux que tu fasses le lot 4 aussi »), en réponse à la question posée sur le point 2 de la décision 0016. **Les 14 formules de liaison sont validées par Micky le 21/12/2026** (tableau plus bas). **Lot 4 validé par Micky le 27/12/2026.** Reste ouvert : le point 8 (Uranus, Neptune et Pluton), décision 0021.
+- Statut : **principe retenu**, à la demande de Micky (« Je veux que tu fasses le lot 4 aussi »), en réponse à la question posée sur le point 2 de la décision 0016. **Les 14 formules de liaison sont validées par Micky le 21/12/2026** (tableau plus bas). **Lot 4 validé par Micky le 27/12/2026.** Le point 8 (Uranus, Neptune et Pluton) est tranché par la décision 0021, option B, le 27/12/2026.
 
 ## Contexte
 Le lot 3 donne des propositions et un vérificateur (0018). Le lot 4 en fait un texte à l'écran, relié à la roue (FR-12), sans qu'aucune phrase échappe au contrôle (FR-19).
@@ -14,7 +14,7 @@ Le lot 3 donne des propositions et un vérificateur (0018). Le lot 4 en fait un 
 5. **Route `POST /api/portrait`**, à part du thème : si elle tombe en panne, le thème reste lisible. Même saisie, dans le corps de la requête ; rien n'est gardé.
 6. **À l'écran**, chaque phrase est un bouton. Elle surligne ses astres, signes, maisons, angle et aspect ; la liste est aussi écrite sous la phrase, avec les règles. Un facteur masqué ou non dessiné est annoncé, et le filtre n'est pas modifié. Une phrase ramène la roue aux 13 signes, car le témoin n'a pas de portrait.
 7. **Heure ambiguë** : l'API donne deux portraits ; l'écran attend que l'occurrence soit choisie, comme pour le reste du thème.
-8. **Uranus, Neptune et Pluton** : le PRD leur donne une seule fonction pour les trois. Un aspect ne la prête donc pas à l'un d'eux ; ses deux fonctions ne sont alors pas citées. Exception : si un signe est incertain, le vérificateur exige les fonctions (0018), et le registre commun réapparaît. **À trancher par Micky** : options dans la décision 0021.
+8. **Uranus, Neptune et Pluton** : le PRD leur donne une seule fonction pour les trois. Un aspect ne la prête donc pas à l'un d'eux ; ses deux fonctions ne sont alors pas citées. Exception : si un signe est incertain, le vérificateur exige les fonctions (0018), et le registre commun réapparaissait. **Tranché par la décision 0021** : un tel aspect n'est plus lu.
 9. **Le vérificateur admet une étiquette de plus**, « fonction examinée », et seulement devant la fonction d'un astre. Sans elle, « en maison VIII (les conditions symboliques de sécurité…) » semblait définir la maison.
 10. **Ce qui manque est dit**, sans rien écrire à la place : sens des aspects, domaines des maisons, ressources, réserve sur les relations.
 

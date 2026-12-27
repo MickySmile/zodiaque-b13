@@ -120,10 +120,15 @@ def test_fr_19_a_function_shared_by_three_planets_is_not_lent_to_one() -> None:
     (row,) = (r for r in BOOK.interpretation.point_functions.rows if len(r.points) > 1)
     assert set(row.points) == {"Uranus", "Neptune", "Pluto"} and row.reread is not None
     shared = row.reread[1:].rstrip(".")
-    found = [
-        p for p in passages(written()) if {q["point"] for q in p["placements"]} & {*row.points}
-    ]
-    assert found and all(shared not in passage["text"] for passage in found)
+    # Garde de l'assemblage ; que le portrait n'en lise plus au signe incertain se teste à part
+    # (test_portrait, 0021).
+    for case in CASES.values():
+        found = [
+            p
+            for p in passages(written(case()))
+            if {q["point"] for q in p["placements"]} & {*row.points}
+        ]
+        assert found and all(shared not in passage["text"] for passage in found)
 
 
 def test_fr_19_the_label_is_admitted_only_before_the_function_of_its_point() -> None:

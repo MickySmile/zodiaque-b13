@@ -82,15 +82,15 @@ def _factor(
 
 def _functions(claim: Claim, referentiel: Referentiel) -> dict[str, str]:
     """Fonction de chaque astre. Le PRD en écrit une seule pour Uranus, Neptune et Pluton : un
-    aspect ne la prête pas à l'un des trois, sauf si un signe incertain oblige à la dire (0018)."""
+    aspect ne la prête pas à l'un des trois. Le portrait n'en lit aucun si un signe est incertain,
+    là où le vérificateur exigerait les fonctions (0021)."""
     points = {placed.point for placed in claim.placements}
     rows = [
         row
         for row in referentiel.interpretation.point_functions.rows
         if points & set(row.points) and row.reread in claim.function
     ]
-    certain = all(placed.sign_id is not None for placed in claim.placements)
-    if claim.aspect is not None and certain and any(len(row.points) > 1 for row in rows):
+    if claim.aspect is not None and any(len(row.points) > 1 for row in rows):
         return {}
     return {point: row.reread for row in rows for point in row.points if row.reread}
 
