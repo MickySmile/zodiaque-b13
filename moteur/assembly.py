@@ -3,19 +3,23 @@
 Chaque proposition de `portrait` donne une phrase ou deux : ses facteurs, ses textes transcrits,
 et les formules de `liaisons.toml` entre eux. Le vérificateur relit tout ; un passage qu'il refuse
 est rendu sans son texte, avec la raison.
+
+Lot 5 (décision 0022, option C) : chaque texte, formule de liaison comprise, prend l'une de ses
+formes relues (`referentiel/variantes.yaml`), tirée de l'empreinte de la saisie et de sa clé.
 """
 
 from __future__ import annotations
 
+import hashlib
 import tomllib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 from moteur.portrait import CORE, Claim, PlacedPoint, Portrait, build
-from moteur.referentiel import Referentiel
+from moteur.referentiel import Referentiel, Variants
 from moteur.verifier import ASPECTS, POINTS, ROMAN, Links, Passage, verify
 
 PHRASES_FILE = Path(__file__).with_name("liaisons.toml")
@@ -27,6 +31,12 @@ INTROSPECTION = "introspection"
 _NAMES = {point: name for name, point in POINTS.items()}
 _ASPECT_NAMES = {kind: name for name, kind in ASPECTS.items()}
 _ARTICLES = {"Sun": "le ", "Moon": "la ", "ascendant": "l'"}
+
+Choose = Callable[[str], str]
+
+
+def _same(text: str) -> str:
+    return text
 
 
 @dataclass(frozen=True)
@@ -42,8 +52,14 @@ class Phrases:
     def neutral(self) -> tuple[str, ...]:
         return (*self.texts.values(), *self.kinds.values())
 
-    def links(self) -> Links:
-        return Links(neutral=self.neutral(), conditional=(self.condition,), function=self.function)
+    def chosen(self, choose: Choose) -> Phrases:
+        return Phrases(
+            version=self.version,
+            condition=choose(self.condition),
+            function=choose(self.function),
+            texts={key: choose(text) for key, text in self.texts.items()},
+            kinds={key: choose(text) for key, text in self.kinds.items()},
+        )
 
 
 @cache
@@ -52,6 +68,31 @@ def load_phrases() -> Phrases:
     if tuple(phrases.texts) != TEXTS or tuple(phrases.kinds) != KINDS:
         raise ValueError("liaisons.toml : une formule attendue manque, ou une autre est en trop")
     return phrases
+
+
+def links(referentiel: Referentiel) -> Links:
+    """Les formules admises par le vérificateur : chacune sous toutes ses formes relues."""
+    phrases, forms = load_phrases(), referentiel.variants.forms
+    return Links(
+        neutral=tuple(form for text in phrases.neutral() for form in forms(text)),
+        conditional=forms(phrases.condition),
+        function=forms(phrases.function),
+    )
+
+
+def _chooser(seed: str, variants: Variants) -> Choose:
+    """Une forme par texte, tirée de l'empreinte de la saisie et de la clé du texte : une même
+    saisie donne toujours le même texte, et deux textes ne suivent pas toujours le même rang."""
+
+    def choose(text: str) -> str:
+        found = variants.find(text)
+        if found is None:
+            return text
+        key, forms = found
+        digest = hashlib.sha256(f"{seed}|{key}".encode()).digest()
+        return forms[int.from_bytes(digest[:8], "big") % len(forms)]
+
+    return choose
 
 
 def _upper(text: str) -> str:
@@ -95,8 +136,8 @@ def _functions(claim: Claim, referentiel: Referentiel) -> dict[str, str]:
     return {point: row.reread for row in rows for point in row.points if row.reread}
 
 
-def _factors(claim: Claim, referentiel: Referentiel, label: str) -> str:
-    functions = _functions(claim, referentiel)
+def _factors(claim: Claim, referentiel: Referentiel, label: str, choose: Choose) -> str:
+    functions = {point: choose(text) for point, text in _functions(claim, referentiel).items()}
     items = [_factor(placed, functions, referentiel, label) for placed in claim.placements]
     if claim.aspect is not None:
         return f" en {_ASPECT_NAMES[claim.aspect.kind]} avec ".join(items)
@@ -107,9 +148,11 @@ def _quoted(texts: Sequence[str]) -> str:
     return " ; ".join(f"« {_bare(text)} »" for text in texts)
 
 
-def _text(claim: Claim, referentiel: Referentiel, phrases: Phrases, chapter: str) -> str:
+def _text(
+    claim: Claim, referentiel: Referentiel, phrases: Phrases, chapter: str, choose: Choose
+) -> str:
     """Les facteurs, puis chaque texte de la proposition derrière sa formule."""
-    opening = _factors(claim, referentiel, phrases.function)
+    opening = _factors(claim, referentiel, phrases.function, choose)
     if claim.input_status == "conditional":
         opening = f"{phrases.condition}, {opening}"
     context = "aspect" if claim.kind == "aspect" else "house"
@@ -120,7 +163,7 @@ def _text(claim: Claim, referentiel: Referentiel, phrases: Phrases, chapter: str
         "tension": claim.tension,
         "question": claim.question,
     }
-    given = {name: texts for name, texts in values.items() if texts}
+    given = {name: tuple(map(choose, texts)) for name, texts in values.items() if texts}
     if claim.kind == "placement":
         if chapter == INTROSPECTION:
             question = _quoted(given.pop("question"))
@@ -149,13 +192,15 @@ def _sections(portrait: Portrait) -> list[tuple[str, tuple[str, ...]]]:
 def _scenario(
     record: Mapping[str, Any], portrait: Portrait, rank: int, referentiel: Referentiel
 ) -> dict[str, Any]:
-    phrases = load_phrases()
+    original = load_phrases()
+    choose = _chooser(str(record["manifest"].get("chart_input_hash") or ""), referentiel.variants)
+    phrases = original.chosen(choose)
     claims = {claim.claim_id: claim for claim in portrait.claims}
     drafts = {
         section_id: [
             Passage(
                 f"{section_id}.{claim_id}",
-                _text(claims[claim_id], referentiel, phrases, section_id),
+                _text(claims[claim_id], referentiel, phrases, section_id, choose),
                 claim_id,
                 claims[claim_id].rule_refs,
             )
@@ -167,7 +212,7 @@ def _scenario(
         [passage for group in drafts.values() for passage in group],
         record,
         referentiel,
-        phrases.links(),
+        links(referentiel),
         scenario=rank,
     )
     accepted = set(report.accepted)
@@ -180,7 +225,14 @@ def _scenario(
             {
                 "section_id": section_id,
                 "passages": [
-                    _passage(passage, claims[passage.claim_id])
+                    _passage(
+                        passage,
+                        claims[passage.claim_id],
+                        passage.text
+                        != _text(
+                            claims[passage.claim_id], referentiel, original, section_id, _same
+                        ),
+                    )
                     for passage in group
                     if passage.passage_id in accepted
                 ],
@@ -206,8 +258,9 @@ def _scenario(
     }
 
 
-def _passage(passage: Passage, claim: Claim) -> dict[str, Any]:
-    """FR-12 : la phrase, avec les facteurs à surligner et les règles qui l'autorisent."""
+def _passage(passage: Passage, claim: Claim, reworded: bool) -> dict[str, Any]:
+    """FR-12 : la phrase, avec les facteurs à surligner et les règles qui l'autorisent.
+    `reviewed_rewording` : la phrase cite au moins une variante relue (décision 0022)."""
     aspect = claim.aspect_refs[0].removeprefix("natal.") if claim.aspect_refs else None
     return {
         "passage_id": passage.passage_id,
@@ -219,13 +272,15 @@ def _passage(passage: Passage, claim: Claim) -> dict[str, Any]:
         "provenance": list(claim.provenance),
         "input_status": claim.input_status,
         "epistemic_status": claim.epistemic_status,
+        "reviewed_rewording": reworded,
     }
 
 
 def compose(record: Mapping[str, Any], referentiel: Referentiel) -> dict[str, Any]:
     """Le portrait d'un thème (`natal.as_record`), un texte par scénario, vérifié."""
     portraits = build(record, referentiel)
-    versions = {**portraits[0].versions, "text_generator_version": load_phrases().version}
+    generator = f"{load_phrases().version}+{referentiel.variants.version}"
+    versions = {**portraits[0].versions, "text_generator_version": generator}
     return {
         "scenarios": [
             _scenario(record, portrait, rank, referentiel)

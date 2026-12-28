@@ -333,37 +333,105 @@ sign_placements:
     status: missing
 house_domains:
   '1':
-    status: missing
+    status: transcribed
+    text: Ce qui se joue en son nom propre, avant tout rôle partagé
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '2':
-    status: missing
+    status: transcribed
+    text: Les ressources, ce que l'on possède et l'usage que l'on en fait
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '3':
-    status: missing
+    status: transcribed
+    text: L'entourage proche, les échanges courants et ce qui se transmet au quotidien
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '4':
-    status: missing
+    status: transcribed
+    text: Le foyer, les origines et ce qui assure une continuité
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '5':
-    status: missing
+    status: transcribed
+    text: La création, le plaisir et les liens d'affection que l'on choisit
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '6':
-    status: missing
+    status: transcribed
+    text: Les tâches, les services rendus et l'organisation du quotidien
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '7':
-    status: missing
+    status: transcribed
+    text: Les échanges et les engagements réciproques
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '8':
-    status: missing
+    status: transcribed
+    text: Les ressources communes, les dépendances et les responsabilités partagées
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '9':
-    status: missing
+    status: transcribed
+    text: La transmission d'une vision, l'étude et le rapport à ce qui est lointain
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '10':
-    status: missing
+    status: transcribed
+    text: L'action publique, la compétence et ce dont on répond devant les autres
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '11':
-    status: missing
+    status: transcribed
+    text: Le collectif, les amitiés et les projets partagés
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
   '12':
-    status: missing
+    status: transcribed
+    text: Le retrait, la mise à distance et ce qui se joue à l'écart des regards
+    source: docs/prd/06-maisons-aspects.md § 2
+    provenance:
+    - C
 aspect_meanings:
   conjunction:
-    status: missing
+    status: transcribed
+    text: Un même point d'exercice, où chacune peut renforcer l'autre ou se fondre en elle
+    source: docs/prd/06-maisons-aspects.md § 3
+    provenance:
+    - C
   sextile:
-    status: missing
+    status: transcribed
+    text: Un écart modéré, où chacune peut prendre appui sur l'autre ou l'ignorer
+    source: docs/prd/06-maisons-aspects.md § 3
+    provenance:
+    - C
   square:
-    status: missing
+    status: transcribed
+    text: Un croisement, où chacune peut solliciter l'autre ou s'y heurter
+    source: docs/prd/06-maisons-aspects.md § 3
+    provenance:
+    - C
   trine:
-    status: missing
+    status: transcribed
+    text: Un écart large, où chacune peut prolonger l'autre ou s'en remettre à elle sans examen
+    source: docs/prd/06-maisons-aspects.md § 3
+    provenance:
+    - C
   opposition:
-    status: missing
+    status: transcribed
+    text: Un vis-à-vis, où chacune peut éclairer l'autre ou lui faire contrepoids
+    source: docs/prd/06-maisons-aspects.md § 3
+    provenance:
+    - C

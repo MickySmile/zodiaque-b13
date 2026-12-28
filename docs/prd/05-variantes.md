@@ -10,7 +10,7 @@ Cet onglet donne deux variantes relues à chaque texte que le portrait peut cite
 | --- | --- |
 | Moyen de production | Rédaction par Claude (claude-opus-5-5), 28/12/2026, sans source extérieure : reformulation des seuls textes d'origine |
 | Relecture | Micky, 28/12/2026 (« Je confirme les relectures, tout est bon ») |
-| Version de l'onglet | b13_variants_v1 |
+| Version de l'onglet | b13_variants_v2 |
 | Textes couverts | 116 : 85 du référentiel b13_symbolic_v1-t3, 14 formules de liaison, 17 domaines de maison et sens d'aspect (onglet 06) |
 
 Chaque variante est une **proposition symbolique**, une clé de lecture et pas une description des personnes. Elle garde la provenance H, M ou C de son texte d'origine et porte la marque « reformulation relue ».
@@ -40,7 +40,7 @@ Une ligne laissée sans ses deux variantes garde sa seule forme d'origine : l'on
 | `sign.Vir.operation` | Ajuster | Mettre au point | Rectifier avec justesse |
 | `sign.Lib.operation` | Rendre réciproque | Équilibrer l'échange | Faire place à la réciprocité |
 | `sign.Sco.operation` | Mettre au jour et traverser | Révéler et passer de l'autre côté | Faire apparaître et franchir |
-| `sign.Oph.operation` | Exercer une capacité en restant corrigible | Mettre en œuvre un savoir-faire en acceptant d'être corrigé | Agir avec compétence tout en restant révisable |
+| `sign.Oph.operation` | Exercer une capacité en restant corrigible | Mettre en œuvre un savoir-faire en acceptant la correction | Agir avec compétence tout en restant révisable |
 | `sign.Sgr.operation` | Orienter | Donner une direction | Indiquer un cap |
 | `sign.Cap.operation` | Structurer dans la durée | Bâtir sur le long terme | Organiser pour que cela tienne |
 | `sign.Aqr.operation` | Reconfigurer le collectif | Réorganiser le commun | Redessiner l'organisation du groupe |

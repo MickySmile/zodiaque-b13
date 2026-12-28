@@ -104,7 +104,7 @@ def test_fr_19_an_uncertain_reading_opens_with_its_condition() -> None:
     states = {passage["input_status"] for passage in passages(item)}
     assert states == {"stable", "conditional"}
     for passage in passages(item):
-        opened = passage["text"].startswith(condition)
+        opened = any(passage["text"].startswith(form) for form in BOOK.variants.forms(condition))
         assert opened == (passage["input_status"] == "conditional"), passage["text"]
 
 
@@ -135,8 +135,8 @@ def test_fr_19_the_label_is_admitted_only_before_the_function_of_its_point() -> 
     theme, name = scenario(ascendant=None), "communication.Mercury.Vir"
     claim = plan(theme).claim(name)
     assert claim is not None
-    links = assembly.load_phrases().links()
-    of_mercury, label = claim.function[0], links.function
+    links = assembly.links(BOOK)
+    of_mercury, label = claim.function[0], assembly.load_phrases().function
     for text, accepted in (
         (f"Mercure en Vierge ({label} : {of_mercury})", True),
         (f"Mercure en Vierge ({label})", False),
@@ -166,8 +166,9 @@ def test_fr_19_the_thirteen_signs_get_the_same_sentence() -> None:
                 for name in ("operation", "resources", "tensions", "introspection_question")
             ),
         ):
-            assert value is not None and value.strip("« ».") in text
-            text = text.replace(value.strip("« »."), "…")
+            assert value is not None
+            (form,) = [f for f in BOOK.variants.forms(value) if f.strip("« ».") in text]
+            text = text.replace(form.strip("« »."), "…")
         shapes.add(text)
     assert len(shapes) == 1
 
@@ -196,7 +197,8 @@ def test_fr_19_two_occurrences_give_two_portraits() -> None:
 
 def test_fr_19_what_is_missing_and_what_holds_the_reading_is_said() -> None:
     item = written(scenario(ascendant=None))
-    assert {"natal.ascendant", "natal.houses", "aspect.square.meaning"} <= set(item["missing"])
+    assert {"natal.ascendant", "natal.houses"} <= set(item["missing"])
+    assert not [ref for ref in item["missing"] if ref.startswith(("house.", "aspect."))]
     assert BOOK.interpretation.point_functions.caveat in item["caveats"]
 
 
@@ -221,7 +223,8 @@ def test_fr_19_link_phrases_claim_nothing() -> None:
 
 def test_fr_19_the_manifest_names_the_generator_and_the_rules() -> None:
     manifest = assembly.compose(record(scenario()), BOOK)["manifest"]
-    assert manifest["text_generator_version"] == assembly.load_phrases().version
+    generator = f"{assembly.load_phrases().version}+{BOOK.variants.version}"
+    assert manifest["text_generator_version"] == generator
     assert manifest["symbolic_ruleset_version"] == BOOK.version
     assert manifest["synthesis_ruleset_version"] == "b13_portrait_rules_v1"
 
@@ -242,7 +245,9 @@ def test_fr_19_a_text_added_later_reaches_the_portrait() -> None:
         "forbidden_inferences": BOOK.sheet("Oph").forbidden_inferences,
     }
     sheets = tuple(sheet.model_copy(update=filled) for sheet in BOOK.sheets)
-    book = BOOK.model_copy(update={"interpretation": block, "sheets": sheets})
+    # Sans variantes : le texte ajouté doit paraître tel quel.
+    plain = BOOK.variants.model_copy(update={"texts": {}})
+    book = BOOK.model_copy(update={"interpretation": block, "sheets": sheets, "variants": plain})
     (item,) = assembly.compose(record(scenario()), book)["scenarios"]
     assert {code for blocked in item["blocked"] for code in blocked["codes"]} <= {"reserve_absente"}
     mercury = next(p for p in passages(item) if p["claim_id"] == "communication.Mercury.Vir")

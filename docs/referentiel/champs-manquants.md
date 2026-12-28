@@ -1,6 +1,6 @@
 # Textes manquants du référentiel B13 — pour le rédacteur du référentiel
 
-État au 27/12/2026, référentiel `b13_symbolic_v1-t3`. Cette liste sort du référentiel lui-même (`referentiel/signes/*.yaml` et `referentiel/interpretation.yaml`) : des tests vérifient qu'elle lui correspond.
+État au 28/12/2026, référentiel `b13_symbolic_v1-t4`. Cette liste sort du référentiel lui-même (`referentiel/signes/*.yaml` et `referentiel/interpretation.yaml`) : des tests vérifient qu'elle lui correspond.
 
 Une rubrique est « manquante » quand le PRD ne donne aucun texte sous ce nom pour ce signe. Rien n'a été écrit à sa place : l'application affiche « non rédigé à ce jour ».
 
@@ -11,8 +11,7 @@ Depuis l'onglet « Fiches développées des 12 signes » (PRD 0.5, `docs/prd/04-
 ## Matière de la synthèse (portrait, V2)
 Le portrait (FR-19) en dépend ; décision 0017.
 
-- **12 domaines de maison** : le PRD situe une lecture dans « le domaine de la maison », mais n'en définit aucun. Il ne donne que deux mots en passant, « domaine relationnel » pour VII (onglet Serpentaire § 7) et « transmission » pour IX (§ 10). Il donne seulement les questions des cuspides en Serpentaire.
-- **5 sens d'aspect** : conjonction, sextile, carré, trigone, opposition. Le PRD donne leurs angles et leurs orbes, pas leur lecture.
+- **Domaines de maison et sens d'aspect : écrits.** Les 12 domaines et les 5 sens viennent de l'onglet « Domaines de maison et sens d'aspect » (PRD 0.6, `docs/prd/06-maisons-aspects.md`), proposition contemporaine (C), transcrits au lot 5.
 - **12 séries de lectures par signe** : seul le Serpentaire a une lecture par objet (11) et une question par cuspide (12). Elles ne servent pas au portrait tant que les 12 autres signes n'ont pas les leurs. L'onglet Conséquences (§ 8, situation 2) donne aussi 8 placements conservés, dans sept autres signes, sous une autre forme (continuité, révision) : ils ne sont pas transcrits, mais peuvent servir de point de départ.
 
 Deux textes existent dans le PRD, mais le contrôle de vocabulaire du dépôt les refuse. Ils sont laissés de côté, sans réécriture :

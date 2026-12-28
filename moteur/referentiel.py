@@ -45,6 +45,7 @@ DIGEST_FILE = "EMPREINTE"
 SCHEMA_FILE = Path("schema") / "fiche.schema.json"
 RULES_FILE = "regles.yaml"
 INTERPRETATION_FILE = "interpretation.yaml"
+VARIANTS_FILE = "variantes.yaml"
 
 Provenance = Literal[
     "H", "M", "C"
@@ -347,6 +348,51 @@ class Interpretation(_Strict):
         }
 
 
+class Variant(_Strict):
+    """Un texte d'origine et ses deux reformulations relues (décision 0022, option C)."""
+
+    original: Text
+    variants: tuple[Text, Text]
+
+    @model_validator(mode="after")
+    def _distinct(self) -> Variant:
+        forms = (self.original, *self.variants)
+        if len(set(forms)) != len(forms) or any("|" in form or "\n" in form for form in forms):
+            raise ValueError("trois formes distinctes, chacune sur une ligne, sans barre verticale")
+        return self
+
+
+class Variants(_Strict):
+    """Variantes relues : chacune garde la provenance de son original et porte `label`.
+
+    Une ligne dont l'original n'est plus un texte cité par le moteur ne sert jamais : son texte
+    garde sa seule forme d'origine."""
+
+    schema_version: Literal[1]
+    version: Text
+    label: Literal["reformulation relue"]
+    source: Text
+    texts: dict[str, Variant]
+
+    @model_validator(mode="after")
+    def _one_row_per_original(self) -> Variants:
+        originals = [row.original for row in self.texts.values()]
+        if len(originals) != len(set(originals)):
+            raise ValueError("deux lignes de variantes pour le même texte d'origine")
+        return self
+
+    def find(self, text: str) -> tuple[str, tuple[str, ...]] | None:
+        """La clé d'un texte et ses formes admises, l'original en premier ; `None` sans variante."""
+        for key, row in self.texts.items():
+            if row.original == text:
+                return key, (row.original, *row.variants)
+        return None
+
+    def forms(self, text: str) -> tuple[str, ...]:
+        found = self.find(text)
+        return (text,) if found is None else found[1]
+
+
 class Referentiel(_Strict):
     """Le référentiel chargé : sa version, ses 13 fiches dans l'ordre du cercle, ses règles."""
 
@@ -355,6 +401,7 @@ class Referentiel(_Strict):
     sheets: tuple[SignSheet, ...]
     rules: CommonRules
     interpretation: Interpretation
+    variants: Variants
 
     def sheet(self, sign_id: str) -> SignSheet:
         for sheet in self.sheets:
@@ -403,7 +450,12 @@ def _sheet_files(folder: Path) -> list[Path]:
 
 def _content_files(folder: Path) -> list[Path]:
     """Les fichiers dont le contenu fait le référentiel : fiches, règles, matière de synthèse."""
-    return [*_sheet_files(folder), folder / RULES_FILE, folder / INTERPRETATION_FILE]
+    return [
+        *_sheet_files(folder),
+        folder / RULES_FILE,
+        folder / INTERPRETATION_FILE,
+        folder / VARIANTS_FILE,
+    ]
 
 
 def digest(folder: Path = REFERENTIEL) -> str:
@@ -448,12 +500,14 @@ def load(folder: Path = REFERENTIEL) -> Referentiel:
             sheets.append(sheet)
         rules = CommonRules.model_validate(_read_yaml(folder / RULES_FILE))
         interpretation = Interpretation.model_validate(_read_yaml(folder / INTERPRETATION_FILE))
+        variants = Variants.model_validate(_read_yaml(folder / VARIANTS_FILE))
         return Referentiel(
             version=version,
             sha256=sha256,
             sheets=tuple(sheets),
             rules=rules,
             interpretation=interpretation,
+            variants=variants,
         )
     except ValidationError as error:
         # Seul le nombre de défauts sort : le détail reste dans l'exception d'origine.

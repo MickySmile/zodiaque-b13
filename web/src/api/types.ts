@@ -215,6 +215,8 @@ export interface PortraitPassage {
   provenance: Provenance[]
   input_status: 'stable' | 'conditional'
   epistemic_status: 'symbolic_proposal'
+  /** Marque « reformulation relue » : la phrase cite une variante relue (décision 0022). */
+  reviewed_rewording: boolean
 }
 
 export type PortraitSectionId =

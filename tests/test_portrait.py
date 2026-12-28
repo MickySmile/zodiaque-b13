@@ -188,6 +188,8 @@ def test_fr_19_every_text_comes_from_the_referentiel_and_every_gap_is_listed() -
     allowed |= {row.reread for row in BOOK.interpretation.point_functions.rows}
     allowed |= {BOOK.interpretation.point_functions.caveat}
     allowed |= {BOOK.interpretation.sign_relations.closing}
+    for block in (BOOK.interpretation.house_domains, BOOK.interpretation.aspect_meanings):
+        allowed |= {text for entry in block.values() for text in entry.strings()}
     for row in BOOK.interpretation.sign_relations.rows:
         allowed |= {row.affinity, row.tension}
     portrait = plan()
@@ -195,10 +197,8 @@ def test_fr_19_every_text_comes_from_the_referentiel_and_every_gap_is_listed() -
         assert set(claim.texts()) <= allowed
         assert set(claim.missing) <= set(portrait.missing)
         assert not set(claim.missing) & set(claim.rule_refs)
-    house = next(body["house"] for body in scenario()["bodies"] if body["body"] == "Mercury")
     mercury = portrait.claim("communication.Mercury.Vir")
-    assert mercury is not None
-    assert set(mercury.missing) == {f"house.{house}.domain"}
+    assert mercury is not None and mercury.missing == ()  # domaines de maison écrits (onglet 06)
 
 
 @pytest.mark.parametrize("sign_id", EXPECTED_ORDER)

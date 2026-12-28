@@ -80,6 +80,29 @@ def test_v2_the_twelve_sign_relations_are_the_rows_of_the_prd() -> None:
     assert reserve and block.caveat == (None if refused(reserve) else reserve)
 
 
+def test_v2_house_domains_and_aspect_meanings_are_the_rows_of_the_prd() -> None:
+    """Lot 5 : les 17 textes de l'onglet « Domaines de maison et sens d'aspect », proposition C."""
+    for block, prefix, suffix, header in (
+        (
+            MATERIAL.house_domains,
+            "house",
+            "domain",
+            ("Clé", "Texte proposé", "Ancrage dans le PRD", "Sujet traditionnel écarté"),
+        ),
+        (
+            MATERIAL.aspect_meanings,
+            "aspect",
+            "meaning",
+            ("Clé", "Angle (annexe § E)", "Texte proposé"),
+        ),
+    ):
+        (source,) = {entry.source for entry in block.values()}
+        column = header.index("Texte proposé")
+        expected = {row[0].strip("`"): row[column] for row in rows(cited(source), *header)}
+        assert {f"{prefix}.{key}.{suffix}": entry.text for key, entry in block.items()} == expected
+        assert all(entry.provenance == ("C",) for entry in block.values())
+
+
 def test_v2_placements_are_the_rows_of_the_prd() -> None:
     transcribed = [item for item in MATERIAL.sign_placements.values() if item.readings]
     (block,) = transcribed
@@ -134,10 +157,7 @@ def test_v2_application_order_is_the_line_of_the_prd() -> None:
 def test_v2_missing_boxes_are_listed_never_filled() -> None:
     missing = MATERIAL.missing()
     assert len(missing["sign_placements"]) == 12
-    assert len(missing["house_domains"]) == 12
-    assert len(missing["aspect_meanings"]) == 5
-    assert "**12 domaines de maison**" in LISTING
-    assert "**5 sens d'aspect**" in LISTING
+    assert missing["house_domains"] == missing["aspect_meanings"] == ()  # onglet 06, lot 5
     assert "**12 séries de lectures par signe**" in LISTING
     withheld = [row for row in MATERIAL.point_functions.rows if row.not_to_conclude is None]
     for row in withheld:
@@ -190,7 +210,7 @@ def test_v2_loader_reads_an_untouched_copy(tmp_path: Path) -> None:
         lambda data: data["sign_relations"].pop("caveat"),
         lambda data: data["sign_placements"]["Oph"]["cusp_questions"].pop(),
         lambda data: data["house_domains"].pop("12"),
-        lambda data: data["house_domains"]["3"].update(text="Texte sans source"),
+        lambda data: data["house_domains"]["3"].pop("source"),
         lambda data: data.update(element="feu"),
     ],
     ids=[

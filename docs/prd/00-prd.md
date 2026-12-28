@@ -4,7 +4,7 @@
 
 2026-11-15 · Micky
 
-**Statut** : Brouillon · **Version** : 0.5 · **Propriétaire** : Micky
+**Statut** : Brouillon · **Version** : 0.6 · **Propriétaire** : Micky
 
 ## 1. Résumé
 

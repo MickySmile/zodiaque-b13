@@ -35,7 +35,9 @@ class Links:
 
     neutral: Collection[str]
     conditional: Collection[str]  # exigées par une lecture conditionnelle
-    function: str = ""  # étiquette admise devant la fonction d'un astre, et là seulement
+    function: Collection[
+        str
+    ] = ()  # étiquette admise devant la fonction d'un astre, et là seulement
 
 
 @dataclass(frozen=True)
@@ -110,12 +112,29 @@ def _factor(
     if placed.house is not None:
         name += f" en maison {ROMAN[placed.house - 1]}"
     rows = referentiel.interpretation.point_functions.rows
-    own = [r.reread for r in rows if placed.point in r.points and r.reread in claim.function]
-    label = rf"(?:{_any([links.function])}[\s:«]*)?" if links.function else ""
+    own = [
+        form
+        for r in rows
+        if placed.point in r.points and r.reread in claim.function
+        for form in referentiel.variants.forms(r.reread)
+    ]
+    label = rf"(?:{_any(links.function)}[\s:«]*)?" if links.function else ""
     return rf"{re.escape(name)}(?!\w)", rf"[\s:,(«]*{label}{_any(own)}(?!\w)"
 
 
-def _form(claim: Claim, factors: Sequence[tuple[str, str]], kind: str, links: Links) -> str:
+def _texts(claim: Claim, referentiel: Referentiel) -> list[str]:
+    """Les textes de la proposition hors fonctions, chacun sous ses formes relues (0022)."""
+    return [
+        form
+        for text in claim.texts()
+        if text not in claim.function
+        for form in referentiel.variants.forms(text)
+    ]
+
+
+def _form(
+    claim: Claim, factors: Sequence[tuple[str, str]], kind: str, links: Links, texts: list[str]
+) -> str:
     """La seule forme admise : la condition en tête, chaque facteur une fois et dans l'ordre,
     l'aspect entre eux ou après eux, puis les textes et les liaisons.
 
@@ -132,7 +151,6 @@ def _form(claim: Claim, factors: Sequence[tuple[str, str]], kind: str, links: Li
     if all(placed.sign_id is not None for placed in claim.placements):
         choices.append(sequence([name for name, _ in factors]))
     condition = _any(links.conditional) if claim.input_status == "conditional" else ""
-    texts = [text for text in claim.texts() if text not in claim.function]
     tail = rf"(?:{JOIN}{_any([*texts, *links.neutral])}(?!\w))*"
     return f"{JOIN}{condition}{SAME_SENTENCE}(?:{'|'.join(choices)}){tail}{JOIN}"
 
@@ -159,7 +177,7 @@ def _check(
         kind = expected["aspect"] = rf"(?i:(?:en )?{name})(?!\w)"
     if claim.input_status == "conditional":
         expected["condition"] = _any(links.conditional)
-    texts = [text for text in claim.texts() if text not in claim.function]
+    texts = _texts(claim, referentiel)
     # Une seule lecture, de gauche à droite : ce qu'un texte transcrit contient n'est pas relu.
     allowed = "|".join(
         [_any([*texts, *links.neutral]), *(f"(?P<{key}>{item})" for key, item in expected.items())]
@@ -188,7 +206,7 @@ def _check(
     if (
         not unknown
         and found >= expected.keys()
-        and not re.fullmatch(_form(claim, factors, kind, links), text)
+        and not re.fullmatch(_form(claim, factors, kind, links, texts), text)
     ):
         yield "forme_absente", "facteurs répétés, ou fonction et condition mal placées"
 

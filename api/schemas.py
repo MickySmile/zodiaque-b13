@@ -340,6 +340,8 @@ class PassageBlock(Response):
     provenance: list[Literal["H", "M", "C"]]
     input_status: Literal["stable", "conditional"]
     epistemic_status: Literal["symbolic_proposal"]
+    # Marque « reformulation relue » : la phrase cite une variante relue (décision 0022).
+    reviewed_rewording: bool
 
 
 class SectionBlock(Response):

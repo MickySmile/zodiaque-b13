@@ -441,6 +441,7 @@ export function portraitEssai(resultat: SunSignResult = signeSolaire([{ signe: '
     provenance: ['C' as const],
     input_status: 'stable' as const,
     epistemic_status: 'symbolic_proposal' as const,
+    reviewed_rewording: false,
   })
   const [aspect] = theme.aspects
   return {
