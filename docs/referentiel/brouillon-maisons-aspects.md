@@ -1,6 +1,6 @@
-<!-- Textes rédigés par Claude à la demande de Micky le 28/12/2026 (décision 0017 ; liste dans docs/referentiel/champs-manquants.md). Brouillon, pas un onglet du PRD : Micky le relit, le corrige, puis l'ajoute au PRD pour que le référentiel le transcrive. -->
+<!-- Onglet rédigé par Claude à la demande de Micky, 28/12/2026 ; relu et confirmé par Micky le 28/12/2026. Décision 0017 ; liste des manques dans docs/referentiel/champs-manquants.md. -->
 
-# Domaines de maison et sens d'aspect — brouillon
+# Domaines de maison et sens d'aspect
 
 L'annexe technique (§ I) donne le rôle de chaque composant : la maison est le « Domaine où la lecture se situe », l'aspect la « Relation entre deux fonctions ». Elle donne aussi les angles et les orbes des cinq aspects (§ E). Le PRD ne définit pourtant aucun des douze domaines ni aucun des cinq sens ; il donne seulement « domaine relationnel » pour la maison VII (onglet Serpentaire § 7). Ces 17 textes comblent ce manque.
 
@@ -10,7 +10,7 @@ Chaque texte est une **proposition symbolique**, une clé de lecture et pas une 
 
 ## 1. Méthode
 
-- **Maisons.** Chaque domaine part de la question que le PRD pose pour une maison qui commence en Serpentaire (onglet Serpentaire § 7). Des sujets traditionnels des douze lieux hellénistiques (Valens, Firmicus), il ne garde que ce qui reste compatible avec B13. Le PRD exclut tout ce qui est médical, anatomique ou de fécondité (onglet Conséquences § 3, « Politique générale ») ainsi que toute prédiction (PRD § 3 et § 7, « Aucune affirmation déterministe, médicale ou prédictive »). Le brouillon écarte en plus la mort et la servitude : c'est un choix à valider.
+- **Maisons.** Chaque domaine part de la question que le PRD pose pour une maison qui commence en Serpentaire (onglet Serpentaire § 7). Des sujets traditionnels des douze lieux hellénistiques (Valens, Firmicus), il ne garde que ce qui reste compatible avec B13. Le PRD exclut tout ce qui est médical, anatomique ou de fécondité (onglet Conséquences § 3, « Politique générale ») ainsi que toute prédiction (PRD § 3 et § 7, « Aucune affirmation déterministe, médicale ou prédictive »). L'onglet écarte en plus la mort et la servitude (§ 4, point 3).
 - **Pas d'assimilation signe–maison.** Aucun domaine ne reprend le motif du signe que la tradition associe à la même maison, ni la fonction d'un astre (onglet Conséquences § 3).
 - **Aspects.** Les cinq sens suivent un même moule : un écart, puis ce que chaque fonction peut faire de l'autre, avec un effet possible et un écueil, pour qu'aucun aspect ne se lise comme favorable ou défavorable. L'annexe le demande deux fois : « la couleur distingue des familles, jamais « bon » ou « mauvais » » (§ H) et « Un aspect difficile n'annonce pas un événement malheureux » (§ I). Ptolémée (*Tétrabible* I, 13) dit le trigone et le sextile harmonieux, le carré et l'opposition dysharmonieux, et en tire la raison de la nature des signes, une catégorie que B13 désactive ; ce classement n'est pas repris.
 - **Ce qui ne figure nulle part** : un nom de signe ou d'astre, un élément, une maîtrise, un chiffre, une adresse à la personne, un des trois types de relation entre signes (complémentarité, tension de méthode, relais), qui sont « indépendants de la distance » (onglet Conséquences § 7).
@@ -46,12 +46,12 @@ Chaque texte est une **proposition symbolique**, une clé de lecture et pas une 
 
 ## 4. Points tranchés
 
-Tranchés par Claude le 28/12/2026, à la demande de Micky (« Tranche les trois points des maisons à ma place »). Ils restent soumis à sa relecture du brouillon.
+Tranchés par Claude le 28/12/2026, à la demande de Micky (« Tranche les trois points des maisons à ma place ») ; confirmés par Micky le 28/12/2026.
 
 1. **Maison I et Ascendant : le texte est gardé.** La cuspide I est l'Ascendant, et « on ne compte pas deux fois sa présence » (onglet Serpentaire § 7). Le domaine de la maison I ne redit pas la fonction de l'Ascendant (« La manière d'aborder une situation et d'y prendre place ») : il parle de ce qui se joue en son nom propre. Le moteur ne donne pas de maison à l'Ascendant (`moteur/portrait.py`, `_certain`) : ses phrases ne citent donc jamais ce domaine, et le doublon ne peut pas se produire dans un même passage.
 2. **Maison VII : le groupe nominal du PRD est gardé mot pour mot.** Il vient d'un exemple « À écrire » (onglet Serpentaire § 11) et non d'une définition, mais c'est la seule formule par laquelle le PRD situe une lecture dans cette maison. Le reprendre évite d'écrire un second texte pour la même idée. La source à transcrire est « Serpentaire § 11 ».
 3. **Mort et servitude : elles restent écartées.** Le PRD ne les exclut pas en toutes lettres, mais une maison de la mort tourne vite à la prédiction, et une maison de la servitude à un jugement sur la condition de la personne : deux lectures que le PRD refuse (§ 7, « Aucune affirmation déterministe, médicale ou prédictive » ; annexe § I, « une tension n'est pas un défaut moral »). Les maisons VIII et VI gardent ce que le PRD leur donne : dépendances et responsabilités partagées, tâches et services. Le choix se renverse sans rien casser : il suffirait d'ajouter un mot au texte.
-4. **Variantes.** Les 34 variantes de ces textes sont dans `docs/referentiel/brouillon-variantes.md`, § 7.
+4. **Variantes.** Les 34 variantes de ces textes sont dans l'onglet « Variantes relues des textes du portrait » (`05-variantes.md`), § 7.
 
 ## 5. Sources
 

@@ -1,4 +1,4 @@
-<!-- Variantes rédigées par Claude à la demande de Micky le 28/12/2026, depuis le référentiel b13_symbolic_v1-t3 et moteur/liaisons.toml (décision 0022). Brouillon, pas un onglet du PRD : Micky le relit, le corrige, puis le dépose dans docs/prd/05-variantes.md. -->
+<!-- Onglet rédigé par Claude à la demande de Micky, 28/12/2026 ; relu et confirmé par Micky le 28/12/2026. Décision 0022, option C. -->
 
 # Variantes relues des textes du portrait
 
@@ -9,9 +9,9 @@ Cet onglet donne deux variantes relues à chaque texte que le portrait peut cite
 | Élément | Valeur |
 | --- | --- |
 | Moyen de production | Rédaction par Claude (claude-opus-5-5), 28/12/2026, sans source extérieure : reformulation des seuls textes d'origine |
-| Relecture | *(à faire : Micky, date)* |
-| Version de l'onglet | b13_variants_v1 (proposée) |
-| Textes couverts | 116 : 85 du référentiel b13_symbolic_v1-t3, 14 formules de liaison, 17 domaines de maison et sens d'aspect encore en brouillon |
+| Relecture | Micky, 28/12/2026 (« Je confirme les relectures, tout est bon ») |
+| Version de l'onglet | b13_variants_v1 |
+| Textes couverts | 116 : 85 du référentiel b13_symbolic_v1-t3, 14 formules de liaison, 17 domaines de maison et sens d'aspect (onglet 06) |
 
 Chaque variante est une **proposition symbolique**, une clé de lecture et pas une description des personnes. Elle garde la provenance H, M ou C de son texte d'origine et porte la marque « reformulation relue ».
 
@@ -164,7 +164,7 @@ Une ligne laissée sans ses deux variantes garde sa seule forme d'origine : l'on
 
 ## 7. Domaines de maison et sens d'aspect
 
-Les textes d'origine de cette section ne sont pas encore au PRD : ils viennent du brouillon `docs/referentiel/brouillon-maisons-aspects.md`, en attente de la relecture de Micky. Si Micky les modifie, leurs variantes sont à revoir (règle 6).
+Les textes d'origine de cette section viennent de l'onglet « Domaines de maison et sens d'aspect » (`06-maisons-aspects.md`). S'ils changent, leurs variantes sont à revoir (règle 6).
 
 | Clé | Texte d'origine | Variante 1 | Variante 2 |
 | --- | --- | --- | --- |
