@@ -75,8 +75,8 @@ Proposition, à valider par Micky. Elle sert à la transcription : chaque ligne 
 **Règles d'écriture**, que les tests de transcription contrôleront :
 1. Une variante dit la même chose que son texte d'origine, sans rien ajouter : aucun astre, signe, maison, aspect, événement ni chiffre.
 2. Pas d'adresse à la personne (« tu », « vous »), pas d'affirmation sur elle : le registre reste celui d'une proposition.
-3. Le vocabulaire du projet s'applique : ni « tropical », ni catégorie héritée active (élément, maîtrise, signe opposé par le nom), ni phrase à remplacer de l'onglet Conséquences.
-4. Une variante de formule de liaison garde la place de l'original dans la phrase. Par exemple, `link.condition` ouvre la phrase et `link.kinds.thread` suit la liste des astres.
+3. Le vocabulaire du projet s'applique : ni « tropical », ni catégorie héritée active (élément, modalité, maîtrise, signe opposé par le nom), ni phrase à remplacer de l'onglet Conséquences, ni inférence interdite de la fiche du signe concerné. Un accord ne suppose pas le genre de la personne.
+4. Une variante de formule de liaison garde la place de l'original dans la phrase : `link.condition` ouvre la phrase et précède une virgule ; `link.function` est une étiquette en minuscule, entre parenthèses, avant « : » ; les `link.texts.*` ouvrent une phrase avant « : », et `link.texts.mode` suit un sujet singulier et précède un texte entre guillemets ; `link.kinds.thread` suit un sujet pluriel, de genre quelconque ; `link.kinds.introspection` suit un sujet singulier ; `link.kinds.tension` et `link.kinds.resource` précèdent une virgule et un texte entre guillemets.
 5. Les deux variantes diffèrent entre elles et de l'original. Une case contient un seul texte, sans retour à la ligne ni barre verticale.
 6. Le texte d'origine est recopié à l'identique. Si le référentiel change, la ligne est refusée jusqu'à sa mise à jour : une variante ne survit pas en silence à son original.
 
@@ -110,5 +110,5 @@ L'option C est retenue : son critère est celui du lot 5. Les autres sont gardé
 - **D.** Aucun : la ligne du lot 5 passe au backlog.
 
 ## Conséquences
-- Avec C : aucune dépendance et aucun appel à un modèle, ni dans l'application ni dans le dépôt. Aucun code avant qu'un premier onglet de variantes soit au PRD. Ensuite, comme toujours, les tests d'abord : un test refuse toute variante absente du PRD, et les tests de mutation restent bloquants avec les variantes.
+- Avec C : aucune dépendance et aucun appel à un modèle, ni dans l'application ni dans le dépôt. Aucun code avant qu'un premier onglet de variantes soit au PRD. Ensuite, comme toujours, les tests d'abord : un test refuse toute variante absente du PRD, et les tests de mutation restent bloquants avec les variantes. Deux points du code devront connaître les variantes : `_functions` (`moteur/assembly.py`) retrouve un astre par le texte d'origine de sa fonction, et le vérificateur n'admet que la formule `condition` d'origine.
 - Avec A ou B, l'ajout d'une dépendance demande l'accord de Micky (CLAUDE.md), et `verify` refuse toujours les bibliothèques d'astrologie.
