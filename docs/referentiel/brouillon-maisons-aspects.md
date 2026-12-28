@@ -44,12 +44,14 @@ Chaque texte est une **proposition symbolique**, une clé de lecture et pas une 
 
 « Chacune » renvoie aux deux fonctions nommées juste avant dans la phrase du portrait (« deux fonctions mises en relation »). Ancrage commun : annexe § E (angles), § H et § I (citations du § 1), onglet Conséquences § 7 et § 9 (pas de trigone « par élément », pas d'opposition « par les noms », « voici les fonctions et les modes symboliques mis en relation »).
 
-## 4. Points à trancher par Micky
+## 4. Points tranchés
 
-1. **Maison I et Ascendant.** La cuspide I est l'Ascendant, et « on ne compte pas deux fois sa présence » (onglet Serpentaire § 7). Le domaine de la maison I évite donc de redire la fonction de l'Ascendant (« La manière d'aborder une situation et d'y prendre place ») : il parle de ce qui se joue en son nom propre.
-2. **Maison VII.** Son texte reprend mot pour mot un groupe nominal du PRD, tiré d'un exemple « À écrire » (onglet Serpentaire § 11), pas d'une définition de la maison VII. À garder tel quel ou à reformuler.
-3. **Mort et servitude.** Le PRD ne les exclut pas en toutes lettres ; le brouillon les écarte des maisons VIII et VI.
-4. **Variantes.** Une fois ces textes au PRD, il faudra leurs deux variantes (34 de plus), comme pour les 99 autres (décision 0022).
+Tranchés par Claude le 28/12/2026, à la demande de Micky (« Tranche les trois points des maisons à ma place »). Ils restent soumis à sa relecture du brouillon.
+
+1. **Maison I et Ascendant : le texte est gardé.** La cuspide I est l'Ascendant, et « on ne compte pas deux fois sa présence » (onglet Serpentaire § 7). Le domaine de la maison I ne redit pas la fonction de l'Ascendant (« La manière d'aborder une situation et d'y prendre place ») : il parle de ce qui se joue en son nom propre. Le moteur ne donne pas de maison à l'Ascendant (`moteur/portrait.py`, `_certain`) : ses phrases ne citent donc jamais ce domaine, et le doublon ne peut pas se produire dans un même passage.
+2. **Maison VII : le groupe nominal du PRD est gardé mot pour mot.** Il vient d'un exemple « À écrire » (onglet Serpentaire § 11) et non d'une définition, mais c'est la seule formule par laquelle le PRD situe une lecture dans cette maison. Le reprendre évite d'écrire un second texte pour la même idée. La source à transcrire est « Serpentaire § 11 ».
+3. **Mort et servitude : elles restent écartées.** Le PRD ne les exclut pas en toutes lettres, mais une maison de la mort tourne vite à la prédiction, et une maison de la servitude à un jugement sur la condition de la personne : deux lectures que le PRD refuse (§ 7, « Aucune affirmation déterministe, médicale ou prédictive » ; annexe § I, « une tension n'est pas un défaut moral »). Les maisons VIII et VI gardent ce que le PRD leur donne : dépendances et responsabilités partagées, tâches et services. Le choix se renverse sans rien casser : il suffirait d'ajouter un mot au texte.
+4. **Variantes.** Les 34 variantes de ces textes sont dans `docs/referentiel/brouillon-variantes.md`, § 7.
 
 ## 5. Sources
 
