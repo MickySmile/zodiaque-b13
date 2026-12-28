@@ -48,6 +48,40 @@ Compté sur le référentiel `b13_symbolic_v1-t3`, en textes distincts que le mo
 
 Les dix thèmes de référence de G2 en citent 74 sur 85, et aucun texte hors du référentiel. Variantes à relire, en plus des textes d'origine : 198 avec deux par texte (232 plus tard), 297 avec trois (348 plus tard).
 
+### Format proposé de l'onglet des variantes (28/12/2026)
+Proposition, à valider par Micky. Elle sert à la transcription : chaque ligne doit se rattacher sans ambiguïté à un seul texte du référentiel.
+
+**Fichier** : `docs/prd/05-variantes.md`, déposé par Micky comme l'onglet 04. Il commence par un commentaire d'en-tête, puis :
+
+- **§ 1 · En bref** : moyen de production (outil, date), relecture (Micky, date), version de l'onglet. La version va au manifeste (`text_generator_version`). Une phrase rappelle que chaque variante est une **proposition symbolique**, qu'elle garde la provenance H, M ou C de son texte d'origine et qu'elle porte la marque « reformulation relue ».
+- **§ 2 · Règles d'écriture**, reprises ci-dessous.
+- **§ 3 à § 7 · Une table par source**, toutes avec les mêmes quatre colonnes.
+
+| Clé | Texte d'origine | Variante 1 | Variante 2 |
+| --- | --- | --- | --- |
+| `point.Mercury.function` | La manière d'apprendre, d'expliquer, de comparer | *(à écrire)* | *(à écrire)* |
+| `sign_relation.Ari-Tau.affinity` | Commencer puis rendre durable | *(à écrire)* | *(à écrire)* |
+
+**Clés**, les mêmes que les identifiants de règle du moteur (`moteur/portrait.py`) :
+
+| § | Source | Forme de la clé | Lignes |
+| --- | --- | --- | --- |
+| 3 | Fiches | `sign.<signe>.<rubrique>`, avec la rubrique `operation`, `resources`, `tensions` ou `introspection_question` et le signe `Ari` … `Oph` | 52 |
+| 4 | Fonctions des astres | `point.<astre>.function` ; la ligne commune s'écrit `point.Uranus-Neptune-Pluto.function` | 9 |
+| 5 | Relations entre signes | `sign_relation.<signe>-<signe>.affinity` ou `.tension`, dans l'ordre du référentiel | 24 |
+| 6 | Formules de liaison | `link.condition`, `link.function`, `link.texts.<clé>`, `link.kinds.<clé>`, les clés de `moteur/liaisons.toml` | 14 |
+| 7 | Domaines de maison, sens d'aspect | `house.<n>.domain`, `aspect.<aspect>.meaning` : vide tant que les 17 textes ne sont pas écrits | 0 |
+
+**Règles d'écriture**, que les tests de transcription contrôleront :
+1. Une variante dit la même chose que son texte d'origine, sans rien ajouter : aucun astre, signe, maison, aspect, événement ni chiffre.
+2. Pas d'adresse à la personne (« tu », « vous »), pas d'affirmation sur elle : le registre reste celui d'une proposition.
+3. Le vocabulaire du projet s'applique : ni « tropical », ni catégorie héritée active (élément, maîtrise, signe opposé par le nom), ni phrase à remplacer de l'onglet Conséquences.
+4. Une variante de formule de liaison garde la place de l'original dans la phrase. Par exemple, `link.condition` ouvre la phrase et `link.kinds.thread` suit la liste des astres.
+5. Les deux variantes diffèrent entre elles et de l'original. Une case contient un seul texte, sans retour à la ligne ni barre verticale.
+6. Le texte d'origine est recopié à l'identique. Si le référentiel change, la ligne est refusée jusqu'à sa mise à jour : une variante ne survit pas en silence à son original.
+
+**Onglet partiel admis.** Un texte sans ligne garde sa seule forme d'origine, et le choix tiré de l'empreinte ne porte que sur les textes qui ont leurs deux variantes. Les variantes peuvent donc arriver par sections.
+
 ## Recommandation
 **C si Micky veut un texte plus varié, D sinon.** C répond à la lettre du lot 5 (« le même vérificateur ») sans toucher aux décisions 0002 et 0018 ni aux règles sur les données personnelles. Elle s'inscrit aussi dans le régime en place : le texte entre par le PRD, et non par le code.
 
