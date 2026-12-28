@@ -36,7 +36,7 @@ Chaque texte est une **proposition symbolique**, une clé de lecture et pas une 
 
 | Clé | Angle (annexe § E) | Texte proposé |
 | --- | --- | --- |
-| `aspect.conjunction.meaning` | 0° | Un même point d'exercice, où chacune peut se fondre dans l'autre |
+| `aspect.conjunction.meaning` | 0° | Un même point d'exercice, où chacune peut renforcer l'autre ou se fondre en elle |
 | `aspect.sextile.meaning` | 60° | Un écart modéré, où chacune peut prendre appui sur l'autre ou l'ignorer |
 | `aspect.square.meaning` | 90° | Un croisement, où chacune peut solliciter l'autre ou s'y heurter |
 | `aspect.trine.meaning` | 120° | Un écart large, où chacune peut prolonger l'autre ou s'en remettre à elle sans examen |

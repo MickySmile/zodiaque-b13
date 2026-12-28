@@ -11,7 +11,7 @@ Cet onglet donne deux variantes relues à chaque texte que le portrait peut cite
 | Moyen de production | Rédaction par Claude (claude-opus-5-5), 28/12/2026, sans source extérieure : reformulation des seuls textes d'origine |
 | Relecture | *(à faire : Micky, date)* |
 | Version de l'onglet | b13_variants_v1 (proposée) |
-| Textes couverts | 99 : 85 du référentiel b13_symbolic_v1-t3, 14 formules de liaison |
+| Textes couverts | 116 : 85 du référentiel b13_symbolic_v1-t3, 14 formules de liaison, 17 domaines de maison et sens d'aspect encore en brouillon |
 
 Chaque variante est une **proposition symbolique**, une clé de lecture et pas une description des personnes. Elle garde la provenance H, M ou C de son texte d'origine et porte la marque « reformulation relue ».
 
@@ -164,4 +164,24 @@ Une ligne laissée sans ses deux variantes garde sa seule forme d'origine : l'on
 
 ## 7. Domaines de maison et sens d'aspect
 
-Vide tant que les 17 textes ne sont pas écrits (12 domaines de maison, 5 sens d'aspect). Clés réservées : `house.1.domain`, `house.2.domain`, `house.3.domain`, `house.4.domain`, `house.5.domain`, `house.6.domain`, `house.7.domain`, `house.8.domain`, `house.9.domain`, `house.10.domain`, `house.11.domain`, `house.12.domain`, `aspect.conjunction.meaning`, `aspect.sextile.meaning`, `aspect.square.meaning`, `aspect.trine.meaning`, `aspect.opposition.meaning`.
+Les textes d'origine de cette section ne sont pas encore au PRD : ils viennent du brouillon `docs/referentiel/brouillon-maisons-aspects.md`, en attente de la relecture de Micky. Si Micky les modifie, leurs variantes sont à revoir (règle 6).
+
+| Clé | Texte d'origine | Variante 1 | Variante 2 |
+| --- | --- | --- | --- |
+| `house.1.domain` | Ce qui se joue en son nom propre, avant tout rôle partagé | Ce qui se vit à titre personnel, avant tout rôle commun | Ce qui relève de soi en propre, avant les rôles partagés |
+| `house.2.domain` | Les ressources, ce que l'on possède et l'usage que l'on en fait | Les moyens dont on dispose, les biens et la manière de les employer | Ce que l'on a, ce dont on dispose et l'emploi qu'on en fait |
+| `house.3.domain` | L'entourage proche, les échanges courants et ce qui se transmet au quotidien | Les proches, les échanges de tous les jours et ce qui se partage de près | Le cercle proche, les échanges ordinaires et ce qui se transmet jour après jour |
+| `house.4.domain` | Le foyer, les origines et ce qui assure une continuité | Le chez-soi, la provenance et ce qui fait lien d'une période à l'autre | L'espace familier, les racines et ce qui se maintient au fil du temps |
+| `house.5.domain` | La création, le plaisir et les liens d'affection que l'on choisit | Ce que l'on crée, ce qui réjouit et les attachements choisis | La création, ce qui procure du plaisir et les affections que l'on choisit |
+| `house.6.domain` | Les tâches, les services rendus et l'organisation du quotidien | Les activités courantes, les services que l'on rend et l'agencement des journées | Les tâches de chaque jour, les services rendus à d'autres et l'organisation de l'ordinaire |
+| `house.7.domain` | Les échanges et les engagements réciproques | Les relations à autrui et les engagements pris de part et d'autre | Le rapport à l'autre et les engagements tenus des deux côtés |
+| `house.8.domain` | Les ressources communes, les dépendances et les responsabilités partagées | Ce que l'on met en commun, ce dont on dépend et les responsabilités que l'on porte à plusieurs | Les biens partagés, les liens de dépendance et les responsabilités assumées ensemble |
+| `house.9.domain` | La transmission d'une vision, l'étude et le rapport à ce qui est lointain | La transmission d'une façon de voir, le travail d'étude et le rapport à l'ailleurs | La transmission d'une conception du monde, l'étude et le rapport à ce qui est éloigné |
+| `house.10.domain` | L'action publique, la compétence et ce dont on répond devant les autres | Ce que l'on accomplit en public, le savoir-faire et la responsabilité devant autrui | L'action menée en public, les compétences mises en jeu et ce que l'on assume aux yeux des autres |
+| `house.11.domain` | Le collectif, les amitiés et les projets partagés | Les groupes, les liens d'amitié et les projets communs | La vie collective, les relations amicales et les initiatives menées ensemble |
+| `house.12.domain` | Le retrait, la mise à distance et ce qui se joue à l'écart des regards | Le recul, l'éloignement et ce qui se tient hors des regards | Le retrait, la prise de distance et ce qui se déroule loin du regard des autres |
+| `aspect.conjunction.meaning` | Un même point d'exercice, où chacune peut renforcer l'autre ou se fondre en elle | Un même lieu d'action, où chacune peut soutenir l'autre ou ne faire qu'un avec elle | Une même place, où chacune peut amplifier l'autre ou se confondre avec elle |
+| `aspect.sextile.meaning` | Un écart modéré, où chacune peut prendre appui sur l'autre ou l'ignorer | Une distance mesurée, où chacune peut s'appuyer sur l'autre ou passer à côté | Un écart moyen, où chacune peut trouver un appui dans l'autre ou ne pas s'en servir |
+| `aspect.square.meaning` | Un croisement, où chacune peut solliciter l'autre ou s'y heurter | Une intersection, où chacune peut interroger l'autre ou buter contre elle | Un angle droit, où chacune peut interpeller l'autre ou entrer en friction avec elle |
+| `aspect.trine.meaning` | Un écart large, où chacune peut prolonger l'autre ou s'en remettre à elle sans examen | Une large distance, où chacune peut prolonger l'action de l'autre ou s'y fier sans vérifier | Un écart ample, où chacune peut étendre la portée de l'autre ou s'en remettre à elle sans la mettre à l'épreuve |
+| `aspect.opposition.meaning` | Un vis-à-vis, où chacune peut éclairer l'autre ou lui faire contrepoids | Deux places qui se font face, où chacune peut montrer l'autre sous un autre jour ou lui servir de contrepoids | Une position en miroir, où chacune peut mettre l'autre en lumière ou la contrebalancer |
