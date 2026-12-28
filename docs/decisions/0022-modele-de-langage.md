@@ -28,6 +28,26 @@ Trois obstacles viennent des décisions en place :
 - Le référentiel les transcrit avec leur provenance. Le vérificateur admet une variante comme il admet le texte d'origine. L'assemblage en choisit une par une règle fixe et déterministe, dont la version va au manifeste (`text_generator_version`).
 - Le texte varie d'une phrase à l'autre, mais pas d'un portrait à l'autre dans sa construction. Il ne gagne pas de transitions entre les chapitres. Le volume à relire grandit avec le nombre de variantes.
 
+### Textes à couvrir (décompte du 28/12/2026)
+Compté sur le référentiel `b13_symbolic_v1-t3`, en textes distincts que le moteur peut citer dans une phrase (`moteur/portrait.py`, `moteur/assembly.py`). Les réserves du PRD sont listées à part du portrait et n'entrent pas dans le texte des phrases : elles n'ont pas de variante à prévoir.
+
+| Source | Textes |
+| --- | --- |
+| Fiches · opération | 13 |
+| Fiches · ressources | 13 |
+| Fiches · tensions | 13 |
+| Fiches · question d'introspection | 13 |
+| Fonctions des astres (Uranus, Neptune et Pluton partagent une ligne, décision 0021) | 9 |
+| Relations entre signes · affinités | 12 |
+| Relations entre signes · tensions | 12 |
+| Domaines de maison | 0 (12 à écrire) |
+| Sens d'aspect | 0 (5 à écrire) |
+| **Référentiel** | **85**, soit 692 mots |
+| Formules de liaison (`moteur/liaisons.toml`) | 14 |
+| **Total** | **99** ; 116 quand les 17 textes manquants seront écrits |
+
+Les dix thèmes de référence de G2 en citent 74 sur 85, et aucun texte hors du référentiel. Variantes à relire, en plus des textes d'origine : 198 avec deux par texte (232 plus tard), 297 avec trois (348 plus tard).
+
 ## Recommandation
 **C si Micky veut un texte plus varié, D sinon.** C répond à la lettre du lot 5 (« le même vérificateur ») sans toucher aux décisions 0002 et 0018 ni aux règles sur les données personnelles. Elle s'inscrit aussi dans le régime en place : le texte entre par le PRD, et non par le code.
 
